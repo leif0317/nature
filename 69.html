@@ -3,30 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌿 專業植物生長紀錄</title>
+    <title>🌿 森林植物園紀錄本</title>
     <style>
         :root {
-            --primary: #2e7d32;
-            --primary-light: #4caf50;
-            --bg: #f4f7f6;
-            --text: #333;
-            --card-bg: #fff;
+            --primary: #3A5F43;       /* 森林深綠 */
+            --primary-light: #6C9472; /* 葉片淺綠 */
+            --accent: #D4A373;        /* 木質大地棕 */
+            --accent-light: #FAEDCD;  /* 暖陽藤黃 */
+            --bg: #F4F1EA;            /* 羊皮紙暖白底色 */
+            --text: #4A4A4A;          /* 柔和的深灰文字 */
+            --card-bg: #FFFFFF;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif, -apple-system, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
+            background-image: radial-gradient(var(--accent-light) 1px, transparent 1px);
+            background-size: 20px 20px; /* 復古網點背景 */
             color: var(--text);
             margin: 0;
             padding: 0;
-            padding-bottom: 70px;
+            padding-bottom: 80px;
         }
-        /* 導覽列 */
+        /* 導覽列 - 溫室屋頂風格 */
         .navbar {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary) 0%, #294630 100%);
+            border-bottom: 4px solid var(--accent);
             color: white;
-            padding: 15px 20px;
+            padding: 18px 20px;
             text-align: center;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: bold;
             position: sticky;
             top: 0;
@@ -34,98 +39,118 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 4px 12px rgba(58, 95, 67, 0.2);
+            letter-spacing: 1px;
         }
         .nav-btn {
-            background: rgba(255,255,255,0.2);
-            border: none;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
             color: white;
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
             cursor: pointer;
             font-size: 14px;
+            transition: all 0.3s;
         }
+        .nav-btn:hover { background: var(--accent); border-color: var(--accent); }
+        
         /* 容器與視圖 */
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .view { display: none; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .view { display: none; animation: fadeIn 0.4s ease-in-out; }
         .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* 表單與按鈕 */
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;}
+        h2, h3 { color: var(--primary); border-bottom: 2px dashed var(--primary-light); padding-bottom: 8px; }
+        
+        /* 表單與輸入框 */
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--primary); font-size: 15px;}
         input[type="text"], select, textarea {
-            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px;
+            width: 100%; padding: 12px; border: 2px solid #e0d8c8; border-radius: 12px; box-sizing: border-box; font-size: 16px;
+            background: rgba(255,255,255,0.8); color: var(--text); transition: 0.3s;
         }
-        .btn-main {
-            background: var(--primary-light); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
-        }
-        .btn-add { background: var(--primary); margin-bottom: 20px;}
-        .btn-delete { background: #ff5252; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;}
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); background: #fff; }
         
+        /* 溫潤圓角按鈕 */
+        .btn-main { background: var(--primary-light); color: white; border: none; padding: 14px; width: 100%; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 6px rgba(108, 148, 114, 0.2); }
+        .btn-main:hover { background: var(--primary); transform: translateY(-2px); }
+        .btn-add { background: var(--accent); color: #fff; margin-bottom: 20px; font-size: 18px;}
+        .btn-add:hover { background: #b88a5d; }
+        
+        /* 操作按鈕群 */
+        .action-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-edit { background: var(--accent); color: white; border: none; padding: 10px 12px; border-radius: 15px; cursor: pointer; flex: 1; font-weight: bold;}
+        .btn-delete { background: #E07A5F; color: white; border: none; padding: 10px 12px; border-radius: 15px; cursor: pointer; flex: 1; font-weight: bold;}
+        .btn-delete-small { background: #E07A5F; color: white; border: none; padding: 5px 12px; border-radius: 12px; cursor: pointer; font-size: 13px;}
+        
+        /* 篩選器列 */
+        .filter-bar { background: var(--accent-light); color: var(--primary); padding: 12px 15px; border-radius: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; border: 1px dashed var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .btn-clear-filter { background: white; border: 1px solid var(--accent); color: var(--accent); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; }
+
         /* 植物列表 (Grid) */
-        .plant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .plant-card {
-            background: var(--card-bg); border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; text-align: center;
-        }
-        .plant-card h3 { margin: 10px 0 5px; color: var(--primary); }
-        .tags { font-size: 12px; color: #666; display: flex; justify-content: center; gap: 5px; flex-wrap: wrap;}
-        .tag { background: #e8f5e9; padding: 3px 8px; border-radius: 12px; }
+        .plant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .plant-card { background: var(--card-bg); border-radius: 20px; padding: 20px 15px; box-shadow: 0 8px 16px rgba(58, 95, 67, 0.08); cursor: pointer; text-align: center; position: relative; border: 1px solid #efe9de; transition: transform 0.2s, box-shadow 0.2s;}
+        .plant-card:hover { transform: translateY(-5px); box-shadow: 0 12px 20px rgba(58, 95, 67, 0.12); border-color: var(--primary-light); }
+        .plant-card h3 { margin: 5px 0 15px; color: var(--primary); border: none; font-size: 20px;}
+        
+        /* 葉片風格標籤 */
+        .tags { font-size: 13px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; z-index: 2; position: relative;}
+        .tag { background: #EBF2ED; color: var(--primary); padding: 5px 12px; border-radius: 20px; cursor: pointer; transition: 0.2s; border: 1px solid #C4D7C9;}
+        .tag:hover { background: var(--primary-light); color: white; }
 
         /* 設定列表 */
-        .settings-list { list-style: none; padding: 0; margin-bottom: 20px;}
-        .settings-list li {
-            display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 15px; margin-bottom: 8px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
+        .settings-list { list-style: none; padding: 0; margin-bottom: 25px;}
+        .settings-list li { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 18px; margin-bottom: 10px; border-radius: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); border: 1px solid #efe9de; }
         .setting-input-group { display: flex; gap: 10px; margin-bottom: 20px; }
         .setting-input-group input { flex: 1; }
-        .setting-input-group button { background: var(--primary); color: white; border:none; padding: 0 15px; border-radius: 8px;}
+        .setting-input-group button { background: var(--primary-light); color: white; border:none; padding: 0 20px; border-radius: 15px; font-weight: bold; cursor: pointer;}
 
-        /* 時間軸與紀錄 */
-        .timeline { margin-top: 20px; }
-        .log-card {
-            background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative;
-        }
-        .log-date { font-size: 12px; color: #888; margin-bottom: 10px; }
-        .log-img { width: 100%; border-radius: 8px; margin-bottom: 10px; }
-        .log-note { font-size: 14px; line-height: 1.5; margin-bottom: 10px;}
+        /* 時間軸與紀錄（底片圖鑑風格） */
+        .timeline { margin-top: 25px; border-left: 3px solid var(--primary-light); padding-left: 20px; margin-left: 10px;}
+        .log-card { background: white; border-radius: 16px; padding: 15px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); position: relative; border: 1px solid #efe9de; }
+        .log-card::before { content: '🌱'; position: absolute; left: -33px; top: 0; background: var(--bg); border-radius: 50%; padding: 2px;}
+        .log-date { font-size: 13px; color: var(--accent); margin-bottom: 12px; font-weight: bold; }
+        .log-img { width: 100%; border-radius: 12px; margin-bottom: 12px; border: 2px solid #F4F1EA; }
+        .log-note { font-size: 15px; line-height: 1.6; color: var(--text); background: var(--accent-light); padding: 12px; border-radius: 10px;}
         
         .upload-wrapper { position: relative; display: inline-block; width: 100%; }
         .upload-wrapper input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; height: 100%; width: 100%; }
-        #preview { width: 100%; display: none; border-radius: 8px; margin-top: 10px; }
+        #preview { width: 100%; display: none; border-radius: 12px; margin-top: 15px; border: 3px dashed var(--primary-light); padding: 5px; box-sizing: border-box;}
     </style>
 </head>
 <body>
 
     <div class="navbar">
-        <span id="navTitle">我的植物園</span>
+        <span id="navTitle">🪴 森林植物園</span>
         <div>
-            <button class="nav-btn" onclick="switchView('view-home')">🏠 首頁</button>
-            <button class="nav-btn" onclick="switchView('view-settings')">⚙️ 設定</button>
+            <button class="nav-btn" onclick="switchView('view-home')">🏡 首頁</button>
+            <button class="nav-btn" onclick="switchView('view-settings')">🛠️ 設定</button>
         </div>
     </div>
 
     <div class="container">
         <!-- 視圖 1：首頁 (植物列表) -->
         <div id="view-home" class="view active">
-            <button class="btn-main btn-add" onclick="switchView('view-add-plant')">➕ 新增植物檔案</button>
+            <button class="btn-main btn-add" onclick="switchView('view-add-plant')">✨ 迎接新植物入園</button>
+            
+            <!-- 篩選狀態顯示區 -->
+            <div id="filterContainer"></div>
+            
             <div id="plantList" class="plant-grid"></div>
         </div>
 
         <!-- 視圖 2：設定 (分類與位置) -->
         <div id="view-settings" class="view">
-            <h2>管理分類</h2>
+            <h2>🏷️ 管理植物科別 (分類)</h2>
             <div class="setting-input-group">
-                <input type="text" id="newCategory" placeholder="例如：蔓綠絨、塊根...">
+                <input type="text" id="newCategory" placeholder="例如：蔓綠絨、蕨類...">
                 <button onclick="addSetting('categories', 'newCategory')">新增</button>
             </div>
             <ul id="categoryList" class="settings-list"></ul>
 
-            <h2>管理擺放位置</h2>
+            <h2>🗺️ 管理溫室區域 (位置)</h2>
             <div class="setting-input-group">
-                <input type="text" id="newLocation" placeholder="例如：玄關、辦公室...">
+                <input type="text" id="newLocation" placeholder="例如：東側窗台、半日照區...">
                 <button onclick="addSetting('locations', 'newLocation')">新增</button>
             </div>
             <ul id="locationList" class="settings-list"></ul>
@@ -133,56 +158,80 @@
 
         <!-- 視圖 3：新增植物 -->
         <div id="view-add-plant" class="view">
-            <h2>🌿 建立新植物檔案</h2>
+            <h2>🪴 建立植物專屬圖鑑</h2>
             <form id="addPlantForm">
                 <div class="form-group">
-                    <label>植物名稱</label>
-                    <input type="text" id="pName" required>
+                    <label>植物品種名稱</label>
+                    <input type="text" id="pName" placeholder="例如：白斑龜背芋" required>
                 </div>
                 <div class="form-group">
-                    <label>植物分類</label>
+                    <label>所屬科別分類</label>
                     <select id="pCategory"></select>
                 </div>
                 <div class="form-group">
-                    <label>擺放位置</label>
+                    <label>目前擺放區域</label>
                     <select id="pLocation"></select>
                 </div>
-                <button type="submit" class="btn-main">💾 建立檔案</button>
-                <button type="button" class="btn-main" style="background:#aaa; margin-top:10px;" onclick="switchView('view-home')">返回</button>
+                <button type="submit" class="btn-main">📗 建立圖鑑檔案</button>
+                <button type="button" class="btn-main" style="background:#BCAAA4; margin-top:12px;" onclick="switchView('view-home')">返回園區</button>
             </form>
         </div>
 
-        <!-- 視圖 4：植物詳細紀錄 (照片時間軸) -->
-        <div id="view-plant-detail" class="view">
-            <button class="nav-btn" style="background:var(--primary); color:white; margin-bottom:15px;" onclick="switchView('view-home')">⬅ 返回列表</button>
-            
-            <div class="plant-card" style="cursor:default;">
-                <h2 id="detailName" style="margin-top:0; color:var(--primary);"></h2>
-                <div class="tags">
-                    <span class="tag" id="detailCat"></span>
-                    <span class="tag" id="detailLoc"></span>
+        <!-- 視圖 4：編輯植物 -->
+        <div id="view-edit-plant" class="view">
+            <h2>📝 更新圖鑑資料</h2>
+            <form id="editPlantForm">
+                <div class="form-group">
+                    <label>植物品種名稱</label>
+                    <input type="text" id="editPName" required>
                 </div>
-                <button class="btn-delete" style="margin-top:10px;" onclick="deletePlant()">刪除此植物檔案</button>
+                <div class="form-group">
+                    <label>所屬科別分類</label>
+                    <select id="editPCategory"></select>
+                </div>
+                <div class="form-group">
+                    <label>目前擺放區域</label>
+                    <select id="editPLocation"></select>
+                </div>
+                <button type="submit" class="btn-main" style="background:var(--accent);">💾 儲存修改</button>
+                <button type="button" class="btn-main" style="background:#BCAAA4; margin-top:12px;" onclick="switchView('view-plant-detail')">取消</button>
+            </form>
+        </div>
+
+        <!-- 視圖 5：植物詳細紀錄 (照片時間軸) -->
+        <div id="view-plant-detail" class="view">
+            <button class="nav-btn" style="background:var(--primary); color:white; margin-bottom:20px; border:none;" onclick="switchView('view-home')">⬅ 返回園區</button>
+            
+            <div class="plant-card" style="cursor:default; text-align:left; background: #FAEDCD; border-color: var(--accent);">
+                <h2 id="detailName" style="margin-top:0; color:var(--primary); text-align:center; border:none;"></h2>
+                <div class="tags" style="margin-bottom:20px;">
+                    <span class="tag" style="background:white;" id="detailCat" onclick="setFilter(event, 'category', this.dataset.val)"></span>
+                    <span class="tag" style="background:white;" id="detailLoc" onclick="setFilter(event, 'location', this.dataset.val)"></span>
+                </div>
+                <div class="action-group">
+                    <button class="btn-edit" onclick="prepareEditPlant()">📝 更新資料</button>
+                    <button class="btn-delete" onclick="deletePlant()">🥀 移出園區</button>
+                </div>
             </div>
 
-            <h3 style="margin-top:25px;">📷 新增生長紀錄</h3>
-            <div style="background:white; padding:15px; border-radius:12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <h3 style="margin-top:30px;">📸 寫下生長觀察日記</h3>
+            <div style="background:white; padding:20px; border-radius:20px; box-shadow: 0 4px 12px rgba(58, 95, 67, 0.08); border: 1px solid #efe9de;">
                 <form id="addLogForm">
                     <div class="form-group">
                         <div class="upload-wrapper">
-                            <button type="button" class="btn-main">📸 拍攝或選擇生長照片</button>
+                            <button type="button" class="btn-main">📷 開啟相機 / 選擇相片</button>
                             <input type="file" id="photoInput" accept="image/*" capture="environment" required>
                         </div>
                         <img id="preview">
                     </div>
                     <div class="form-group">
-                        <textarea id="logNote" placeholder="紀錄今天的生長狀況...（例如：長新芽了！）" rows="3"></textarea>
+                        <textarea id="logNote" placeholder="今天植物有什麼變化呢？（例如：展開了新的一片漂亮葉子、稍微缺水了...）" rows="3"></textarea>
                     </div>
-                    <button type="submit" class="btn-main btn-add" style="margin-bottom:0;">💾 儲存紀錄</button>
+                    <button type="submit" class="btn-main" style="background:var(--primary); margin-bottom:0;">📌 貼上日記本</button>
                 </form>
             </div>
 
-            <h3>⏳ 生長時間軸</h3>
+            <h3 style="margin-top:35px;">📖 成長時間軸</h3>
             <div id="timeline" class="timeline"></div>
         </div>
     </div>
@@ -190,20 +239,21 @@
     <script>
         // 資料初始化與預設值
         let appData = JSON.parse(localStorage.getItem('plantAppPro')) || {
-            categories: ['觀葉植物', '多肉植物', '花卉', '果樹', '香草'],
-            locations: ['陽台', '窗邊', '客廳', '辦公桌', '戶外'],
-            plants: [], // { id, name, category, location }
-            logs: []    // { id, plantId, image, note, date }
+            categories: ['觀葉植物', '多肉植物', '花卉', '果樹', '香草', '蕨類', '塊根'],
+            locations: ['陽台', '窗邊', '客廳', '辦公桌', '戶外庭院', '溫室層架'],
+            plants: [],
+            logs: []
         };
 
         let currentPlantId = null;
         let currentImageBase64 = '';
+        let activeFilter = null;
 
         function saveData() {
             try {
                 localStorage.setItem('plantAppPro', JSON.stringify(appData));
             } catch (e) {
-                alert('手機儲存空間已滿！請刪除部分歷史紀錄或照片。');
+                alert('手札容量已滿！請撕除(刪除)部分舊照片。');
             }
         }
 
@@ -218,16 +268,28 @@
             if (viewId === 'view-add-plant') prepareAddPlant();
         }
 
+        /* --- 篩選系統 --- */
+        function setFilter(event, type, value) {
+            if(event) event.stopPropagation();
+            activeFilter = { type, value };
+            switchView('view-home');
+        }
+
+        function clearFilter() {
+            activeFilter = null;
+            renderHome();
+        }
+
         /* --- 設定頁面邏輯 --- */
         function renderSettings() {
             const catList = document.getElementById('categoryList');
             const locList = document.getElementById('locationList');
             
             catList.innerHTML = appData.categories.map((c, i) => 
-                `<li>${c} <button class="btn-delete" onclick="deleteSetting('categories', ${i})">刪除</button></li>`).join('');
+                `<li>${c} <button class="btn-delete-small" onclick="deleteSetting('categories', ${i})">移除</button></li>`).join('');
             
             locList.innerHTML = appData.locations.map((c, i) => 
-                `<li>${c} <button class="btn-delete" onclick="deleteSetting('locations', ${i})">刪除</button></li>`).join('');
+                `<li>${c} <button class="btn-delete-small" onclick="deleteSetting('locations', ${i})">移除</button></li>`).join('');
         }
 
         function addSetting(type, inputId) {
@@ -246,12 +308,26 @@
             renderSettings();
         }
 
-        /* --- 新增與顯示植物邏輯 --- */
+        /* --- 新增與編輯植物邏輯 --- */
         function prepareAddPlant() {
-            const catSelect = document.getElementById('pCategory');
-            const locSelect = document.getElementById('pLocation');
+            document.getElementById('pCategory').innerHTML = appData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById('pLocation').innerHTML = appData.locations.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function prepareEditPlant() {
+            const plant = appData.plants.find(p => p.id === currentPlantId);
+            document.getElementById('editPName').value = plant.name;
+            
+            const catSelect = document.getElementById('editPCategory');
+            const locSelect = document.getElementById('editPLocation');
+            
             catSelect.innerHTML = appData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
             locSelect.innerHTML = appData.locations.map(c => `<option value="${c}">${c}</option>`).join('');
+            
+            catSelect.value = plant.category;
+            locSelect.value = plant.location;
+            
+            switchView('view-edit-plant');
         }
 
         document.getElementById('addPlantForm').addEventListener('submit', (e) => {
@@ -268,18 +344,52 @@
             switchView('view-home');
         });
 
+        document.getElementById('editPlantForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const plantIndex = appData.plants.findIndex(p => p.id === currentPlantId);
+            appData.plants[plantIndex].name = document.getElementById('editPName').value;
+            appData.plants[plantIndex].category = document.getElementById('editPCategory').value;
+            appData.plants[plantIndex].location = document.getElementById('editPLocation').value;
+            saveData();
+            openPlantDetail(currentPlantId); 
+        });
+
+        /* --- 首頁渲染 (包含篩選) --- */
         function renderHome() {
             const list = document.getElementById('plantList');
-            if (appData.plants.length === 0) {
-                list.innerHTML = '<p style="grid-column:span 2; text-align:center; color:#888;">尚無植物檔案，快點擊上方新增吧！</p>';
+            const filterContainer = document.getElementById('filterContainer');
+            
+            let displayPlants = appData.plants;
+
+            if (activeFilter) {
+                const filterLabel = activeFilter.type === 'category' ? '科別' : '區域';
+                filterContainer.innerHTML = `
+                    <div class="filter-bar">
+                        <span>🔍 正在觀看 ${filterLabel}：${activeFilter.value}</span>
+                        <button class="btn-clear-filter" onclick="clearFilter()">✖ 觀看全園區</button>
+                    </div>
+                `;
+                displayPlants = appData.plants.filter(p => p[activeFilter.type] === activeFilter.value);
+            } else {
+                filterContainer.innerHTML = ''; 
+            }
+
+            if (displayPlants.length === 0) {
+                if (activeFilter) {
+                    list.innerHTML = '<p style="grid-column:span 2; text-align:center; color:var(--primary-light); font-weight:bold;">這個區域目前空空的，沒有植物喔。</p>';
+                } else {
+                    list.innerHTML = '<p style="grid-column:span 2; text-align:center; color:var(--primary-light); font-weight:bold;">園區目前還沒有植物，點擊上方按鈕迎接第一盆植物吧！</p>';
+                }
                 return;
             }
-            list.innerHTML = appData.plants.map(p => `
+
+            list.innerHTML = displayPlants.map(p => `
                 <div class="plant-card" onclick="openPlantDetail('${p.id}')">
+                    <h3 style="font-size: 24px; margin-bottom: 5px;">🪴</h3>
                     <h3>${p.name}</h3>
                     <div class="tags">
-                        <span class="tag">${p.category}</span>
-                        <span class="tag">📍${p.location}</span>
+                        <span class="tag" onclick="setFilter(event, 'category', '${p.category}')">${p.category}</span>
+                        <span class="tag" onclick="setFilter(event, 'location', '${p.location}')">📍${p.location}</span>
                     </div>
                 </div>
             `).join('');
@@ -289,11 +399,17 @@
         function openPlantDetail(id) {
             currentPlantId = id;
             const plant = appData.plants.find(p => p.id === id);
-            document.getElementById('detailName').innerText = plant.name;
-            document.getElementById('detailCat').innerText = plant.category;
-            document.getElementById('detailLoc').innerText = '📍 ' + plant.location;
             
-            // 重置表單與預覽
+            document.getElementById('detailName').innerText = plant.name;
+            
+            const catTag = document.getElementById('detailCat');
+            catTag.innerText = plant.category;
+            catTag.dataset.val = plant.category; 
+            
+            const locTag = document.getElementById('detailLoc');
+            locTag.innerText = '📍 ' + plant.location;
+            locTag.dataset.val = plant.location;
+            
             document.getElementById('addLogForm').reset();
             document.getElementById('preview').style.display = 'none';
             currentImageBase64 = '';
@@ -303,9 +419,9 @@
         }
 
         function deletePlant() {
-            if(confirm('確定要刪除這株植物及其「所有」照片紀錄嗎？')) {
+            if(confirm('確定要把這株植物移出園區，並銷毀所有照片紀錄嗎？')) {
                 appData.plants = appData.plants.filter(p => p.id !== currentPlantId);
-                appData.logs = appData.logs.filter(l => l.plantId !== currentPlantId); // 刪除關聯紀錄
+                appData.logs = appData.logs.filter(l => l.plantId !== currentPlantId);
                 saveData();
                 switchView('view-home');
             }
@@ -320,7 +436,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 600; // 壓縮寬度更嚴格以存更多照片
+                    const MAX_WIDTH = 600;
                     let scale = MAX_WIDTH / img.width;
                     let width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
                     let height = img.width > MAX_WIDTH ? img.height * scale : img.height;
@@ -329,7 +445,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
                     
-                    currentImageBase64 = canvas.toDataURL('image/jpeg', 0.6); // 60% 畫質
+                    currentImageBase64 = canvas.toDataURL('image/jpeg', 0.6);
                     const preview = document.getElementById('preview');
                     preview.src = currentImageBase64;
                     preview.style.display = 'block';
@@ -339,11 +455,11 @@
             reader.readAsDataURL(file);
         });
 
-        // 提交單張生長紀錄
+        // 提交生長紀錄
         document.getElementById('addLogForm').addEventListener('submit', (e) => {
             e.preventDefault();
             if (!currentImageBase64) {
-                alert('請先拍攝或選擇一張照片！'); return;
+                alert('請先拍一張植物的相片喔！'); return;
             }
             const newLog = {
                 id: Date.now().toString(),
@@ -352,7 +468,7 @@
                 note: document.getElementById('logNote').value,
                 date: new Date().toLocaleString('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' })
             };
-            appData.logs.unshift(newLog); // 最新紀錄放前面
+            appData.logs.unshift(newLog);
             saveData();
             
             document.getElementById('addLogForm').reset();
@@ -366,7 +482,7 @@
             const plantLogs = appData.logs.filter(l => l.plantId === currentPlantId);
             
             if (plantLogs.length === 0) {
-                tl.innerHTML = '<p style="text-align:center; color:#888;">目前還沒有照片，拍下第一張紀錄吧！</p>';
+                tl.innerHTML = '<p style="color:var(--primary-light); font-weight:bold;">圖鑑裡還沒有照片，幫植物拍下第一張紀錄吧！</p>';
                 return;
             }
             
@@ -375,13 +491,13 @@
                     <div class="log-date">🕒 ${l.date}</div>
                     <img src="${l.image}" class="log-img">
                     <div class="log-note">${l.note.replace(/\n/g, '<br>')}</div>
-                    <button class="btn-delete" style="position:absolute; top:15px; right:15px;" onclick="deleteLog('${l.id}')">刪除</button>
+                    <button class="btn-delete-small" style="position:absolute; top:15px; right:15px; background:none; color:#C2847A; border:1px solid #C2847A;" onclick="deleteLog('${l.id}')">撕除</button>
                 </div>
             `).join('');
         }
 
         function deleteLog(logId) {
-            if(confirm('確定要刪除這張照片紀錄嗎？')) {
+            if(confirm('確定要撕除這張照片日記嗎？')) {
                 appData.logs = appData.logs.filter(l => l.id !== logId);
                 saveData();
                 renderLogs();
