@@ -3,206 +3,374 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>日食與月食 - 參數校準版</title>
+<title>日食與月食 - 互動光學模擬器</title>
 <style>
-  body {
-    margin: 0;
-    background: #0b0b15;
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
-    overflow: hidden;
+  :root {
+    --bg-space: #070913;
+    --panel-bg: rgba(18, 22, 34, 0.9);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --accent: #3498db;
+    --accent-glow: #5dade2;
+    --gold: #ffd700;
+    --danger: #e74c3c;
   }
 
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 30% 50%, #12172b 0%, var(--bg-space) 75%);
+    color: #f0f4f8;
+    font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  /* 頂部導覽與圖例 */
   .top-ui {
     position: absolute;
-    top: 10px;
-    width: 100%;
+    top: 12px;
+    left: 12px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
+    gap: 8px;
     pointer-events: none;
-    z-index: 10;
+    z-index: 15;
+    max-width: calc(100% - 395px);
   }
-  
-  .mode-switch {
-    pointer-events: auto;
-    background: rgba(30, 30, 30, 0.8);
-    padding: 6px;
-    border-radius: 30px;
-    border: 1px solid #555;
+
+  .header-bar {
     display: flex;
+    align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
+    pointer-events: auto;
   }
-  
+
+  .mode-switch {
+    background: var(--panel-bg);
+    padding: 5px;
+    border-radius: 30px;
+    border: 1px solid var(--panel-border);
+    display: flex;
+    gap: 6px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+
   .mode-btn {
     background: transparent;
     border: 1px solid transparent;
-    color: #aaa;
-    padding: 6px 16px;
+    color: #9aa5b1;
+    padding: 6px 15px;
     border-radius: 20px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .mode-btn:hover { color: #fff; }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent-glow);
+    box-shadow: 0 0 12px rgba(52, 152, 219, 0.45);
+  }
+
+  .preset-bar {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--panel-border);
+    color: #cbd5e1;
+    padding: 4px 11px;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
     transition: 0.2s;
   }
-  
-  .mode-btn.active {
-    background: #2E86C1;
-    color: white;
-    border-color: #4aa3df;
+  .preset-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
   }
 
   .signature {
-    margin-top: 8px;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
     letter-spacing: 1px;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    padding-left: 6px;
   }
 
   .legend-box {
-    margin-top: 8px;
     font-size: 12px;
     display: flex;
-    gap: 10px;
-    background: rgba(0,0,0,0.7);
-    padding: 8px 15px;
-    border-radius: 15px;
+    gap: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: 6px 14px;
+    border-radius: 12px;
     flex-wrap: wrap;
-    justify-content: center;
-  }
-  
-  .legend-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .rect-box { width: 12px; height: 12px; border-radius: 2px; }
-  .circle-box { width: 12px; height: 12px; border-radius: 50%; }
-
-  /* 底部參數控制 */
-  .controls-panel {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 95%;
-    max-width: 600px;
-    background: rgba(20, 20, 20, 0.95);
-    padding: 12px 15px;
-    border-radius: 16px;
-    backdrop-filter: blur(5px);
-    border: 1px solid #444;
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    backdrop-filter: blur(6px);
   }
 
-  .main-control {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+  .legend-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; color: #cbd5e1; }
+  .rect-box { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2); }
+  .circle-box { width: 11px; height: 11px; border-radius: 50%; }
 
-  .sub-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: space-between;
-    border-top: 1px solid #555;
-    padding-top: 8px;
-  }
-
-  .row { display: flex; align-items: center; font-size: 13px; color: #ccc; flex: 1; min-width: 140px;}
-  .row label { width: 60px; text-align: right; margin-right: 8px; font-weight: bold; }
-  input[type=range] { flex: 1; cursor: pointer; accent-color: #2E86C1; }
-  
-  .data-val {
-    width: 35px;
-    text-align: right;
-    margin-left: 8px;
-    color: #4aa3df;
-    font-family: monospace;
-    font-weight: bold;
-    font-size: 14px;
-  }
-
-  .status-dashboard {
-    font-size: 12px;
-    color: #888;
-    background: rgba(0,0,0,0.3);
-    padding: 6px;
-    border-radius: 8px;
-    display: flex;
-    justify-content: space-between;
-    margin-top: 5px;
-  }
-  .status-item { color: #ddd; }
-  .status-highlight { color: #FFD700; font-weight: bold; }
-
-  #angleControl { width: 100%; height: 10px; accent-color: #e74c3c; }
-
-  /* 地球視角小視窗 */
+  /* 地球視角寬螢幕小視窗 */
   .earth-view-container {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 280px;
-    height: 280px;
-    background: rgba(0, 0, 0, 0.9);
-    border: 2px solid #666;
-    border-radius: 12px;
+    top: 12px;
+    right: 12px;
+    width: 370px;
+    height: 195px;
+    background: #050508;
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    border-radius: 14px;
     overflow: hidden;
     z-index: 20;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.9);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8);
   }
-  
-  .view-title {
+
+  .view-header {
     position: absolute;
-    top: 5px;
-    left: 10px;
-    font-size: 14px;
-    color: #fff;
-    font-weight: bold;
-    text-shadow: 1px 1px 2px black;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 6px 12px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     pointer-events: none;
     z-index: 21;
   }
 
+  .view-title {
+    font-size: 12.5px;
+    color: #fff;
+    font-weight: 600;
+    text-shadow: 0 1px 3px #000;
+  }
+
+  .view-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.65);
+    color: var(--gold);
+    border: 1px solid rgba(255,215,0,0.3);
+  }
+
+  /* 底部控制面板 */
+  .controls-panel {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 94%;
+    max-width: 650px;
+    background: var(--panel-bg);
+    padding: 12px 16px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+  }
+
+  .orbit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .play-btn {
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+  .play-btn.playing { background: #e67e22; }
+  .play-btn:hover { filter: brightness(1.1); }
+
+  .slider-header {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+
+  #angleControl {
+    width: 100%;
+    height: 8px;
+    accent-color: var(--danger);
+    cursor: pointer;
+  }
+
+  .sub-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 9px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+  .row label {
+    margin-right: 6px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .row input[type=range] {
+    flex: 1;
+    min-width: 50px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  .data-val {
+    width: 30px;
+    text-align: right;
+    margin-left: 5px;
+    color: var(--accent-glow);
+    font-family: ui-monospace, monospace;
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  .status-dashboard {
+    font-size: 12px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 7px 12px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .status-item { color: #9aa5b1; }
+  .status-highlight { color: var(--gold); font-weight: bold; }
+
   canvas { display: block; }
-  #loading { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-weight: bold; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+
+  #loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.8);
+    padding: 12px 24px;
+    border-radius: 30px;
+    border: 1px solid #444;
+    font-size: 14px;
+    z-index: 50;
+  }
+
+  /* 平板與手機窄螢幕適配 */
+  @media (max-width: 820px) {
+    .earth-view-container { width: 290px; height: 155px; }
+    .top-ui { max-width: calc(100% - 315px); }
+  }
+
+  @media (max-width: 600px) {
+    .top-ui { max-width: 100%; width: calc(100% - 24px); }
+    .earth-view-container {
+      top: auto;
+      bottom: 205px;
+      right: 12px;
+      width: 225px;
+      height: 122px;
+    }
+    .view-title { font-size: 11px; }
+    .view-badge { font-size: 10px; padding: 1px 6px; }
+    .sub-controls { grid-template-columns: 1fr; gap: 5px; }
+    .controls-panel { padding: 10px 12px; gap: 7px; }
+  }
 </style>
 </head>
 <body>
 
-<div id="loading">正在加載紋理...</div>
+<div id="loading">正在載入星體材質...</div>
 
-<div class="earth-view-container">
-  <div class="view-title">👀 地球視角 (模擬天空)</div>
+<!-- 右上角地球視角 (寬螢幕全景) -->
+<div class="earth-view-container" id="earthViewBox">
+  <div class="view-header">
+    <span class="view-title">👀 地球視角 (廣角天空)</span>
+    <span class="view-badge" id="skyStatusBadge">觀測中</span>
+  </div>
   <canvas id="viewCanvas"></canvas>
 </div>
 
+<!-- 左上角模式切換與圖例 -->
 <div class="top-ui">
-  <div class="mode-switch">
-    <button onclick="setMode('solar')" id="btnSolar" class="mode-btn">🌞 日食模式</button>
-    <button onclick="setMode('lunar')" id="btnLunar" class="mode-btn active">🌙 月食模式</button>
+  <div class="header-bar">
+    <div class="mode-switch">
+      <button onclick="setMode('solar')" id="btnSolar" class="mode-btn">🌞 日食模式</button>
+      <button onclick="setMode('lunar')" id="btnLunar" class="mode-btn active">🌙 月食模式</button>
+    </div>
+    <span class="signature">小粘製作</span>
   </div>
-  <div class="signature">小粘製作</div>
-  
-  <div class="legend-box" id="lunarLegend">
-    <div class="legend-item"><div class="rect-box" style="background:rgba(144, 238, 144, 0.5)"></div>半影</div>
-    <div class="legend-item"><div class="rect-box" style="background:rgba(0, 0, 0, 0.9)"></div>本影</div>
-    <div class="legend-item" style="border-left:1px solid #555; padding-left:10px;"><div class="circle-box" style="background:#555"></div>偏食</div>
-    <div class="legend-item"><div class="circle-box" style="background:#800000"></div>全食</div>
+
+  <div class="preset-bar">
+    <button class="preset-btn" onclick="applyPreset('totalSolar')">⚡ 日全食情境</button>
+    <button class="preset-btn" onclick="applyPreset('annularSolar')">💍 日環食情境</button>
+    <button class="preset-btn" onclick="applyPreset('totalLunar')">🩸 月全食(血月)</button>
+  </div>
+
+  <div class="legend-box">
+    <div class="legend-item"><div class="rect-box" style="background:rgba(144, 238, 144, 0.35)"></div>半影區</div>
+    <div class="legend-item"><div class="rect-box" style="background:rgba(0, 0, 0, 0.92)"></div>本影區</div>
+    <div class="legend-item" id="antumbraLegend" style="display:none;"><div class="rect-box" style="background:rgba(231, 76, 60, 0.35)"></div>偽本影(環食)</div>
+    <div class="legend-item" id="bloodLegend"><div class="circle-box" style="background:#d63031; box-shadow: 0 0 6px #ff7675;"></div>大氣折射(血月)</div>
   </div>
 </div>
 
+<!-- 主畫布 -->
 <canvas id="c"></canvas>
 
+<!-- 底部控制面板 -->
 <div class="controls-panel">
-  <div class="main-control">
-    <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:5px;">
-        <span>🔄 軌道位置</span>
-        <span id="angleVal" style="color:#e74c3c; font-weight:bold;">0°</span>
+  <div class="orbit-row">
+    <button id="playBtn" class="play-btn" onclick="togglePlay()">▶ 自動運行</button>
+    <div class="slider-header">
+      <div class="slider-label-row">
+        <span>🔄 月球軌道位置 (由外進入半影 → 本影 → 離開)</span>
+        <span id="angleVal" style="color:#ff7675; font-weight:bold; font-family:monospace;">0.0°</span>
+      </div>
+      <input type="range" id="angleControl" step="0.1">
     </div>
-    <input type="range" id="angleControl" step="0.2">
   </div>
 
   <div class="sub-controls">
@@ -218,14 +386,15 @@
     </div>
     <div class="row">
       <label>月地距離</label>
-      <input type="range" id="dist" min="80" max="300" value="100">
+      <input type="range" id="dist" min="80" max="280" value="100">
       <span class="data-val" id="valDist">100</span>
     </div>
   </div>
 
   <div class="status-dashboard">
-    <div class="status-item">視角比例(月/日): <span id="ratioVal" class="status-highlight">1.00</span></div>
-    <div class="status-item">預測現象: <span id="phenomenonVal" class="status-highlight">日全食</span></div>
+    <div class="status-item">視直徑比 (月/日): <span id="ratioVal" class="status-highlight">-</span></div>
+    <div class="status-item">即時觀測狀態: <span id="realTimeVal" class="status-highlight">準備中</span></div>
+    <div class="status-item">幾何條件預測: <span id="phenomenonVal" class="status-highlight">-</span></div>
   </div>
 </div>
 
@@ -236,48 +405,32 @@ const vCanvas = document.getElementById("viewCanvas");
 const vCtx = vCanvas.getContext("2d");
 
 let mode = "lunar";
-let w, h, cx, cy, scale;
+let w = window.innerWidth;
+let h = window.innerHeight;
+let cx = w / 2;
+let cy = h / 2;
+let scale = 1;
+let isPlaying = false;
+let animId = null;
 
-// 物理參數
-let p = {
+// 背景星空點位快取
+let stars = [];
+let skyStars = [];
+
+// 物理與校準參數
+const p = {
   earthR: 38,
-  moonR: 14,   
-  orbitR: 100, 
+  moonR: 14,
+  orbitR: 100,
   sunR: 55,
   angleDeg: 0,
-  rawSliderVal: 0 
+  rawSliderVal: 360
 };
 
-// --- 紋理加載修正 ---
-const earthImg = new Image();
-const moonImg = new Image();
-earthImg.crossOrigin = "Anonymous"; // 避免 Canvas 跨域污染
-moonImg.crossOrigin = "Anonymous";
-
-let imagesLoaded = 0;
-function onImageLoad() {
-  imagesLoaded++;
-  if (imagesLoaded >= 2) {
-    document.getElementById('loading').style.display = 'none';
-    resize();
-    vCanvas.width = 280 * (window.devicePixelRatio || 1);
-    vCanvas.height = 280 * (window.devicePixelRatio || 1);
-    vCtx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
-    setMode('lunar'); 
-  }
-}
-
-// 注意：必須在設定 src 之前綁定 onload 和 onerror
-earthImg.onload = onImageLoad;
-earthImg.onerror = onImageLoad; // 即使圖片網址失效，也要強制隱藏 Loading 畫面
-moonImg.onload = onImageLoad;
-moonImg.onerror = onImageLoad;
-
-earthImg.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/600px-The_Earth_seen_from_Apollo_17.jpg';
-moonImg.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/600px-FullMoon2010.jpg';
-
-// UI 綁定
+// UI 元素綁定
 const els = {
+  loading: document.getElementById("loading"),
+  playBtn: document.getElementById("playBtn"),
   angle: document.getElementById("angleControl"),
   angleVal: document.getElementById("angleVal"),
   earth: document.getElementById("rEarth"),
@@ -287,331 +440,1039 @@ const els = {
   valMoon: document.getElementById("valMoon"),
   valDist: document.getElementById("valDist"),
   ratioVal: document.getElementById("ratioVal"),
+  realTimeVal: document.getElementById("realTimeVal"),
   phenoVal: document.getElementById("phenomenonVal"),
-  legend: document.getElementById("lunarLegend")
+  skyBadge: document.getElementById("skyStatusBadge"),
+  antumbraLegend: document.getElementById("antumbraLegend"),
+  bloodLegend: document.getElementById("bloodLegend"),
+  earthViewBox: document.getElementById("earthViewBox")
 };
 
-function updateParams() {
-  p.earthR = parseInt(els.earth.value);
-  p.moonR = parseInt(els.moon.value);
-  p.orbitR = parseInt(els.dist.value);
-  
-  els.valEarth.innerText = p.earthR;
-  els.valMoon.innerText = p.moonR;
-  els.valDist.innerText = p.orbitR;
+// --- 星體紋理載入與離線程序化備援 ---
+const earthImg = new Image();
+const moonImg = new Image();
+let earthReady = false;
+let moonReady = false;
+let appInitialized = false;
 
-  let val = parseFloat(els.angle.value);
-  p.rawSliderVal = val;
-  p.angleDeg = val % 360; 
-  let displayAngle = p.angleDeg;
-  if (displayAngle > 359) displayAngle = 0;
-  els.angleVal.innerText = displayAngle.toFixed(1) + "°";
-
-  analyzeData();
-  requestAnimationFrame(render);
+function initAppOnce() {
+  if (appInitialized) return;
+  appInitialized = true;
+  els.loading.style.display = "none";
+  generateStars();
+  resize();
+  setMode("lunar");
 }
 
-// 數據分析邏輯
-function analyzeData() {
-  if (mode === 'solar') {
-      const viewSunR = p.sunR * 0.8; 
-      const baseDist = 100;
-      const calibrationScale = viewSunR / 14; 
-      
-      const viewMoonR = (p.moonR * calibrationScale) * (baseDist / p.orbitR);
-      const ratio = viewMoonR / viewSunR;
-      els.ratioVal.innerText = ratio.toFixed(2);
+earthImg.crossOrigin = "Anonymous";
+moonImg.crossOrigin = "Anonymous";
 
-      if (ratio >= 0.99) {
-          els.phenoVal.innerText = "日全食 (Total)";
-          els.phenoVal.style.color = "#FFD700"; 
-      } else {
-          els.phenoVal.innerText = "日環食 (Annular)";
-          els.phenoVal.style.color = "#e74c3c"; 
-      }
-  } else {
-      els.ratioVal.innerText = "-";
-      if (p.earthR > 30) {
-          els.phenoVal.innerText = "月全食條件佳";
-          els.phenoVal.style.color = "#800000"; 
-      } else {
-          els.phenoVal.innerText = "月食時間較短";
-          els.phenoVal.style.color = "#ccc";
-      }
+let loadedCount = 0;
+function checkLoad() {
+  loadedCount++;
+  if (loadedCount >= 2) initAppOnce();
+}
+
+earthImg.onload = () => { earthReady = true; checkLoad(); };
+earthImg.onerror = () => { earthReady = false; checkLoad(); };
+moonImg.onload = () => { moonReady = true; checkLoad(); };
+moonImg.onerror = () => { moonReady = false; checkLoad(); };
+
+setTimeout(initAppOnce, 3000);
+
+earthImg.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/600px-The_Earth_seen_from_Apollo_17.jpg";
+moonImg.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/600px-FullMoon2010.jpg";
+
+function generateStars() {
+  stars = [];
+  for (let i = 0; i < 140; i++) {
+    stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.4 + 0.3,
+      alpha: Math.random() * 0.65 + 0.2
+    });
+  }
+  skyStars = [];
+  for (let i = 0; i < 45; i++) {
+    skyStars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.2 + 0.4,
+      alpha: Math.random() * 0.7 + 0.25
+    });
   }
 }
 
-[els.angle, els.earth, els.moon, els.dist].forEach(e => {
-    e.addEventListener("input", updateParams);
-});
+function paintEarthSphere(targetCtx, x, y, r) {
+  targetCtx.save();
+  targetCtx.beginPath();
+  targetCtx.arc(x, y, r, 0, Math.PI * 2);
+  targetCtx.clip();
 
+  if (earthReady) {
+    targetCtx.drawImage(earthImg, x - r, y - r, r * 2, r * 2);
+  } else {
+    const grad = targetCtx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    grad.addColorStop(0, "#4facfe");
+    grad.addColorStop(0.7, "#1e5799");
+    grad.addColorStop(1, "#0b2239");
+    targetCtx.fillStyle = grad;
+    targetCtx.fillRect(x - r, y - r, r * 2, r * 2);
+    targetCtx.fillStyle = "rgba(46, 204, 113, 0.55)";
+    targetCtx.beginPath();
+    targetCtx.ellipse(x - r * 0.2, y - r * 0.1, r * 0.45, r * 0.28, 0.4, 0, Math.PI * 2);
+    targetCtx.ellipse(x + r * 0.35, y + r * 0.25, r * 0.3, r * 0.22, -0.3, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+
+  const atmo = targetCtx.createRadialGradient(x, y, r * 0.82, x, y, r);
+  atmo.addColorStop(0, "rgba(100, 180, 255, 0)");
+  atmo.addColorStop(1, "rgba(120, 200, 255, 0.35)");
+  targetCtx.fillStyle = atmo;
+  targetCtx.fillRect(x - r, y - r, r * 2, r * 2);
+  targetCtx.restore();
+}
+
+function paintMoonSphere(targetCtx, x, y, r) {
+  targetCtx.save();
+  targetCtx.beginPath();
+  targetCtx.arc(x, y, r, 0, Math.PI * 2);
+  targetCtx.clip();
+
+  // 先鋪一層不透明灰白底色，避免主畫面上方覆蓋在黑色本影錐上時透出底層黑影
+  targetCtx.fillStyle = "#cbd5e1";
+  targetCtx.fillRect(x - r, y - r, r * 2, r * 2);
+
+  if (moonReady) {
+    targetCtx.drawImage(moonImg, x - r, y - r, r * 2, r * 2);
+  } else {
+    const grad = targetCtx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+    grad.addColorStop(0, "#f1f5f9");
+    grad.addColorStop(0.75, "#cbd5e1");
+    grad.addColorStop(1, "#64748b");
+    targetCtx.fillStyle = grad;
+    targetCtx.fillRect(x - r, y - r, r * 2, r * 2);
+    targetCtx.fillStyle = "rgba(51, 65, 85, 0.32)";
+    targetCtx.beginPath();
+    targetCtx.arc(x - r * 0.3, y - r * 0.2, r * 0.22, 0, Math.PI * 2);
+    targetCtx.arc(x + r * 0.25, y + r * 0.3, r * 0.28, 0, Math.PI * 2);
+    targetCtx.arc(x + r * 0.15, y - r * 0.35, r * 0.15, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+  targetCtx.restore();
+}
+
+// 專用血月渲染函式：確保紅銅色光澤清晰呈現、不被黑色遮罩吃掉
+function applyBloodMoonEffect(targetCtx, moonX, moonY, moonR, umbraX, umbraY, umbraR, intensity) {
+  if (intensity <= 0.01) return;
+
+  targetCtx.save();
+  // 外圍微弱紅銅大氣光暈
+  if (intensity > 0.3) {
+    const glow = targetCtx.createRadialGradient(moonX, moonY, moonR * 0.85, moonX, moonY, moonR * 1.45);
+    glow.addColorStop(0, `rgba(220, 55, 30, ${(0.35 * intensity).toFixed(3)})`);
+    glow.addColorStop(1, "rgba(220, 55, 30, 0)");
+    targetCtx.fillStyle = glow;
+    targetCtx.beginPath();
+    targetCtx.arc(moonX, moonY, moonR * 1.45, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+
+  targetCtx.beginPath();
+  targetCtx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+  targetCtx.clip();
+
+  // 第一層：使用 multiply 將明亮的月面紋理染成濃郁的紅銅色 (保留月海與隕石坑明暗)
+  targetCtx.globalCompositeOperation = "multiply";
+  const bloodMultiply = targetCtx.createRadialGradient(umbraX, umbraY, 0, umbraX, umbraY, Math.max(1, umbraR));
+  bloodMultiply.addColorStop(0, `rgba(155, 22, 16, ${(0.96 * intensity).toFixed(3)})`);   // 本影核心深暗紅
+  bloodMultiply.addColorStop(0.65, `rgba(215, 48, 24, ${(0.94 * intensity).toFixed(3)})`); // 中段紅銅色
+  bloodMultiply.addColorStop(1, `rgba(245, 90, 35, ${(0.90 * intensity).toFixed(3)})`);    // 本影邊緣亮橙紅
+  targetCtx.fillStyle = bloodMultiply;
+  targetCtx.beginPath();
+  targetCtx.arc(umbraX, umbraY, umbraR, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // 第二層：使用 screen 補上地球大氣層折射的柔和紅光，防止暗部死黑
+  targetCtx.globalCompositeOperation = "screen";
+  const atmoScreen = targetCtx.createRadialGradient(umbraX, umbraY, 0, umbraX, umbraY, Math.max(1, umbraR));
+  atmoScreen.addColorStop(0, `rgba(95, 12, 8, ${(0.42 * intensity).toFixed(3)})`);
+  atmoScreen.addColorStop(0.75, `rgba(165, 38, 18, ${(0.48 * intensity).toFixed(3)})`);
+  atmoScreen.addColorStop(1, `rgba(220, 75, 28, ${(0.52 * intensity).toFixed(3)})`);
+  targetCtx.fillStyle = atmoScreen;
+  targetCtx.beginPath();
+  targetCtx.arc(umbraX, umbraY, umbraR, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  targetCtx.restore();
+}
+
+// 繪製站在地球左側表面（面向太陽）的觀測者小人
+function drawObserverPerson(targetCtx, obsX, obsY, uiScale) {
+  targetCtx.save();
+  targetCtx.translate(obsX, obsY);
+
+  const s = Math.max(0.75, Math.min(1.35, uiScale));
+  const legLen = 6.5 * s;
+  const bodyLen = 7.5 * s;
+  const headR = 3.2 * s;
+  const headCenterX = -(legLen + bodyLen + headR + 0.5 * s);
+
+  targetCtx.beginPath();
+  targetCtx.arc(0, 0, 2.8 * s, 0, Math.PI * 2);
+  targetCtx.fillStyle = "#ffd700";
+  targetCtx.fill();
+
+  targetCtx.lineCap = "round";
+  targetCtx.lineJoin = "round";
+
+  function strokeFigure(color, width) {
+    targetCtx.strokeStyle = color;
+    targetCtx.lineWidth = width;
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, -2.6 * s);
+    targetCtx.lineTo(-legLen, 0);
+    targetCtx.moveTo(0, 2.6 * s);
+    targetCtx.lineTo(-legLen, 0);
+    targetCtx.moveTo(-legLen, 0);
+    targetCtx.lineTo(-(legLen + bodyLen), 0);
+    targetCtx.moveTo(-(legLen + bodyLen * 0.75), 0);
+    targetCtx.lineTo(-(legLen + bodyLen * 1.15), -4.5 * s);
+    targetCtx.moveTo(-(legLen + bodyLen * 0.75), 0);
+    targetCtx.lineTo(-(legLen + bodyLen * 0.35), 4.2 * s);
+    targetCtx.stroke();
+  }
+
+  strokeFigure("rgba(0, 0, 0, 0.9)", 3.8 * s);
+  strokeFigure("#ffd700", 2.0 * s);
+
+  targetCtx.beginPath();
+  targetCtx.arc(headCenterX, 0, headR, 0, Math.PI * 2);
+  targetCtx.fillStyle = "#ffd700";
+  targetCtx.strokeStyle = "rgba(0, 0, 0, 0.9)";
+  targetCtx.lineWidth = 1.6 * s;
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  targetCtx.restore();
+}
+
+// --- 視窗縮放處理 ---
 function resize() {
   const dpr = window.devicePixelRatio || 1;
   w = window.innerWidth;
   h = window.innerHeight;
+
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   canvas.style.width = w + "px";
   canvas.style.height = h + "px";
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const boxRect = els.earthViewBox.getBoundingClientRect();
+  const vw = boxRect.width || 370;
+  const vh = boxRect.height || 195;
+  vCanvas.width = vw * dpr;
+  vCanvas.height = vh * dpr;
+  vCanvas.style.width = vw + "px";
+  vCanvas.style.height = vh + "px";
+  vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   cx = w / 2;
-  cy = h / 2 * 0.9;
-  scale = Math.min(w/900, h/600);
-  if(w < 600) scale = w/550;
+  cy = h * 0.46;
+  scale = Math.min(w / 940, h / 620);
+  if (w <= 600) {
+    cx = w * 0.45;
+    cy = h * 0.38;
+    scale = w / 560;
+  }
   render();
 }
 window.addEventListener("resize", resize);
 
+// --- 參數更新與模式切換 ---
+function updateParams() {
+  p.earthR = parseInt(els.earth.value, 10);
+  p.moonR = parseInt(els.moon.value, 10);
+  p.orbitR = parseInt(els.dist.value, 10);
+
+  els.valEarth.innerText = p.earthR;
+  els.valMoon.innerText = p.moonR;
+  els.valDist.innerText = p.orbitR;
+
+  const val = parseFloat(els.angle.value);
+  p.rawSliderVal = val;
+  p.angleDeg = ((val % 360) + 360) % 360;
+  const disp = p.angleDeg > 359.9 ? 0 : p.angleDeg;
+  els.angleVal.innerText = disp.toFixed(1) + "°";
+
+  analyzeCondition();
+  render();
+}
+
+// 計算兩圓重疊面積比例 (佔目標圓 r1 的面積百分比 0 ~ 1)
+function circleOverlapFraction(r1, r2, d) {
+  if (r1 <= 0 || r2 <= 0) return 0;
+  if (d >= r1 + r2) return 0;
+  if (d <= Math.abs(r1 - r2)) {
+    return r2 >= r1 ? 1 : (r2 * r2) / (r1 * r1);
+  }
+  const r1Sq = r1 * r1;
+  const r2Sq = r2 * r2;
+  const alpha = Math.acos(Math.max(-1, Math.min(1, (d * d + r1Sq - r2Sq) / (2 * d * r1))));
+  const beta = Math.acos(Math.max(-1, Math.min(1, (d * d + r2Sq - r1Sq) / (2 * d * r2))));
+  const area = r1Sq * alpha + r2Sq * beta - 0.5 * Math.sqrt(
+    Math.max(0, (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2))
+  );
+  return Math.max(0, Math.min(1, area / (Math.PI * r1Sq)));
+}
+
+function analyzeCondition() {
+  const distSE = 330;
+  if (mode === "solar") {
+    const distSunObs = Math.max(1, distSE - p.earthR);
+    const distMoonObs = Math.max(1, p.orbitR - p.earthR);
+
+    const sunAngular = p.sunR / distSunObs;
+    const moonAngular = p.moonR / distMoonObs;
+    const ratio = moonAngular / sunAngular;
+
+    els.ratioVal.innerText = ratio.toFixed(2);
+    if (ratio >= 0.995) {
+      els.phenoVal.innerText = "本影可達左側地表 (日全食)";
+      els.phenoVal.style.color = "#FFD700";
+    } else {
+      els.phenoVal.innerText = "偽本影達左側地表 (日環食)";
+      els.phenoVal.style.color = "#ff7675";
+    }
+  } else {
+    els.ratioVal.innerText = "-";
+    const umbraLen = (distSE * p.earthR) / Math.max(1, p.sunR - p.earthR);
+    const umbraAtOrbit = Math.max(0, p.earthR * (1 - p.orbitR / umbraLen));
+    if (umbraAtOrbit >= p.moonR) {
+      els.phenoVal.innerText = "本影大於月球 (可見月全食血月)";
+      els.phenoVal.style.color = "#ff7675";
+    } else if (umbraAtOrbit > 0) {
+      els.phenoVal.innerText = "本影小於月球 (僅月偏食)";
+      els.phenoVal.style.color = "#fdcb6e";
+    } else {
+      els.phenoVal.innerText = "距離過遠 (僅半影月食)";
+      els.phenoVal.style.color = "#cbd5e1";
+    }
+  }
+}
+
+[els.angle, els.earth, els.moon, els.dist].forEach(el => {
+  el.addEventListener("input", () => {
+    if (isPlaying && el === els.angle) togglePlay(false);
+    updateParams();
+  });
+});
+
 function setMode(m) {
   mode = m;
-  document.getElementById("btnSolar").className = `mode-btn ${m==='solar'?'active':''}`;
-  document.getElementById("btnLunar").className = `mode-btn ${m==='lunar'?'active':''}`;
-  els.legend.style.display = (mode === 'lunar') ? 'flex' : 'none';
-  
-  if(m === 'solar') {
-      els.angle.min = 160;
-      els.angle.max = 200;
-      els.angle.value = 180;
+  document.getElementById("btnSolar").className = `mode-btn ${m === "solar" ? "active" : ""}`;
+  document.getElementById("btnLunar").className = `mode-btn ${m === "lunar" ? "active" : ""}`;
+
+  els.antumbraLegend.style.display = (m === "solar") ? "flex" : "none";
+  els.bloodLegend.style.display = (m === "lunar") ? "flex" : "none";
+
+  if (m === "solar") {
+    els.angle.min = 135;
+    els.angle.max = 225;
+    els.angle.value = 180;
   } else {
-      els.angle.min = 320;
-      els.angle.max = 400; 
-      els.angle.value = 360; 
+    els.angle.min = 310;
+    els.angle.max = 410;
+    els.angle.value = 360;
   }
   updateParams();
 }
 
-// --- 幾何計算 ---
-function getShadowPoly(sunX, sunY, sunR, bX, bY, bR) {
-    const extendDist = 3000 * scale; 
-    const distSB = Math.sqrt((bX - sunX)**2 + (bY - sunY)**2);
-    const umbraLen = (distSB * bR) / (sunR - bR);
-    const vertexX = bX + umbraLen; 
-    const angleOuter = Math.asin((sunR - bR) / distSB);
-    
-    const penPoly = [
-        {x: bX, y: bY - bR},
-        {x: w + 500, y: bY - bR - Math.tan(angleOuter) * extendDist},
-        {x: w + 500, y: bY + bR + Math.tan(angleOuter) * extendDist},
-        {x: bX, y: bY + bR}
-    ];
-
-    const umbPoly = [
-        {x: bX, y: bY - bR},
-        {x: vertexX, y: bY},
-        {x: bX, y: bY + bR}
-    ];
-
-    return { penPoly, umbPoly, umbraLen, bX, bY };
+function applyPreset(type) {
+  togglePlay(false);
+  if (type === "totalSolar") {
+    els.earth.value = 38;
+    els.moon.value = 14;
+    els.dist.value = 100;
+    setMode("solar");
+    els.angle.value = 180;
+  } else if (type === "annularSolar") {
+    els.earth.value = 38;
+    els.moon.value = 12;
+    els.dist.value = 125;
+    setMode("solar");
+    els.angle.value = 180;
+  } else if (type === "totalLunar") {
+    els.earth.value = 38;
+    els.moon.value = 14;
+    els.dist.value = 100;
+    setMode("lunar");
+    els.angle.value = 360;
+  }
+  updateParams();
 }
 
-function drawPoly(ctxTarget, pts) {
-    if(pts.length < 2) return;
-    ctxTarget.moveTo(pts[0].x, pts[0].y);
-    for(let i=1; i<pts.length; i++) ctxTarget.lineTo(pts[i].x, pts[i].y);
-    ctxTarget.closePath();
+function togglePlay(forceState) {
+  isPlaying = (typeof forceState === "boolean") ? forceState : !isPlaying;
+  if (isPlaying) {
+    els.playBtn.innerText = "⏸ 暫停";
+    els.playBtn.classList.add("playing");
+    if (parseFloat(els.angle.value) >= parseFloat(els.angle.max) - 0.5) {
+      els.angle.value = els.angle.min;
+    }
+    tickAnimation();
+  } else {
+    els.playBtn.innerText = "▶ 自動運行";
+    els.playBtn.classList.remove("playing");
+    if (animId) cancelAnimationFrame(animId);
+  }
 }
 
-function drawRays(sX, sY, sR, bX, bY, bR) {
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(255, 255, 50, 0.4)";
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(sX, sY-sR); ctx.lineTo(bX, bY-bR); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sX, sY+sR); ctx.lineTo(bX, bY+bR); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sX, sY-sR); ctx.lineTo(bX, bY+bR); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sX, sY+sR); ctx.lineTo(bX, bY-bR); ctx.stroke();
-    ctx.setLineDash([]);
+function tickAnimation() {
+  if (!isPlaying) return;
+  let cur = parseFloat(els.angle.value);
+  const max = parseFloat(els.angle.max);
+  const min = parseFloat(els.angle.min);
+  cur += 0.14;
+  if (cur > max) cur = min;
+  els.angle.value = cur;
+  updateParams();
+  animId = requestAnimationFrame(tickAnimation);
 }
 
-function drawShadowCones(polys) {
-    ctx.beginPath(); drawPoly(ctx, polys.penPoly); ctx.fillStyle = "rgba(144, 238, 144, 0.25)"; ctx.fill();
-    ctx.beginPath(); drawPoly(ctx, polys.umbPoly); ctx.fillStyle = "rgba(0, 0, 0, 0.9)"; ctx.fill();
+// --- 精確向量旋轉光影幾何計算 ---
+function computeShadowGeometry(sunX, sunY, sunR, bX, bY, bR) {
+  const dx = bX - sunX;
+  const dy = bY - sunY;
+  const distSB = Math.hypot(dx, dy);
+  const baseAngle = Math.atan2(dy, dx);
+
+  function toWorld(lx, ly) {
+    const cos = Math.cos(baseAngle);
+    const sin = Math.sin(baseAngle);
+    return {
+      x: bX + lx * cos - ly * sin,
+      y: bY + lx * sin + ly * cos
+    };
+  }
+
+  const extendDist = 2600 * scale;
+  const rDiff = Math.max(sunR - bR, 0.5);
+  const umbraLen = (distSB * bR) / rDiff;
+
+  const tanPen = (sunR + bR) / distSB;
+  const tanOuter = (sunR - bR) / distSB;
+
+  const penHalfEnd = bR + tanPen * extendDist;
+
+  const penPoly = [
+    toWorld(0, -bR),
+    toWorld(extendDist, -penHalfEnd),
+    toWorld(extendDist, penHalfEnd),
+    toWorld(0, bR)
+  ];
+
+  const umbPoly = [
+    toWorld(0, -bR),
+    toWorld(umbraLen, 0),
+    toWorld(0, bR)
+  ];
+
+  const antDist = Math.max(extendDist - umbraLen, 0);
+  const antHalfEnd = tanOuter * antDist;
+  const antPoly = [
+    toWorld(umbraLen, 0),
+    toWorld(extendDist, -antHalfEnd),
+    toWorld(extendDist, antHalfEnd)
+  ];
+
+  return {
+    penPoly,
+    umbPoly,
+    antPoly,
+    umbraLen,
+    distSB,
+    bX,
+    bY,
+    bR,
+    baseAngle,
+    tanPen,
+    tanOuter
+  };
 }
 
-function isFullEclipse(moonX, moonY, moonR, shadowData) {
-    const dx = moonX - shadowData.bX;
-    if (dx < 0 || dx > shadowData.umbraLen) return false; 
-    const currentUmbraR = p.earthR * scale * (1 - dx / shadowData.umbraLen);
-    const dy = Math.abs(moonY - shadowData.bY);
-    return (dy + moonR) < currentUmbraR;
+function tracePoly(targetCtx, pts) {
+  if (!pts || pts.length < 3) return;
+  targetCtx.beginPath();
+  targetCtx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    targetCtx.lineTo(pts[i].x, pts[i].y);
+  }
+  targetCtx.closePath();
 }
 
-// 🌍 地球視角繪製邏輯
-function drawEarthView(moonX, moonY, moonR, shadowData) {
-    const vw = 280;
-    const vh = 280;
-    const vcx = vw / 2;
-    const vcy = vh / 2;
+function drawLightRays(sX, sY, sR, bX, bY, bR, baseAngle) {
+  const perpX = -Math.sin(baseAngle);
+  const perpY = Math.cos(baseAngle);
 
-    vCtx.clearRect(0, 0, vw, vh);
+  const sTop = { x: sX + perpX * sR, y: sY + perpY * sR };
+  const sBot = { x: sX - perpX * sR, y: sY - perpY * sR };
+  const bTop = { x: bX + perpX * bR, y: bY + perpY * bR };
+  const bBot = { x: bX - perpX * bR, y: bY - perpY * bR };
 
-    if (mode === 'solar') {
-        vCtx.fillStyle = "#87CEEB"; 
-        vCtx.fillRect(0, 0, vw, vh);
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(255, 235, 100, 0.32)";
+  ctx.setLineDash([4, 4]);
 
-        const viewSunR = p.sunR * 0.8; 
-        vCtx.beginPath();
-        vCtx.arc(vcx, vcy, viewSunR, 0, Math.PI*2);
-        vCtx.fillStyle = "#FFD700";
-        vCtx.shadowBlur = 20; vCtx.shadowColor = "orange";
-        vCtx.fill();
-        vCtx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.moveTo(sTop.x, sTop.y); ctx.lineTo(bTop.x, bTop.y);
+  ctx.moveTo(sBot.x, sBot.y); ctx.lineTo(bBot.y, bBot.y);
+  ctx.moveTo(sTop.x, sTop.y); ctx.lineTo(bBot.x, bBot.y);
+  ctx.moveTo(sBot.x, sBot.y); ctx.lineTo(bTop.x, bTop.y);
+  ctx.stroke();
+  ctx.restore();
+}
 
-        const degDiff = p.angleDeg - 180;
-        
-        if (Math.abs(degDiff) < 30) {
-            const viewMoonX = vcx - degDiff * 6; 
-            const baseDist = 100;
-            const calibrationScale = viewSunR / 14; 
-            
-            const viewMoonR = (moonR * calibrationScale) * (baseDist / p.orbitR);
+function drawShadowCones(shadow) {
+  tracePoly(ctx, shadow.penPoly);
+  ctx.fillStyle = "rgba(144, 238, 144, 0.22)";
+  ctx.fill();
 
-            vCtx.beginPath();
-            vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI*2);
-            vCtx.fillStyle = "black";
-            vCtx.fill();
-            
-            if (Math.abs(viewMoonX - vcx) < 2 && viewMoonR < viewSunR - 1) {
-                vCtx.fillStyle = "#333";
-                vCtx.font = "bold 14px sans-serif";
-                vCtx.fillText("日環食 (Annular)", 10, vh - 10);
-            }
-        }
+  if (mode === "solar") {
+    tracePoly(ctx, shadow.antPoly);
+    ctx.fillStyle = "rgba(231, 76, 60, 0.24)";
+    ctx.fill();
+  }
 
+  tracePoly(ctx, shadow.umbPoly);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+  ctx.fill();
+}
+
+function getLocalShadowCoords(targetX, targetY, shadow) {
+  const dx = targetX - shadow.bX;
+  const dy = targetY - shadow.bY;
+  const cos = Math.cos(-shadow.baseAngle);
+  const sin = Math.sin(-shadow.baseAngle);
+  const lx = dx * cos - dy * sin;
+  const signedLy = dx * sin + dy * cos;
+  return {
+    lx,
+    signedLy,
+    ly: Math.abs(signedLy)
+  };
+}
+
+// --- 地球視角繪製 ---
+function drawEarthView(geomInfo) {
+  const boxRect = els.earthViewBox.getBoundingClientRect();
+  const vw = boxRect.width || 370;
+  const vh = boxRect.height || 195;
+  const vcx = vw / 2;
+  const vcy = vh / 2 + 6;
+  const hScale = vh / 195;
+
+  vCtx.clearRect(0, 0, vw, vh);
+
+  if (mode === "solar") {
+    const { obsLocal, penR_atObs, umbraR_atObs, antR_atObs, isBeforeApex, sunX, sunY, obsX, obsY, moonX, moonY } = geomInfo;
+
+    const viewSunR = 34 * hScale;
+
+    const sumR = Math.max(penR_atObs, 1e-4);
+    const diffR = isBeforeApex ? umbraR_atObs : -antR_atObs;
+    const ratioMS = Math.max(0.15, Math.min(2.6, (sumR + diffR) / Math.max(1e-4, sumR - diffR)));
+    const viewMoonR = viewSunR * ratioMS;
+
+    els.ratioVal.innerText = ratioMS.toFixed(2);
+
+    const angSun = Math.atan2(sunY - obsY, sunX - obsX);
+    const angMoon = Math.atan2(moonY - obsY, moonX - obsX);
+    let dAng = angMoon - angSun;
+    while (dAng > Math.PI) dAng -= Math.PI * 2;
+    while (dAng < -Math.PI) dAng += Math.PI * 2;
+    const dirSign = dAng >= 0 ? 1 : -1;
+
+    const normalizedOffset = obsLocal.lx > 0 ? (obsLocal.ly / sumR) : 5;
+    const viewDist = normalizedOffset * (viewSunR + viewMoonR);
+    const viewMoonX = vcx + dirSign * viewDist;
+
+    const obscuration = circleOverlapFraction(viewSunR, viewMoonR, viewDist);
+    const isInPenumbra = (obsLocal.lx > 0) && (obsLocal.ly < penR_atObs);
+    const isTotalNow = isBeforeApex && (obsLocal.lx > 0) && (obsLocal.ly <= umbraR_atObs + 0.4);
+    const isAnnularNow = (!isBeforeApex) && (obsLocal.lx > 0) && (obsLocal.ly <= antR_atObs + 0.4);
+
+    if (isTotalNow) {
+      const nightGrad = vCtx.createLinearGradient(0, 0, 0, vh);
+      nightGrad.addColorStop(0, "#050814");
+      nightGrad.addColorStop(0.75, "#0d1b36");
+      nightGrad.addColorStop(1, "#2c3e50");
+      vCtx.fillStyle = nightGrad;
+      vCtx.fillRect(0, 0, vw, vh);
     } else {
-        vCtx.fillStyle = "#111"; 
-        vCtx.fillRect(0, 0, vw, vh);
-        
-        const viewUmbraR = (p.earthR * 0.7) * 2.5; 
-        vCtx.beginPath();
-        vCtx.arc(vcx, vcy, viewUmbraR, 0, Math.PI*2);
-        vCtx.strokeStyle = "rgba(255,255,255,0.3)";
-        vCtx.setLineDash([5,5]);
-        vCtx.stroke();
-        vCtx.setLineDash([]);
+      const darkFactor = Math.pow(obscuration, 1.35);
+      const topR = Math.round(75 * (1 - darkFactor * 0.88));
+      const topG = Math.round(158 * (1 - darkFactor * 0.88));
+      const topB = Math.round(230 * (1 - darkFactor * 0.78));
 
-        const degDiff = p.rawSliderVal - 360; 
-        const viewMoonX = vcx - degDiff * 6;
-        const viewMoonR = moonR * 2.5;
+      const botR = Math.round(145 * (1 - darkFactor * 0.72) + darkFactor * 25);
+      const botG = Math.round(205 * (1 - darkFactor * 0.80));
+      const botB = Math.round(248 * (1 - darkFactor * 0.75));
+
+      const skyGrad = vCtx.createLinearGradient(0, 0, 0, vh);
+      skyGrad.addColorStop(0, `rgb(${topR},${topG},${topB})`);
+      skyGrad.addColorStop(1, `rgb(${botR},${botG},${botB})`);
+      vCtx.fillStyle = skyGrad;
+      vCtx.fillRect(0, 0, vw, vh);
+    }
+
+    if (obscuration > 0.85 || isTotalNow) {
+      const starAlphaScale = isTotalNow ? 0.9 : (obscuration - 0.85) / 0.15 * 0.6;
+      vCtx.fillStyle = "#fff";
+      for (let i = 0; i < skyStars.length; i++) {
+        const st = skyStars[i];
+        vCtx.globalAlpha = st.alpha * starAlphaScale;
+        vCtx.beginPath();
+        vCtx.arc(st.x * vw, st.y * vh, st.r, 0, Math.PI * 2);
+        vCtx.fill();
+      }
+      vCtx.globalAlpha = 1;
+    }
+
+    if (isTotalNow) {
+      const corona = vCtx.createRadialGradient(vcx, vcy, viewSunR * 0.95, vcx, vcy, viewSunR * 2.6);
+      corona.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+      corona.addColorStop(0.25, "rgba(220, 238, 255, 0.48)");
+      corona.addColorStop(0.6, "rgba(170, 205, 255, 0.14)");
+      corona.addColorStop(1, "rgba(0, 0, 0, 0)");
+      vCtx.fillStyle = corona;
+      vCtx.beginPath();
+      vCtx.arc(vcx, vcy, viewSunR * 2.6, 0, Math.PI * 2);
+      vCtx.fill();
+    }
+
+    vCtx.save();
+    vCtx.beginPath();
+    vCtx.arc(vcx, vcy, viewSunR, 0, Math.PI * 2);
+    vCtx.fillStyle = "#FFD700";
+    vCtx.shadowBlur = isTotalNow ? 6 : 24 * (1 - obscuration * 0.6);
+    vCtx.shadowColor = "#ff9900";
+    vCtx.fill();
+    vCtx.restore();
+
+    if (viewMoonX + viewMoonR > -20 && viewMoonX - viewMoonR < vw + 20) {
+      vCtx.save();
+      vCtx.beginPath();
+      vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI * 2);
+      if (isInPenumbra || isTotalNow || isAnnularNow) {
+        const skySampleDark = Math.pow(obscuration, 1.35);
+        const mR = Math.round(95 * (1 - skySampleDark * 0.92));
+        const mG = Math.round(168 * (1 - skySampleDark * 0.92));
+        const mB = Math.round(230 * (1 - skySampleDark * 0.88));
+        vCtx.fillStyle = isTotalNow ? "#05070e" : `rgb(${mR},${mG},${mB})`;
+        vCtx.fill();
 
         vCtx.save();
-        vCtx.beginPath(); vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI*2); vCtx.clip();
-        
-        try {
-            vCtx.drawImage(moonImg, viewMoonX - viewMoonR, vcy - viewMoonR, viewMoonR*2, viewMoonR*2);
-        } catch(e) {
-            vCtx.fillStyle = "#ccc";
-            vCtx.fill();
-        }
-        
+        vCtx.beginPath();
+        vCtx.arc(vcx, vcy, viewSunR + 0.5, 0, Math.PI * 2);
+        vCtx.clip();
+        vCtx.beginPath();
+        vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI * 2);
+        vCtx.fillStyle = "#080b14";
+        vCtx.fill();
         vCtx.restore();
 
-        const dist = Math.hypot(viewMoonX - vcx, 0); 
-        
-        if (dist < viewUmbraR + viewMoonR) {
-            vCtx.save();
-            vCtx.beginPath(); 
-            vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI*2); 
-            vCtx.clip(); 
-
-            vCtx.beginPath();
-            vCtx.arc(vcx, vcy, viewUmbraR, 0, Math.PI*2);
-            
-            if (dist + viewMoonR <= viewUmbraR) {
-                vCtx.globalCompositeOperation = "multiply";
-                vCtx.fillStyle = "rgba(180, 20, 20, 0.9)";
-            } else {
-                vCtx.fillStyle = "rgba(0, 0, 0, 0.9)";
-            }
-            vCtx.fill();
-            vCtx.restore();
-        }
+        vCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        vCtx.lineWidth = 1;
+        vCtx.stroke();
+      } else {
+        vCtx.fillStyle = "rgba(20, 45, 80, 0.12)";
+        vCtx.fill();
+        vCtx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        vCtx.setLineDash([3, 3]);
+        vCtx.lineWidth = 1;
+        vCtx.stroke();
+      }
+      vCtx.restore();
     }
+
+    vCtx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    vCtx.fillRect(0, vh - 22, vw, 22);
+    vCtx.font = "11px 'Microsoft JhengHei', sans-serif";
+    vCtx.fillStyle = "#e2e8f0";
+    vCtx.textAlign = "left";
+    const pctText = (obscuration * 100).toFixed(1) + "%";
+    let zoneLabel = "半影區外 (無日食)";
+    if (isTotalNow) zoneLabel = "小人進入本影區 (日全食)";
+    else if (isAnnularNow) zoneLabel = "小人進入偽本影 (日環食)";
+    else if (isInPenumbra) zoneLabel = "小人位於半影區 (日偏食)";
+    vCtx.fillText(`🧑 左側小人：${zoneLabel}`, 10, vh - 7);
+    vCtx.textAlign = "right";
+    vCtx.fillStyle = "#ffd700";
+    vCtx.fillText(`遮蔽率：${pctText}`, vw - 10, vh - 7);
+
+    if (isTotalNow) {
+      updateLiveStatus("🌑 日全食 (小人位於本影)", "#FFD700");
+    } else if (isAnnularNow) {
+      updateLiveStatus("💍 日環食 (小人位於偽本影)", "#ff7675");
+    } else if (isInPenumbra) {
+      updateLiveStatus(`🌗 日偏食 (半影區・遮蔽 ${pctText})`, "#74b9ff");
+    } else {
+      updateLiveStatus("☀️ 半影區外 (正常白晝)", "#cbd5e1");
+    }
+
+  } else {
+    // --- 月食地球夜空視角 (修正血月被黑色遮罩抵消的問題) ---
+    const { moonLocal, penR_atMoon, umbraR_atMoon, mR } = geomInfo;
+
+    vCtx.fillStyle = "#060811";
+    vCtx.fillRect(0, 0, vw, vh);
+
+    vCtx.fillStyle = "#ffffff";
+    for (let i = 0; i < skyStars.length; i++) {
+      const st = skyStars[i];
+      vCtx.globalAlpha = st.alpha * 0.7;
+      vCtx.beginPath();
+      vCtx.arc(st.x * vw, st.y * vh, st.r, 0, Math.PI * 2);
+      vCtx.fill();
+    }
+    vCtx.globalAlpha = 1;
+
+    const maxDisplayPenR = vh * 0.42;
+    const worldToView = maxDisplayPenR / Math.max(penR_atMoon, 1);
+
+    const viewPenR = penR_atMoon * worldToView;
+    const viewUmbraR = umbraR_atMoon * worldToView;
+    const viewMoonR = Math.max(6, mR * worldToView);
+
+    const viewMoonX = vcx - moonLocal.signedLy * worldToView;
+    const dist = Math.abs(viewMoonX - vcx);
+
+    vCtx.save();
+    const bgPenGrad = vCtx.createRadialGradient(vcx, vcy, viewUmbraR, vcx, vcy, viewPenR);
+    bgPenGrad.addColorStop(0, "rgba(144, 238, 144, 0.08)");
+    bgPenGrad.addColorStop(1, "rgba(144, 238, 144, 0.02)");
+    vCtx.fillStyle = bgPenGrad;
+    vCtx.beginPath();
+    vCtx.arc(vcx, vcy, viewPenR, 0, Math.PI * 2);
+    vCtx.fill();
+
+    vCtx.beginPath();
+    vCtx.arc(vcx, vcy, viewPenR, 0, Math.PI * 2);
+    vCtx.strokeStyle = "rgba(144, 238, 144, 0.4)";
+    vCtx.lineWidth = 1;
+    vCtx.setLineDash([4, 4]);
+    vCtx.stroke();
+
+    if (viewUmbraR > 0.5) {
+      vCtx.beginPath();
+      vCtx.arc(vcx, vcy, viewUmbraR, 0, Math.PI * 2);
+      vCtx.strokeStyle = "rgba(255, 130, 130, 0.45)";
+      vCtx.setLineDash([5, 4]);
+      vCtx.stroke();
+    }
+    vCtx.setLineDash([]);
+
+    vCtx.font = "10px 'Microsoft JhengHei', sans-serif";
+    vCtx.textAlign = "center";
+    vCtx.fillStyle = "rgba(144, 238, 144, 0.65)";
+    vCtx.fillText("半影外緣", vcx + viewPenR - 24, vcy - 6);
+    if (viewUmbraR > 14) {
+      vCtx.fillStyle = "rgba(255, 160, 160, 0.7)";
+      vCtx.fillText("本影", vcx, vcy - viewUmbraR + 12);
+    }
+    vCtx.restore();
+
+    const inPenumbra = (moonLocal.lx > 0) && (dist < viewPenR + viewMoonR);
+    const inUmbra = (moonLocal.lx > 0) && (viewUmbraR > 0) && (dist < viewUmbraR + viewMoonR);
+    // 放寬一點浮點容許誤差，確保完全進入本影時穩定判定為月全食
+    const isTotalLunar = inUmbra && (viewUmbraR >= viewMoonR * 0.98) && (dist + viewMoonR <= viewUmbraR + 1.2);
+
+    // 計算本影覆蓋率與血月顯色強度：當覆蓋率超過 80% 進入食既階段時，褪去黑色遮罩轉為紅銅血月
+    const umbraOverlap = inUmbra ? circleOverlapFraction(viewMoonR, viewUmbraR, dist) : 0;
+    const bloodIntensity = isTotalLunar
+      ? 1.0
+      : (viewUmbraR >= viewMoonR * 0.95 ? Math.max(0, Math.min(1, (umbraOverlap - 0.78) / 0.22)) : 0);
+
+    // 繪製明亮滿月基底
+    paintMoonSphere(vCtx, viewMoonX, vcy, viewMoonR);
+
+    // 半影漸層減光：隨血月強度上升而自動淡出，避免把月面壓黑導致紅光出不來！
+    const penFade = 1 - bloodIntensity;
+    if (inPenumbra && penFade > 0.01) {
+      vCtx.save();
+      vCtx.beginPath();
+      vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI * 2);
+      vCtx.clip();
+
+      const innerR = Math.max(0, viewUmbraR * 0.98);
+      const outerR = Math.max(innerR + 1, viewPenR);
+      const penShade = vCtx.createRadialGradient(vcx, vcy, innerR, vcx, vcy, outerR);
+      penShade.addColorStop(0, `rgba(5, 7, 15, ${(0.62 * penFade).toFixed(3)})`);
+      penShade.addColorStop(0.45, `rgba(8, 10, 20, ${(0.36 * penFade).toFixed(3)})`);
+      penShade.addColorStop(0.8, `rgba(10, 12, 22, ${(0.12 * penFade).toFixed(3)})`);
+      penShade.addColorStop(1, "rgba(10, 12, 22, 0)");
+
+      vCtx.fillStyle = penShade;
+      vCtx.beginPath();
+      vCtx.arc(vcx, vcy, outerR, 0, Math.PI * 2);
+      vCtx.fill();
+      vCtx.restore();
+    }
+
+    // 本影深色缺口（偏食階段明顯暗黑，進入全食時完全退開讓位給紅銅色折射光）
+    if (inUmbra) {
+      const darkAlpha = 0.88 * (1 - bloodIntensity);
+      if (darkAlpha > 0.01) {
+        vCtx.save();
+        vCtx.beginPath();
+        vCtx.arc(viewMoonX, vcy, viewMoonR, 0, Math.PI * 2);
+        vCtx.clip();
+
+        vCtx.beginPath();
+        vCtx.arc(vcx, vcy, viewUmbraR, 0, Math.PI * 2);
+        vCtx.fillStyle = `rgba(6, 7, 14, ${darkAlpha.toFixed(3)})`;
+        vCtx.fill();
+        vCtx.restore();
+      }
+
+      // 渲染鮮明紅銅色血月
+      applyBloodMoonEffect(vCtx, viewMoonX, vcy, viewMoonR, vcx, vcy, viewUmbraR, bloodIntensity);
+    }
+
+    const penOverlap = inPenumbra ? circleOverlapFraction(viewMoonR, viewPenR, dist) : 0;
+
+    vCtx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    vCtx.fillRect(0, vh - 22, vw, 22);
+    vCtx.font = "11px 'Microsoft JhengHei', sans-serif";
+    vCtx.textAlign = "left";
+
+    if (isTotalLunar) {
+      vCtx.fillStyle = "#ff7675";
+      vCtx.fillText("📍 階段：月全食 (完全沒入本影・紅銅血月)", 10, vh - 7);
+      vCtx.textAlign = "right";
+      vCtx.fillText("本影遮蔽：100%", vw - 10, vh - 7);
+      updateLiveStatus("🩸 月全食 (紅銅血月)", "#ff7675");
+    } else if (inUmbra) {
+      vCtx.fillStyle = "#fdcb6e";
+      const uPct = (umbraOverlap * 100).toFixed(0) + "%";
+      vCtx.fillText("📍 階段：月偏食 (橫跨半影與本影)", 10, vh - 7);
+      vCtx.textAlign = "right";
+      vCtx.fillText(`本影遮蔽：${uPct}`, vw - 10, vh - 7);
+      updateLiveStatus(`🌘 月偏食 (本影遮蔽 ${uPct})`, "#fdcb6e");
+    } else if (inPenumbra) {
+      vCtx.fillStyle = "#a3e635";
+      const pPct = (penOverlap * 100).toFixed(0) + "%";
+      vCtx.fillText("📍 階段：半影月食 (由外進入半影減光)", 10, vh - 7);
+      vCtx.textAlign = "right";
+      vCtx.fillText(`半影涵蓋：${pPct}`, vw - 10, vh - 7);
+      updateLiveStatus(`🌕 半影月食 (半影涵蓋 ${pPct})`, "#a3e635");
+    } else {
+      vCtx.fillStyle = "#cbd5e1";
+      vCtx.fillText("📍 階段：半影區外 (無遮蔽滿月)", 10, vh - 7);
+      updateLiveStatus("🌕 半影區外 (明亮滿月)", "#cbd5e1");
+    }
+  }
 }
 
+function updateLiveStatus(text, color) {
+  els.realTimeVal.innerText = text;
+  els.realTimeVal.style.color = color;
+  els.skyBadge.innerText = text.replace(/^[^\s]+\s/, "").replace(/\s*\(.*\)/, "");
+  els.skyBadge.style.color = color;
+}
+
+// --- 主場景渲染 (上帝視角) ---
 function render() {
   ctx.clearRect(0, 0, w, h);
 
-  const sunX = cx - 220 * scale; 
-  const sunY = cy; const sR = p.sunR * scale;
-  
-  const earthX = cx + 100 * scale; 
-  const earthY = cy; const eR = p.earthR * scale;
-  
-  const orbR = p.orbitR * scale; const mR = p.moonR * scale;
-  
+  ctx.fillStyle = "#ffffff";
+  for (let i = 0; i < stars.length; i++) {
+    const st = stars[i];
+    ctx.globalAlpha = st.alpha;
+    ctx.beginPath();
+    ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  const sunX = cx - 235 * scale;
+  const sunY = cy;
+  const sR = p.sunR * scale;
+
+  const earthX = cx + 95 * scale;
+  const earthY = cy;
+  const eR = p.earthR * scale;
+
+  // 日食觀測基準點：地球左側地表 (朝向太陽一側)
+  const obsX = earthX - eR;
+  const obsY = earthY;
+
+  const orbR = p.orbitR * scale;
+  const mR = p.moonR * scale;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(earthX, earthY, orbR, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 6]);
+  ctx.stroke();
+  ctx.restore();
+
   const rad = p.angleDeg * Math.PI / 180;
   const moonX = earthX + Math.cos(-rad) * orbR;
   const moonY = earthY + Math.sin(-rad) * orbR;
 
-  ctx.beginPath(); ctx.arc(sunX, sunY, sR, 0, Math.PI*2);
-  ctx.fillStyle = "#FFD700"; ctx.shadowBlur=40; ctx.shadowColor="orange"; ctx.fill(); ctx.shadowBlur=0;
+  ctx.save();
+  const sunGlow = ctx.createRadialGradient(sunX, sunY, sR * 0.8, sunX, sunY, sR * 1.9);
+  sunGlow.addColorStop(0, "rgba(255, 200, 0, 0.55)");
+  sunGlow.addColorStop(1, "rgba(255, 120, 0, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sR * 1.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sR, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFD700";
+  ctx.fill();
+  ctx.restore();
 
   let shadowData;
-
-  if (mode === 'solar') {
-      shadowData = getShadowPoly(sunX, sunY, sR, moonX, moonY, mR);
-      drawRays(sunX, sunY, sR, moonX, moonY, mR);
-      ctx.save(); ctx.beginPath(); ctx.rect(moonX, 0, w, h); ctx.clip();
-      drawShadowCones(shadowData);
-      ctx.restore();
+  if (mode === "solar") {
+    shadowData = computeShadowGeometry(sunX, sunY, sR, moonX, moonY, mR);
+    drawLightRays(sunX, sunY, sR, moonX, moonY, mR, shadowData.baseAngle);
+    drawShadowCones(shadowData);
   } else {
-      shadowData = getShadowPoly(sunX, sunY, sR, earthX, earthY, eR);
-      drawRays(sunX, sunY, sR, earthX, earthY, eR);
-      ctx.save(); ctx.beginPath(); ctx.rect(earthX, 0, w, h); ctx.clip();
-      drawShadowCones(shadowData);
-      ctx.restore();
+    shadowData = computeShadowGeometry(sunX, sunY, sR, earthX, earthY, eR);
+    drawLightRays(sunX, sunY, sR, earthX, earthY, eR, shadowData.baseAngle);
+    drawShadowCones(shadowData);
   }
 
-  ctx.save();
-  ctx.beginPath(); ctx.arc(earthX, earthY, eR, 0, Math.PI*2); ctx.clip();
-  try {
-      ctx.drawImage(earthImg, earthX - eR, earthY - eR, eR * 2, eR * 2);
-  } catch(e) {
-      ctx.fillStyle = "#2e86de";
-      ctx.fill();
-  }
-  ctx.restore();
-  
-  drawMoon(moonX, moonY, mR, {x: earthX, y: earthY}, shadowData);
-  drawEarthView(moonX, moonY, mR, shadowData);
-}
-
-function drawMoon(moonX, moonY, moonR, earthData, shadowPolys) {
+  paintEarthSphere(ctx, earthX, earthY, eR);
+  if (mode === "solar") {
     ctx.save();
-    ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI*2); ctx.clip();
-    try {
-        ctx.drawImage(moonImg, moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
-    } catch(e) {
-        ctx.fillStyle = "#bdc3c7";
-        ctx.fill();
-    }
+    ctx.beginPath();
+    ctx.arc(earthX, earthY, eR, 0, Math.PI * 2);
+    ctx.clip();
+    drawShadowCones(shadowData);
     ctx.restore();
 
-    if (mode === 'solar') return; 
-    if (moonX < earthData.x) return;
+    drawObserverPerson(ctx, obsX, obsY, scale);
+  }
 
-    const isTotal = isFullEclipse(moonX, moonY, moonR, shadowPolys);
+  // 繪製上帝視角月球 (同步修正血月顯色)
+  drawGodViewMoon(moonX, moonY, mR, shadowData);
 
-    if (isTotal) {
-        ctx.save();
-        ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI*2);
-        ctx.globalCompositeOperation = "multiply"; 
-        ctx.fillStyle = "rgba(180, 20, 20, 0.85)"; 
-        ctx.fill();
-        ctx.restore();
-    } else {
-        ctx.save();
-        ctx.beginPath(); drawPoly(ctx, shadowPolys.penPoly); ctx.clip();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)"; 
-        ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI*2); ctx.fill();
-        ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  ctx.font = "12px 'Microsoft JhengHei', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("太陽", sunX, sunY + sR + 18);
+  ctx.fillText(mode === "solar" ? "地球 (左側小人為觀測點)" : "地球", earthX, earthY + eR + 18);
+  ctx.fillText("月球", moonX, moonY - mR - 8);
 
-        ctx.save();
-        ctx.beginPath(); drawPoly(ctx, shadowPolys.umbPoly); ctx.clip();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.9)"; 
-        ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI*2); ctx.fill();
-        ctx.restore();
+  if (mode === "solar") {
+    const obsLocal = getLocalShadowCoords(obsX, obsY, shadowData);
+    const lx = Math.max(0, obsLocal.lx);
+    const penR_atObs = shadowData.bR + shadowData.tanPen * lx;
+    const isBeforeApex = lx <= shadowData.umbraLen;
+    const umbraR_atObs = isBeforeApex ? shadowData.bR * (1 - lx / shadowData.umbraLen) : 0;
+    const antR_atObs = (!isBeforeApex) ? shadowData.tanOuter * (lx - shadowData.umbraLen) : 0;
+
+    drawEarthView({
+      obsLocal,
+      penR_atObs,
+      umbraR_atObs,
+      antR_atObs,
+      isBeforeApex,
+      sunX, sunY, obsX, obsY, moonX, moonY
+    });
+  } else {
+    const moonLocal = getLocalShadowCoords(moonX, moonY, shadowData);
+    const lx = Math.max(0, moonLocal.lx);
+    const penR_atMoon = shadowData.bR + shadowData.tanPen * lx;
+    const umbraR_atMoon = (lx < shadowData.umbraLen)
+      ? shadowData.bR * (1 - lx / shadowData.umbraLen)
+      : 0;
+
+    drawEarthView({
+      moonLocal,
+      penR_atMoon,
+      umbraR_atMoon,
+      mR
+    });
+  }
+}
+
+function drawGodViewMoon(moonX, moonY, moonR, shadow) {
+  paintMoonSphere(ctx, moonX, moonY, moonR);
+
+  if (mode === "solar") return;
+
+  const local = getLocalShadowCoords(moonX, moonY, shadow);
+  if (local.lx <= 0) return;
+
+  const currentPenR = shadow.bR + shadow.tanPen * local.lx;
+  const currentUmbraR = (local.lx < shadow.umbraLen)
+    ? shadow.bR * (1 - local.lx / shadow.umbraLen)
+    : 0;
+
+  const axisCenterX = shadow.bX + Math.cos(shadow.baseAngle) * local.lx;
+  const axisCenterY = shadow.bY + Math.sin(shadow.baseAngle) * local.lx;
+
+  const inPen = local.ly < currentPenR + moonR;
+  const inUmb = currentUmbraR > 0 && local.ly < currentUmbraR + moonR;
+  const isTotal = inUmb && (currentUmbraR >= moonR * 0.98) && (local.ly + moonR <= currentUmbraR + 1.0);
+
+  const umbOverlap = inUmb ? circleOverlapFraction(moonR, currentUmbraR, local.ly) : 0;
+  const bloodIntensity = isTotal
+    ? 1.0
+    : (currentUmbraR >= moonR * 0.95 ? Math.max(0, Math.min(1, (umbOverlap - 0.78) / 0.22)) : 0);
+
+  const penFade = 1 - bloodIntensity;
+  if (inPen && penFade > 0.01) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    ctx.clip();
+
+    const grad = ctx.createRadialGradient(
+      axisCenterX, axisCenterY, Math.max(0, currentUmbraR * 0.98),
+      axisCenterX, axisCenterY, Math.max(1, currentPenR)
+    );
+    grad.addColorStop(0, `rgba(0, 0, 0, ${(0.60 * penFade).toFixed(3)})`);
+    grad.addColorStop(0.5, `rgba(0, 0, 0, ${(0.30 * penFade).toFixed(3)})`);
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(axisCenterX, axisCenterY, currentPenR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (inUmb) {
+    const darkAlpha = 0.88 * (1 - bloodIntensity);
+    if (darkAlpha > 0.01) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.beginPath();
+      ctx.arc(axisCenterX, axisCenterY, currentUmbraR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0, 0, 0, ${darkAlpha.toFixed(3)})`;
+      ctx.fill();
+      ctx.restore();
     }
+
+    // 上帝視角月球同步套用鮮明紅銅血月渲染
+    applyBloodMoonEffect(ctx, moonX, moonY, moonR, axisCenterX, axisCenterY, currentUmbraR, bloodIntensity);
+  }
 }
 </script>
 </body>
