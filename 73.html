@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中理化：串聯與並聯電路互動實驗室｜小粘製作</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 JetBrains Mono 顯示數據) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* 自訂滑桿樣式 */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* 深色實驗室網格背景 */
+        .lab-canvas-bg {
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+                linear-gradient(to right, rgba(30, 41, 59, 0.5) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.5) 1px, transparent 1px);
+            background-size: 20px 20px, 100px 100px, 100px 100px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽與模式切換列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 shrink-0">
+                    <!-- 燈泡圖示 -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/>
+                        <path d="M9 18h6"/>
+                        <path d="M10 22h4"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">歐姆定律與電路接法</span>
+                        <span class="text-xs text-slate-500 hidden sm:inline">V、I、R 關係動態模擬</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-lg sm:text-2xl font-black text-slate-800 tracking-tight">國中理化：串聯與並聯電路互動實驗室</h1>
+                        <!-- 醒目專屬署名徽章：小粘製作 -->
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/30 ring-2 ring-amber-200 tracking-wide">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+                            </svg>
+                            <span>小粘製作</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 串聯 / 並聯 明顯分頁切換按鈕 -->
+            <div class="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 self-start md:self-auto w-full md:w-auto">
+                <button id="tab-series" onclick="switchMode('series')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-blue-600 text-white shadow-md shadow-blue-600/25">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                    <span>燈泡串聯 (Series)</span>
+                </button>
+                <button id="tab-parallel" onclick="switchMode('parallel')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M7 4v5"/><path d="M7 15v5"/><path d="M17 4v5"/><path d="M17 15v5"/><line x1="3" y1="4" x2="21" y2="4"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+                    <span>燈泡並聯 (Parallel)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-6">
+
+        <!-- 上半部：左控制面板 + 右動態電路觀察區 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- 左側：電路控制面板 (佔 4 欄) -->
+            <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            實驗參數控制面板
+                        </h2>
+                        <button onclick="resetAllBulbs()" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition">
+                            修復所有燈泡
+                        </button>
+                    </div>
+
+                    <!-- 1. 總開關與粒子方向切換 -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- 總開關 -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <span class="text-xs font-semibold text-slate-500 block mb-2">電路總開關 (Switch)</span>
+                            <button id="btn-switch" onclick="toggleMainSwitch()" class="w-full py-2 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-sm shadow-emerald-600/30">
+                                <span id="switch-dot" class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                                <span id="switch-label">通路 (ON)</span>
+                            </button>
+                        </div>
+
+                        <!-- 電流 / 電子流切換 -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <span class="text-xs font-semibold text-slate-500 block mb-2">粒子動畫顯示</span>
+                            <button id="btn-flow-type" onclick="toggleFlowType()" class="w-full py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-amber-500 text-slate-950 shadow-sm">
+                                <span id="flow-type-badge" class="font-mono-num font-black">+→-</span>
+                                <span id="flow-type-label">電流方向</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 顯示 / 隱藏畫布線上數值標籤開關 -->
+                    <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                        <span class="text-xs sm:text-sm font-bold text-slate-700">顯示畫布線上數值標籤 (V / I)</span>
+                        <button id="btn-toggle-labels" onclick="toggleCanvasLabels()" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all bg-indigo-600 text-white shadow-sm">
+                            顯示中 (ON)
+                        </button>
+                    </div>
+
+                    <!-- 2. 電池組設定：串聯 / 並聯、電池數量與單顆電壓 -->
+                    <div class="bg-rose-50/50 p-3.5 rounded-xl border border-rose-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-black text-rose-900 flex items-center gap-1.5">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                電池組接法與數量
+                            </span>
+                            <span id="bat-total-v-preview" class="text-xs font-mono-num font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200">
+                                總電壓 3.0 V
+                            </span>
+                        </div>
+
+                        <!-- 電池串聯 / 電池並聯 切換鈕 -->
+                        <div class="grid grid-cols-2 gap-2 bg-white p-1 rounded-xl border border-rose-200/70">
+                            <button id="btn-bat-series" onclick="setBatteryMode('series')" class="py-1.5 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all bg-rose-600 text-white shadow-sm">
+                                🔋 電池串聯
+                            </button>
+                            <button id="btn-bat-parallel" onclick="setBatteryMode('parallel')" class="py-1.5 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900">
+                                🔋 電池並聯
+                            </button>
+                        </div>
+
+                        <!-- 電池顆數增減 (1 ~ 4 顆) -->
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="btn-remove-bat" onclick="changeBatteryCount(-1)" class="px-3 h-9 rounded-xl bg-white border border-rose-200 hover:border-rose-500 hover:text-rose-600 font-bold text-xs flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none shadow-sm">
+                                －減少電池
+                            </button>
+                            <div class="flex-1 text-center bg-white py-1 rounded-xl border border-rose-200/80">
+                                <span id="bat-count-display" class="text-xl font-black font-mono-num text-rose-600">2</span>
+                                <span class="text-xs font-bold text-slate-600 ml-1">顆電池</span>
+                            </div>
+                            <button id="btn-add-bat" onclick="changeBatteryCount(1)" class="px-3 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none shadow-sm">
+                                ＋增加電池
+                            </button>
+                        </div>
+
+                        <!-- 單顆電池電壓滑桿 -->
+                        <div class="space-y-1 pt-0.5">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="slider-cell-voltage" class="font-bold text-slate-700">單顆電池電壓 (<span class="font-mono-num">V<sub>單電池</sub></span>)</label>
+                                <span class="font-mono-num font-bold text-rose-700"><span id="val-cell-voltage">1.5</span> V / 顆</span>
+                            </div>
+                            <input id="slider-cell-voltage" type="range" min="1.5" max="6.0" step="1.5" value="1.5" oninput="updateParameters()">
+                            <div class="flex justify-between text-[11px] text-slate-400 font-mono-num">
+                                <span>1.5V (乾電池)</span>
+                                <span>3.0V</span>
+                                <span>4.5V</span>
+                                <span>6.0V</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. 燈泡數量增減與電阻設定 -->
+                    <div class="bg-blue-50/40 p-3.5 rounded-xl border border-blue-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                                燈泡數量與電阻規格
+                            </span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">1 ～ 5 顆</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="btn-remove-bulb" onclick="changeBulbCount(-1)" class="px-3 h-9 rounded-xl bg-white border border-slate-200 hover:border-blue-500 hover:text-blue-600 font-bold text-xs flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none shadow-sm">
+                                －減少燈泡
+                            </button>
+                            <div class="flex-1 text-center bg-white py-1 rounded-xl border border-slate-200">
+                                <span id="bulb-count-display" class="text-xl font-black font-mono-num text-blue-600">2</span>
+                                <span class="text-xs font-bold text-slate-600 ml-1">顆燈泡</span>
+                            </div>
+                            <button id="btn-add-bulb" onclick="changeBulbCount(1)" class="px-3 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none shadow-sm">
+                                ＋增加燈泡
+                            </button>
+                        </div>
+
+                        <!-- 單顆燈泡電阻滑桿 -->
+                        <div class="space-y-1 pt-0.5">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="slider-resistance" class="font-bold text-slate-700">單顆燈泡電阻 (<span class="font-mono-num">R<sub>燈</sub></span>)</label>
+                                <span class="font-mono-num font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                                    <span id="val-resistance">3</span> Ω
+                                </span>
+                            </div>
+                            <input id="slider-resistance" type="range" min="1" max="15" step="1" value="3" oninput="updateParameters()">
+                            <div class="flex justify-between text-[11px] text-slate-400 font-mono-num">
+                                <span>1 Ω (低電阻)</span>
+                                <span>8 Ω</span>
+                                <span>15 Ω (高電阻)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 互動小提示框 -->
+                <div class="bg-amber-50 border border-amber-200/90 rounded-xl p-3 text-xs text-amber-900 leading-relaxed flex gap-2 items-start">
+                    <span class="text-base leading-none mt-0.5">💡</span>
+                    <div>
+                        <strong class="font-bold block mb-0.5">課堂實驗操作秘訣：</strong>
+                        可自由搭配「<strong>電池串／並聯</strong>」與「<strong>燈泡串／並聯</strong>」，並直接<strong>點擊畫布上的燈泡</strong>模擬拆下斷路！
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側：深色動態電路動畫畫布區 (佔 8 欄) -->
+            <section class="lg:col-span-8 lab-canvas-bg rounded-2xl border-2 border-slate-800 shadow-xl flex flex-col overflow-hidden relative">
+                <!-- 畫布頂部狀態浮動列 -->
+                <div class="px-4 py-3 bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span id="canvas-mode-badge" class="px-2.5 py-1 rounded-md font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                            目前模式：串聯電路 (單一迴路)
+                        </span>
+                        <span id="canvas-status-badge" class="px-2.5 py-1 rounded-md font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            ● 迴路導通中
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-300">
+                        <div class="flex items-center gap-1.5">
+                            <span id="legend-particle-dot" class="w-3 h-3 rounded-full bg-amber-400 inline-block shadow-[0_0_8px_#fbbf24]"></span>
+                            <span id="legend-particle-text">傳統電流方向 (+ → -)</span>
+                        </div>
+                        <span class="text-slate-500 hidden sm:inline">|</span>
+                        <span class="text-sky-300 font-medium hidden sm:inline">點擊燈泡可拆下/裝回，點擊開關可斷電</span>
+                    </div>
+                </div>
+
+                <!-- Canvas 容器 -->
+                <div id="canvas-wrapper" class="relative flex-1 min-h-[460px] sm:min-h-[520px] w-full select-none">
+                    <canvas id="circuitCanvas" class="block w-full h-full cursor-pointer"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- 中間：即時數據儀表板 (Dashboard) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 總電壓卡片 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">電池總電壓 (V<sub>總</sub>)</span>
+                    <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 font-mono-num font-black text-xs flex items-center justify-center">V</span>
+                </div>
+                <div class="my-2">
+                    <span id="stat-v-total" class="text-2xl sm:text-3xl font-black font-mono-num text-slate-800">12.0</span>
+                    <span class="text-sm font-bold text-slate-500 ml-1">伏特 (V)</span>
+                </div>
+                <div id="stat-v-bulb" class="text-xs font-medium text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg truncate">
+                    各燈泡端電壓：6.0 V
+                </div>
+            </div>
+
+            <!-- 總電流卡片 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">總安培計電流 (I<sub>總</sub>)</span>
+                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-mono-num font-black text-xs flex items-center justify-center">A</span>
+                </div>
+                <div class="my-2">
+                    <span id="stat-i-total" class="text-2xl sm:text-3xl font-black font-mono-num text-slate-800">1.00</span>
+                    <span class="text-sm font-bold text-slate-500 ml-1">安培 (A)</span>
+                </div>
+                <div id="stat-i-bulb" class="text-xs font-medium text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg truncate">
+                    流經單顆燈泡：1.00 A
+                </div>
+            </div>
+
+            <!-- 等效總電阻卡片 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">等效總電阻 (R<sub>總</sub>)</span>
+                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 font-mono-num font-black text-xs flex items-center justify-center">Ω</span>
+                </div>
+                <div class="my-2">
+                    <span id="stat-r-total" class="text-2xl sm:text-3xl font-black font-mono-num text-slate-800">12.0</span>
+                    <span class="text-sm font-bold text-slate-500 ml-1">歐姆 (Ω)</span>
+                </div>
+                <div id="stat-r-formula" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg truncate">
+                    串聯相加：6Ω × 2 = 12Ω
+                </div>
+            </div>
+
+            <!-- 單顆燈泡電功率與亮度卡片 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">單顆消耗功率 (亮度)</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-mono-num font-black text-xs flex items-center justify-center">W</span>
+                </div>
+                <div class="my-2">
+                    <span id="stat-p-bulb" class="text-2xl sm:text-3xl font-black font-mono-num text-slate-800">6.0</span>
+                    <span class="text-sm font-bold text-slate-500 ml-1">瓦特 (W)</span>
+                </div>
+                <div id="stat-p-desc" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg truncate">
+                    P = I × V｜亮度：中等偏亮
+                </div>
+            </div>
+        </section>
+
+        <!-- 下方：台灣國中理化重點公式與趨勢對照卡 -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8">
+            <!-- 當前模式核心定律整理 (佔 7 欄) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span id="theory-badge" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">串聯電路重點整理</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">國中理化公式與觀念對照</h3>
+                    </div>
+                    <span class="font-mono-num text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg">
+                        歐姆定律：V = I × R
+                    </span>
+                </div>
+
+                <!-- 動態公式三列 -->
+                <div id="theory-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <!-- 由 JS 動態填入對應串聯或並聯的理化公式說明 -->
+                </div>
+
+                <!-- 電池串聯 vs 並聯 觀念對照框 -->
+                <div id="battery-theory-note" class="mt-3.5 p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 text-xs text-slate-700 leading-relaxed">
+                    <!-- 由 JS 動態更新電池串並聯狀態說明 -->
+                </div>
+
+                <!-- 電流與電子流補充提示 -->
+                <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+                    <div>
+                        <strong class="text-slate-800">⚡ 會考必考觀念：</strong>
+                        金屬導線中真正移動的是帶負電的<strong>自由電子（電子流：負極 → 正極）</strong>；但習慣上定義<strong>電流方向為「正極 → 負極」</strong>，兩者方向相反！
+                    </div>
+                </div>
+            </div>
+
+            <!-- 當「增加一顆燈泡」時的變化趨勢表 (佔 5 欄) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+                        <h3 class="text-base font-black text-slate-800 flex items-center gap-2">
+                            <span>📈</span>
+                            <span>當「增加燈泡數量」時的變化趨勢</span>
+                        </h3>
+                        <span id="trend-mode-tag" class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">串聯模式</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">假設電池電壓固定不變（<span id="trend-v-ref">12V</span>），每多接一顆相同燈泡時：</p>
+
+                    <div id="trend-list" class="space-y-2.5">
+                        <!-- 由 JS 動態渲染趨勢箭頭項目 -->
+                    </div>
+                </div>
+
+                <div id="broken-bulb-summary" class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                    <!-- 由 JS 更新斷路影響說明 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 實驗室全域狀態管理 (State)
+        // ==========================================
+        const state = {
+            mode: 'series',           // 燈泡接法: 'series' (串聯) | 'parallel' (並聯-垂直支路排列)
+            bulbCount: 2,             // 1 ~ 5 顆燈泡
+            bulbResistance: 3,        // 單顆燈泡電阻 (1Ω ~ 15Ω)
+            batteryMode: 'series',    // 電池接法: 'series' (電池串聯) | 'parallel' (電池並聯)
+            batteryCount: 2,          // 1 ~ 4 顆電池
+            cellVoltage: 1.5,         // 單顆電池電壓 (預設標準乾電池 1.5V，可調 1.5V ~ 6.0V)
+            switchClosed: true,       // 總開關 true=通路, false=斷路
+            flowType: 'conventional', // 'conventional' (電流 +->-) | 'electron' (電子流 -->+)
+            showLabels: true,         // 是否於畫布顯示線上數值標籤
+            // 紀錄 5 顆燈泡是否正常裝上 (true=正常, false=拆下/燒斷形成該處斷路)
+            bulbsIntact: [true, true, true, true, true],
+            // 動畫相位累積偏移量 (像素)
+            phaseOffset: 0,
+            lastTimestamp: 0,
+            // 儲存畫布上可點擊的熱區 (燈泡與開關)
+            hitBoxes: {
+                bulbs: [],
+                switchBox: null
+            }
+        };
+
+        const canvas = document.getElementById('circuitCanvas');
+        const ctx = canvas.getContext('2d');
+        let canvasW = 800;
+        let canvasH = 480;
+
+        // ==========================================
+        // 物理計算引擎：歐姆定律、電池串並聯與燈泡串並聯計算
+        // ==========================================
+        function calculatePhysics() {
+            const N = state.bulbCount;
+            const R = state.bulbResistance;
+            const M = state.batteryCount;
+            const vCell = state.cellVoltage;
+
+            // 電池組總電壓：串聯時總電壓 = M × V_單；並聯時總電壓 = V_單 (不變)
+            const V = state.batteryMode === 'series' ? (M * vCell) : vCell;
+
+            // 檢查目前啟用中的 N 顆燈泡哪些是完好的
+            const activeIntactList = state.bulbsIntact.slice(0, N);
+            const intactCount = activeIntactList.filter(Boolean).length;
+            const hasBrokenBulb = intactCount < N;
+
+            let rTotal = Infinity;
+            let iTotal = 0;
+            let bulbVoltages = new Array(N).fill(0);
+            let bulbCurrents = new Array(N).fill(0);
+            let bulbPowers = new Array(N).fill(0);
+            let isCircuitConducting = false;
+
+            if (state.mode === 'series') {
+                // 燈泡串聯：只要總開關閉合，且所有串聯燈泡皆完好無斷路，才有電流
+                if (state.switchClosed && !hasBrokenBulb) {
+                    rTotal = N * R;
+                    iTotal = V / rTotal;
+                    const vEach = V / N;
+                    const pEach = vEach * iTotal;
+                    isCircuitConducting = iTotal > 0;
+                    for (let k = 0; k < N; k++) {
+                        bulbVoltages[k] = vEach;
+                        bulbCurrents[k] = iTotal;
+                        bulbPowers[k] = pEach;
+                    }
+                } else {
+                    rTotal = hasBrokenBulb ? Infinity : N * R;
+                    iTotal = 0;
+                }
+            } else {
+                // 燈泡並聯：各垂直支路獨立！只要總開關閉合，完好的支路就會有電流 I_branch = V / R
+                if (intactCount > 0) {
+                    rTotal = R / intactCount;
+                } else {
+                    rTotal = Infinity;
+                }
+
+                if (state.switchClosed && intactCount > 0) {
+                    const iBranch = V / R;
+                    iTotal = intactCount * iBranch;
+                    isCircuitConducting = iTotal > 0;
+                    for (let k = 0; k < N; k++) {
+                        if (activeIntactList[k]) {
+                            bulbVoltages[k] = V;
+                            bulbCurrents[k] = iBranch;
+                            bulbPowers[k] = V * iBranch;
+                        } else {
+                            bulbVoltages[k] = 0;
+                            bulbCurrents[k] = 0;
+                            bulbPowers[k] = 0;
+                        }
+                    }
+                } else {
+                    iTotal = 0;
+                }
+            }
+
+            // 流經每一顆電池的電流：電池串聯時等於總電流；電池並聯時由 M 顆電池平均分擔 (I_總 / M)
+            const iBattery = state.batteryMode === 'series' ? iTotal : (iTotal / M);
+
+            return {
+                N,
+                M,
+                vCell,
+                V,
+                R,
+                intactCount,
+                hasBrokenBulb,
+                rTotal,
+                iTotal,
+                iBattery,
+                bulbVoltages,
+                bulbCurrents,
+                bulbPowers,
+                isCircuitConducting
+            };
+        }
+
+        // ==========================================
+        // UI 互動控制函式
+        // ==========================================
+        function switchMode(newMode) {
+            state.mode = newMode;
+            const tabSeries = document.getElementById('tab-series');
+            const tabParallel = document.getElementById('tab-parallel');
+
+            if (newMode === 'series') {
+                tabSeries.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-blue-600 text-white shadow-md shadow-blue-600/25";
+                tabParallel.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
+            } else {
+                tabParallel.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-violet-600 text-white shadow-md shadow-violet-600/25";
+                tabSeries.className = "flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
+            }
+
+            updateUI();
+        }
+
+        function setBatteryMode(newBatMode) {
+            state.batteryMode = newBatMode;
+            const btnSeries = document.getElementById('btn-bat-series');
+            const btnParallel = document.getElementById('btn-bat-parallel');
+
+            if (newBatMode === 'series') {
+                btnSeries.className = "py-1.5 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all bg-rose-600 text-white shadow-sm";
+                btnParallel.className = "py-1.5 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                btnParallel.className = "py-1.5 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all bg-rose-600 text-white shadow-sm";
+                btnSeries.className = "py-1.5 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900";
+            }
+            updateUI();
+        }
+
+        function changeBatteryCount(delta) {
+            const next = state.batteryCount + delta;
+            if (next >= 1 && next <= 4) {
+                state.batteryCount = next;
+                updateUI();
+            }
+        }
+
+        function toggleMainSwitch() {
+            state.switchClosed = !state.switchClosed;
+            const btn = document.getElementById('btn-switch');
+            const dot = document.getElementById('switch-dot');
+            const label = document.getElementById('switch-label');
+
+            if (state.switchClosed) {
+                btn.className = "w-full py-2 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-sm shadow-emerald-600/30";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-white animate-pulse";
+                label.textContent = "通路 (ON)";
+            } else {
+                btn.className = "w-full py-2 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-slate-600 text-white shadow-sm";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-400";
+                label.textContent = "斷路 (OFF)";
+            }
+            updateUI();
+        }
+
+        function toggleFlowType() {
+            state.flowType = state.flowType === 'conventional' ? 'electron' : 'conventional';
+            const btn = document.getElementById('btn-flow-type');
+            const badge = document.getElementById('flow-type-badge');
+            const label = document.getElementById('flow-type-label');
+            const legendDot = document.getElementById('legend-particle-dot');
+            const legendText = document.getElementById('legend-particle-text');
+
+            if (state.flowType === 'conventional') {
+                btn.className = "w-full py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-amber-500 text-slate-950 shadow-sm";
+                badge.textContent = "+→-";
+                label.textContent = "電流方向";
+                legendDot.className = "w-3 h-3 rounded-full bg-amber-400 inline-block shadow-[0_0_8px_#fbbf24]";
+                legendText.textContent = "傳統電流方向 (+ → -)";
+            } else {
+                btn.className = "w-full py-2.5 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-cyan-500 text-slate-950 shadow-sm";
+                badge.textContent = "-→+";
+                label.textContent = "電子流向";
+                legendDot.className = "w-3 h-3 rounded-full bg-cyan-400 inline-block shadow-[0_0_8px_#22d3ee]";
+                legendText.textContent = "自由電子流方向 (- → +)";
+            }
+        }
+
+        function toggleCanvasLabels() {
+            state.showLabels = !state.showLabels;
+            const btn = document.getElementById('btn-toggle-labels');
+            if (state.showLabels) {
+                btn.textContent = "顯示中 (ON)";
+                btn.className = "px-3 py-1.5 rounded-lg font-bold text-xs transition-all bg-indigo-600 text-white shadow-sm";
+            } else {
+                btn.textContent = "已隱藏 (OFF)";
+                btn.className = "px-3 py-1.5 rounded-lg font-bold text-xs transition-all bg-slate-200 text-slate-600";
+            }
+        }
+
+        function resetAllBulbs() {
+            state.bulbsIntact = [true, true, true, true, true];
+            if (!state.switchClosed) {
+                toggleMainSwitch();
+            }
+            updateUI();
+        }
+
+        function changeBulbCount(delta) {
+            const next = state.bulbCount + delta;
+            if (next >= 1 && next <= 5) {
+                // 若新增燈泡，預設新燈泡為完好狀態
+                if (delta > 0) {
+                    state.bulbsIntact[next - 1] = true;
+                }
+                state.bulbCount = next;
+                updateUI();
+            }
+        }
+
+        function updateParameters() {
+            state.cellVoltage = parseFloat(document.getElementById('slider-cell-voltage').value);
+            state.bulbResistance = parseFloat(document.getElementById('slider-resistance').value);
+            document.getElementById('val-cell-voltage').textContent = state.cellVoltage.toFixed(1);
+            document.getElementById('val-resistance').textContent = state.bulbResistance;
+            updateUI();
+        }
+
+        // ==========================================
+        // 更新數據儀表板與理化教學說明卡片
+        // ==========================================
+        function updateUI() {
+            const phys = calculatePhysics();
+
+            // 更新電池數量與預覽總電壓
+            document.getElementById('bat-count-display').textContent = state.batteryCount;
+            document.getElementById('btn-remove-bat').disabled = state.batteryCount <= 1;
+            document.getElementById('btn-add-bat').disabled = state.batteryCount >= 4;
+            const batModeName = state.batteryMode === 'series' ? '電池串聯' : '電池並聯';
+            document.getElementById('bat-total-v-preview').textContent = `${batModeName}｜總電壓 ${phys.V.toFixed(1)} V`;
+
+            // 更新燈泡數量按鈕啟用狀態
+            document.getElementById('bulb-count-display').textContent = state.bulbCount;
+            document.getElementById('btn-remove-bulb').disabled = state.bulbCount <= 1;
+            document.getElementById('btn-add-bulb').disabled = state.bulbCount >= 5;
+
+            // 更新畫布左上角模式徽章
+            const modeBadge = document.getElementById('canvas-mode-badge');
+            const bulbModeName = state.mode === 'series' ? '燈泡串聯' : '燈泡並聯 (直向支路)';
+            modeBadge.textContent = `${batModeName}(${phys.M}顆) ＋ ${bulbModeName}(${phys.N}顆)`;
+            modeBadge.className = state.mode === 'series'
+                ? "px-2.5 py-1 rounded-md font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30"
+                : "px-2.5 py-1 rounded-md font-bold bg-violet-500/20 text-violet-300 border border-violet-400/30";
+
+            // 更新畫布狀態徽章
+            const statusBadge = document.getElementById('canvas-status-badge');
+            if (!state.switchClosed) {
+                statusBadge.textContent = "○ 總開關已切斷 (斷路)";
+                statusBadge.className = "px-2.5 py-1 rounded-md font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+            } else if (phys.isCircuitConducting) {
+                if (phys.hasBrokenBulb && state.mode === 'parallel') {
+                    statusBadge.textContent = `● 部分導通 (${phys.intactCount}/${phys.N} 顆發亮)`;
+                    statusBadge.className = "px-2.5 py-1 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+                } else {
+                    statusBadge.textContent = "● 迴路導通中";
+                    statusBadge.className = "px-2.5 py-1 rounded-md font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+                }
+            } else {
+                statusBadge.textContent = "✕ 燈泡拆下形成斷路";
+                statusBadge.className = "px-2.5 py-1 rounded-md font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+            }
+
+            // 1. 總電壓卡片
+            document.getElementById('stat-v-total').textContent = phys.V.toFixed(1);
+            const intactIdx = state.bulbsIntact.slice(0, phys.N).findIndex(Boolean);
+            const sampleV = (phys.isCircuitConducting && intactIdx !== -1) ? phys.bulbVoltages[intactIdx] : 0;
+            const sampleI = (phys.isCircuitConducting && intactIdx !== -1) ? phys.bulbCurrents[intactIdx] : 0;
+            const sampleP = (phys.isCircuitConducting && intactIdx !== -1) ? phys.bulbPowers[intactIdx] : 0;
+
+            const batFormulaStr = state.batteryMode === 'series'
+                ? `電池串聯 ${phys.vCell.toFixed(1)}V×${phys.M}`
+                : `電池並聯維持 ${phys.vCell.toFixed(1)}V`;
+            document.getElementById('stat-v-bulb').textContent = phys.isCircuitConducting
+                ? `${batFormulaStr}｜單燈 ${sampleV.toFixed(1)}V`
+                : `${batFormulaStr}｜斷路 (0V)`;
+
+            // 2. 總電流卡片
+            document.getElementById('stat-i-total').textContent = phys.iTotal.toFixed(2);
+            document.getElementById('stat-i-bulb').textContent = `單燈 ${sampleI.toFixed(2)}A ｜ 單電池輸出 ${phys.iBattery.toFixed(2)}A`;
+
+            // 3. 等效總電阻卡片
+            if (!isFinite(phys.rTotal)) {
+                document.getElementById('stat-r-total').textContent = "∞";
+                document.getElementById('stat-r-formula').textContent = "燈泡拆下形成斷路 (無限大)";
+            } else {
+                document.getElementById('stat-r-total').textContent = phys.rTotal.toFixed(2);
+                if (state.mode === 'series') {
+                    document.getElementById('stat-r-formula').textContent = `燈泡串聯：${phys.R}Ω × ${phys.N} = ${phys.rTotal.toFixed(1)}Ω`;
+                } else {
+                    document.getElementById('stat-r-formula').textContent = `燈泡並聯：${phys.R}Ω ÷ ${phys.intactCount} = ${phys.rTotal.toFixed(2)}Ω`;
+                }
+            }
+
+            // 4. 單顆電功率與亮度描述 (適配 1.5V 乾電池實驗功率範圍)
+            document.getElementById('stat-p-bulb').textContent = sampleP.toFixed(2);
+            let brightnessText = "熄滅 (不發亮)";
+            if (sampleP > 0) {
+                if (sampleP >= 6.0) brightnessText = "極亮 (高功率)";
+                else if (sampleP >= 2.2) brightnessText = "明亮";
+                else if (sampleP >= 0.65) brightnessText = "標準亮度";
+                else if (sampleP >= 0.25) brightnessText = "微弱偏暗";
+                else brightnessText = "非常微弱";
+            }
+            document.getElementById('stat-p-desc').textContent = `P = I × V｜亮度：${brightnessText}`;
+
+            // 更新下方理化公式卡片與趨勢表
+            renderTheorySection(phys);
+        }
+
+        function renderTheorySection(phys) {
+            const badge = document.getElementById('theory-badge');
+            const container = document.getElementById('theory-cards-container');
+            const batteryNote = document.getElementById('battery-theory-note');
+            const trendTag = document.getElementById('trend-mode-tag');
+            const trendVRef = document.getElementById('trend-v-ref');
+            const trendList = document.getElementById('trend-list');
+            const brokenSummary = document.getElementById('broken-bulb-summary');
+
+            trendVRef.textContent = `${phys.V.toFixed(1)}V`;
+
+            // 電池串聯 vs 並聯 動態教學重點
+            if (state.batteryMode === 'series') {
+                batteryNote.innerHTML = `
+                    <strong class="text-rose-700">🔋 目前為【電池串聯】（${phys.M} 顆串接）：</strong>
+                    正負極依序相連，<span class="font-mono-num font-bold">V<sub>總</sub> = ${phys.vCell.toFixed(1)}V × ${phys.M} = ${phys.V.toFixed(1)}V</span>。
+                    <strong>電池串聯越多顆，總電壓越大，燈泡會越亮</strong>；但流經每顆電池的電流皆為 <span class="font-mono-num font-bold">${phys.iBattery.toFixed(2)}A</span>，耗電較快。
+                `;
+            } else {
+                batteryNote.innerHTML = `
+                    <strong class="text-rose-700">🔋 目前為【電池並聯】（${phys.M} 顆並排）：</strong>
+                    正極接正極、負極接負極，<span class="font-mono-num font-bold">V<sub>總</sub> = ${phys.V.toFixed(1)}V</span>（<strong>與單顆電池電壓相同，燈泡亮度不會變亮！</strong>）。
+                    但總電流由 ${phys.M} 顆電池平均分擔，每顆電池僅需輸出 <span class="font-mono-num font-bold">${phys.iBattery.toFixed(2)}A</span>，<strong>可讓電池使用更久（續航力增加）</strong>！
+                `;
+            }
+
+            if (state.mode === 'series') {
+                badge.textContent = "燈泡串聯重點整理";
+                badge.className = "px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs";
+                trendTag.textContent = "燈泡串聯模式";
+                trendTag.className = "text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md";
+
+                container.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                        <div class="text-xs font-bold text-amber-800 mb-1">1. 電流關係 (處處相等)</div>
+                        <div class="font-mono-num font-black text-sm text-slate-900 mb-1.5">I<sub>總</sub> = I<sub>1</sub> = I<sub>2</sub> = ...</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">單一迴路無分支，流經電池與每一顆燈泡的每秒電荷量皆相同。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80">
+                        <div class="text-xs font-bold text-rose-800 mb-1">2. 電壓關係 (總和等於電源)</div>
+                        <div class="font-mono-num font-black text-sm text-slate-900 mb-1.5">V<sub>總</sub> = V<sub>1</sub> + V<sub>2</sub> + ...</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">電池電壓由各燈泡共同分配，相同燈泡每顆分得 <span class="font-mono-num font-bold">V<sub>總</sub> ÷ N</span>。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+                        <div class="text-xs font-bold text-indigo-800 mb-1">3. 電阻關係 (越串越大)</div>
+                        <div class="font-mono-num font-black text-sm text-slate-900 mb-1.5">R<sub>總</sub> = R<sub>1</sub> + R<sub>2</sub> + ...</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">相當於延長導線阻礙長度，串聯越多顆燈泡，總電阻成倍數增加。</p>
+                    </div>
+                `;
+
+                trendList.innerHTML = `
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span class="font-semibold text-slate-700">等效總電阻 (R<sub>總</sub>)</span>
+                        <span class="font-bold text-indigo-600">↑ 變大 (阻礙累加)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span class="font-semibold text-slate-700">總電流與各燈泡電流 (I)</span>
+                        <span class="font-bold text-rose-600">↓ 變小 (流速變慢)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span class="font-semibold text-slate-700">單顆燈泡分得電壓 (V<sub>燈</sub>)</span>
+                        <span class="font-bold text-rose-600">↓ 變小 (被更多顆平分)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200">
+                        <span class="font-bold text-slate-800">燈泡亮度 (電功率 P)</span>
+                        <span class="font-black text-rose-600">↓↓ 明顯變暗</span>
+                    </div>
+                `;
+
+                brokenSummary.innerHTML = `
+                    <strong class="text-blue-700">🔌 串聯斷路特性：</strong>
+                    因為只有唯一一條通路，<strong>只要其中 1 顆燈泡燒斷或拆下，整個迴路立刻斷路</strong>，其餘完好的燈泡也會全部熄滅！
+                `;
+            } else {
+                badge.textContent = "並聯電路重點整理";
+                badge.className = "px-3 py-1 rounded-lg bg-violet-600 text-white font-bold text-xs";
+                trendTag.textContent = "並聯模式";
+                trendTag.className = "text-xs font-bold text-violet-600 bg-violet-50 px-2.5 py-1 rounded-md";
+
+                container.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                        <div class="text-xs font-bold text-amber-800 mb-1">1. 電流關係 (總電流為各支路和)</div>
+                        <div class="font-mono-num font-black text-sm text-slate-900 mb-1.5">I<sub>總</sub> = I<sub>1</sub> + I<sub>2</sub> + ...</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">如同水流分流再匯合，主幹道總電流等於各分支電流相加（主幹流速快）。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80">
+                        <div class="text-xs font-bold text-rose-800 mb-1">2. 電壓關係 (各支路皆相等)</div>
+                        <div class="font-mono-num font-black text-sm text-slate-900 mb-1.5">V<sub>總</sub> = V<sub>1</sub> = V<sub>2</sub> = ...</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">每條分支兩端皆直接連通電池正負極，每顆燈泡都獲得完整電池電壓。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+                        <div class="text-xs font-bold text-indigo-800 mb-1">3. 電阻關係 (越並越小)</div>
+                        <div class="font-mono-num font-black text-sm text-slate-900 mb-1.5">1/R<sub>總</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + ...</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">如同高速公路多開收費車道，通路變多使得整體等效總電阻反而變小！</p>
+                    </div>
+                `;
+
+                trendList.innerHTML = `
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span class="font-semibold text-slate-700">等效總電阻 (R<sub>總</sub>)</span>
+                        <span class="font-bold text-emerald-600">↓ 變小 (通路車道變多)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span class="font-semibold text-slate-700">主幹道總電流 (I<sub>總</sub>)</span>
+                        <span class="font-bold text-rose-600">↑ 變大 (電池負擔增加)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <span class="font-semibold text-slate-700">單顆分支電壓與電流</span>
+                        <span class="font-bold text-slate-700">＝ 維持不變</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm bg-emerald-50/80 px-3 py-2 rounded-xl border border-emerald-200">
+                        <span class="font-bold text-slate-800">各顆燈泡亮度 (電功率 P)</span>
+                        <span class="font-black text-emerald-700">＝ 亮度維持不變！</span>
+                    </div>
+                `;
+
+                brokenSummary.innerHTML = `
+                    <strong class="text-violet-700">🏠 家庭電器皆採並聯：</strong>
+                    各分支獨立運作，<strong>拆下或壞掉其中 1 顆燈泡，其他燈泡依然照常發亮且亮度不變</strong>（但注意同時並聯過多高功率電器會使主幹道總電流過大而跳電）！
+                `;
+            }
+        }
+
+        // ==========================================
+        // Canvas 響應式尺寸與座標點擊偵測
+        // ==========================================
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvasW = Math.max(320, rect.width);
+            canvasH = Math.max(380, rect.height);
+            canvas.width = canvasW * dpr;
+            canvas.height = canvasH * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // 點擊畫布上的燈泡（模擬拆下/裝回）或點擊總開關
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            // 檢查是否點擊到任一顆燈泡
+            for (const b of state.hitBoxes.bulbs) {
+                const dist = Math.hypot(clickX - b.x, clickY - b.y);
+                if (dist <= b.r + 12) {
+                    state.bulbsIntact[b.index] = !state.bulbsIntact[b.index];
+                    updateUI();
+                    return;
+                }
+            }
+
+            // 檢查是否點擊到畫布上的閘刀開關
+            const sw = state.hitBoxes.switchBox;
+            if (sw && clickX >= sw.x - 32 && clickX <= sw.x + 32 && clickY >= sw.y - 28 && clickY <= sw.y + 28) {
+                toggleMainSwitch();
+            }
+        });
+
+        // ==========================================
+        // Canvas 繪圖輔助函式
+        // ==========================================
+        function drawRoundRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + w - radius, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+            ctx.lineTo(x + w, y + h - radius);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+            ctx.lineTo(x + radius, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        // 在任意折線路徑上繪製導線與等距流動電荷粒子
+        function drawWireSegment(points, currentAmp) {
+            if (points.length < 2) return;
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 導線外框與底色
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.strokeStyle = currentAmp > 0.001 ? '#475569' : '#334155';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            // 導線內芯微光
+            ctx.strokeStyle = currentAmp > 0.001 ? '#94a3b8' : '#475569';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 若有電流通過，繪製沿路徑移動的電荷粒子
+            if (currentAmp > 0.001) {
+                // 計算各子線段長度與總長度
+                const segs = [];
+                let totalLen = 0;
+                for (let i = 0; i < points.length - 1; i++) {
+                    const dx = points[i + 1].x - points[i].x;
+                    const dy = points[i + 1].y - points[i].y;
+                    const len = Math.hypot(dx, dy);
+                    if (len > 0) {
+                        segs.push({ x1: points[i].x, y1: points[i].y, dx, dy, len, startDist: totalLen });
+                        totalLen += len;
+                    }
+                }
+
+                const spacing = 28; // 粒子間距 (px)
+                // 粒子移動速度正比於該段導線的電流大小 currentAmp
+                // 若切換為電子流 (electron)，移動方向與傳統電流相反 (-1)
+                const dirSign = state.flowType === 'conventional' ? 1 : -1;
+                // 使用視覺友善的速度縮放，確保低電流看得見動、高電流明顯快速但不閃爍眼花
+                const speedScale = Math.min(4.8, Math.max(0.35, Math.pow(currentAmp, 0.72)));
+                const rawOffset = (state.phaseOffset * speedScale * dirSign) % spacing;
+                const firstDist = rawOffset < 0 ? rawOffset + spacing : rawOffset;
+
+                const isConventional = state.flowType === 'conventional';
+                const particleColor = isConventional ? '#fbbf24' : '#22d3ee';
+                const glowColor = isConventional ? 'rgba(251, 191, 36, 0.85)' : 'rgba(34, 211, 238, 0.85)';
+
+                ctx.fillStyle = particleColor;
+                ctx.shadowColor = glowColor;
+                ctx.shadowBlur = 8;
+
+                for (let d = firstDist; d < totalLen; d += spacing) {
+                    // 找出對應的子線段座標
+                    for (let s = 0; s < segs.length; s++) {
+                        const seg = segs[s];
+                        if (d >= seg.startDist && d <= seg.startDist + seg.len) {
+                            const t = (d - seg.startDist) / seg.len;
+                            const px = seg.x1 + seg.dx * t;
+                            const py = seg.y1 + seg.dy * t;
+                            ctx.beginPath();
+                            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+                            ctx.fill();
+                            break;
+                        }
+                    }
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // 繪製單顆直立乾電池 (上正極 +，下負極 −)
+        function drawSingleVerticalCell(cx, cy, bw, bh, vCell, subLabel) {
+            ctx.save();
+            const bx = cx - bw / 2;
+            const by = cy - bh / 2;
+
+            // 頂部正極金屬紅凸頭 (+)
+            const capW = Math.max(8, bw * 0.46);
+            ctx.fillStyle = '#fb7185';
+            drawRoundRectPath(ctx, cx - capW / 2, by - 5, capW, 6, 2);
+            ctx.fill();
+
+            // 電池圓柱本體 (上紅金正極區，下深灰藍負極區)
+            drawRoundRectPath(ctx, bx, by, bw, bh, 5);
+            const grad = ctx.createLinearGradient(bx, by, bx, by + bh);
+            grad.addColorStop(0, '#e11d48');
+            grad.addColorStop(0.42, '#be123c');
+            grad.addColorStop(0.43, '#1e293b');
+            grad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.stroke();
+
+            // 正負極符號
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${bw < 20 ? 11 : 13}px "JetBrains Mono", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+', cx, by + bh * 0.22);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('−', cx, by + bh * 0.80);
+
+            // 若空間足夠且開啟標籤，於電池旁或下方顯示輔助讀數
+            if (subLabel && state.showLabels) {
+                const pillW = bw + 20;
+                const pillH = 16;
+                const py = by + bh + 12;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+                ctx.lineWidth = 1;
+                drawRoundRectPath(ctx, cx - pillW / 2, py - pillH / 2, pillW, pillH, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '700 9.5px "JetBrains Mono", sans-serif';
+                ctx.fillText(subLabel, cx, py + 0.5);
+            }
+
+            ctx.restore();
+        }
+
+        // 繪製主幹道總安培計 (Ammeter)
+        function drawAmmeter(cx, cy, r, currentVal) {
+            ctx.save();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.stroke();
+
+            // A 字樣
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 14px "JetBrains Mono", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('A', cx, cy - (state.showLabels ? 4 : 0));
+
+            // 即時安培讀數
+            if (state.showLabels) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 9.5px "JetBrains Mono", sans-serif';
+                ctx.fillText(`${currentVal.toFixed(2)}A`, cx, cy + 9);
+            }
+
+            // 標籤
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 11px "Noto Sans TC", sans-serif';
+            ctx.fillText('總安培計', cx, cy - r - 8);
+
+            ctx.restore();
+        }
+
+        // 繪製閘刀總開關 (Switch)
+        function drawSwitch(cx, cy, halfSpan, isClosed) {
+            ctx.save();
+            const leftX = cx - halfSpan;
+            const rightX = cx + halfSpan;
+
+            // 儲存點擊熱區
+            state.hitBoxes.switchBox = { x: cx, y: cy };
+
+            // 閘刀連桿
+            ctx.beginPath();
+            ctx.moveTo(leftX, cy);
+            if (isClosed) {
+                ctx.lineTo(rightX, cy);
+                ctx.strokeStyle = '#34d399';
+            } else {
+                ctx.lineTo(cx + halfSpan * 0.65, cy - 15);
+                ctx.strokeStyle = '#fb7185';
+            }
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // 左右接點圓鈕
+            [leftX, rightX].forEach(px => {
+                ctx.beginPath();
+                ctx.arc(px, cy, 4.6, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0f172a';
+                ctx.stroke();
+            });
+
+            // 開關狀態文字置於下方
+            ctx.fillStyle = isClosed ? '#6ee7b7' : '#fda4af';
+            ctx.font = '700 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(isClosed ? '總開關: 通路' : '總開關: 斷路', cx, cy + 21);
+
+            ctx.restore();
+        }
+
+        // 共用燈泡球體、光暈、螺紋底座與鎢絲繪製核心 (回傳底座尖端 Y 座標)
+        function drawBulbCore(cx, globeCy, globeR, screwTopY, screwW, screwH, tipY, index, intact, p) {
+            // 註冊燈泡點擊熱區
+            state.hitBoxes.bulbs.push({ x: cx, y: (globeCy + tipY) / 2, r: globeR + 10, index });
+
+            // 適配 1.5V ~ 6V 乾電池功率範圍的視覺亮度曲線
+            const normPower = p > 0.005 ? Math.min(1.4, Math.pow(p / 4.2, 0.62)) : 0;
+
+            // 1. 發光外圍徑向漸層光暈
+            if (intact && normPower > 0) {
+                const glowRadius = globeR * (1.7 + normPower * 2.0);
+                const glow = ctx.createRadialGradient(cx, globeCy, globeR * 0.18, cx, globeCy, glowRadius);
+                const alphaCore = Math.min(0.94, 0.24 + normPower * 0.65);
+                const alphaMid = Math.min(0.48, 0.09 + normPower * 0.34);
+                glow.addColorStop(0, `rgba(254, 249, 195, ${alphaCore})`);
+                glow.addColorStop(0.45, `rgba(250, 204, 21, ${alphaMid})`);
+                glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, globeCy, glowRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. 金屬螺紋底座、黑色絕緣環與底部中心接點
+            const screwBottomY = screwTopY + screwH;
+            if (intact) {
+                ctx.fillStyle = '#64748b';
+                drawRoundRectPath(ctx, cx - screwW / 2, screwTopY, screwW, screwH, 3);
+                ctx.fill();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+
+                // 黑色絕緣環
+                ctx.beginPath();
+                ctx.moveTo(cx - screwW * 0.36, screwBottomY);
+                ctx.lineTo(cx + screwW * 0.36, screwBottomY);
+                ctx.lineTo(cx + screwW * 0.2, tipY - 1.2);
+                ctx.lineTo(cx - screwW * 0.2, tipY - 1.2);
+                ctx.closePath();
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+
+                // 底部中心金屬接點
+                ctx.beginPath();
+                ctx.arc(cx, tipY - 0.5, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+            }
+
+            // 3. 燈泡玻璃球體
+            ctx.beginPath();
+            ctx.arc(cx, globeCy, globeR, 0, Math.PI * 2);
+            if (!intact) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+                ctx.fill();
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.8;
+                ctx.strokeStyle = '#fb7185';
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (normPower > 0) {
+                const bulbGrad = ctx.createRadialGradient(cx - globeR * 0.2, globeCy - globeR * 0.2, 2, cx, globeCy, globeR);
+                bulbGrad.addColorStop(0, '#ffffff');
+                bulbGrad.addColorStop(0.55, normPower > 0.38 ? '#fef08a' : '#fde047');
+                bulbGrad.addColorStop(1, normPower > 0.38 ? '#f59e0b' : '#ca8a04');
+                ctx.fillStyle = bulbGrad;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fef08a';
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
+                ctx.fill();
+                ctx.lineWidth = 1.8;
+                ctx.strokeStyle = '#64748b';
+                ctx.stroke();
+            }
+
+            // 4. 鎢絲或斷路叉號
+            if (!intact) {
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.3;
+                ctx.beginPath();
+                ctx.moveTo(cx - 5.5, globeCy - 5.5);
+                ctx.lineTo(cx + 5.5, globeCy + 5.5);
+                ctx.moveTo(cx + 5.5, globeCy - 5.5);
+                ctx.lineTo(cx - 5.5, globeCy + 5.5);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(cx - globeR * 0.32, screwTopY + 1);
+                ctx.lineTo(cx - globeR * 0.22, globeCy - globeR * 0.15);
+                ctx.lineTo(cx - globeR * 0.07, globeCy + globeR * 0.1);
+                ctx.lineTo(cx + globeR * 0.07, globeCy - globeR * 0.15);
+                ctx.lineTo(cx + globeR * 0.22, globeCy + globeR * 0.1);
+                ctx.lineTo(cx + globeR * 0.32, screwTopY + 1);
+                ctx.strokeStyle = normPower > 0 ? '#fffbeb' : '#94a3b8';
+                ctx.lineWidth = normPower > 0 ? 2.1 : 1.5;
+                ctx.stroke();
+            }
+        }
+
+        // 繪製燈泡 V / I 讀數標籤膠囊
+        function drawBulbLabelBox(cx, labelY, index, intact, v, i, p, compact) {
+            ctx.save();
+            if (state.showLabels || !intact) {
+                const boxW = compact ? 66 : 80;
+                const boxH = 35;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = !intact ? 'rgba(244, 63, 94, 0.7)' : (p > 0.005 ? 'rgba(250, 204, 21, 0.5)' : 'rgba(71, 85, 105, 0.65)');
+                ctx.lineWidth = 1.2;
+                drawRoundRectPath(ctx, cx - boxW / 2, labelY - 11, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (!intact) {
+                    ctx.fillStyle = '#fda4af';
+                    ctx.font = '700 10px "Noto Sans TC", sans-serif';
+                    ctx.fillText(`L${index + 1} 拆下`, cx, labelY + 1);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '500 9px "Noto Sans TC", sans-serif';
+                    ctx.fillText('(點擊裝回)', cx, labelY + 14);
+                } else {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = `700 ${compact ? 9.5 : 10.5}px "JetBrains Mono", sans-serif`;
+                    ctx.fillText(`L${index + 1}:${v.toFixed(1)}V`, cx, labelY + 1);
+
+                    ctx.fillStyle = p > 0.005 ? '#fbbf24' : '#94a3b8';
+                    ctx.font = `700 ${compact ? 9.5 : 10}px "JetBrains Mono", sans-serif`;
+                    ctx.fillText(`I=${i.toFixed(2)}A`, cx, labelY + 14.5);
+                }
+            } else {
+                const pillW = 30;
+                const pillH = 18;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+                drawRoundRectPath(ctx, cx - pillW / 2, labelY - 7, pillW, pillH, 5);
+                ctx.fill();
+                ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '700 11px "JetBrains Mono", sans-serif';
+                ctx.fillText(`L${index + 1}`, cx, labelY + 5);
+            }
+            ctx.restore();
+        }
+
+        // 串聯模式專用：水平導線上的燈泡 (左接螺紋側邊，右接底部金屬接點)
+        function drawHorizontalBulb(cx, wireY, index, intact, v, i, p, globeR, termHalf, staggerLabel) {
+            ctx.save();
+            const screwW = Math.max(11, globeR * 0.78);
+            const screwH = Math.max(8, globeR * 0.52);
+            const screwTopY = wireY - screwH * 0.65;
+            const tipY = screwTopY + screwH + 5;
+            const globeCy = screwTopY - globeR * 0.78;
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (intact) {
+                // 左導線 -> 螺紋左側邊
+                ctx.beginPath();
+                ctx.moveTo(cx - termHalf, wireY);
+                ctx.lineTo(cx - screwW / 2, wireY);
+                ctx.strokeStyle = p > 0.005 ? '#cbd5e1' : '#64748b';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // 右導線 -> 底部中心接點
+                ctx.beginPath();
+                ctx.moveTo(cx + termHalf, wireY);
+                ctx.lineTo(cx + screwW * 0.6, tipY);
+                ctx.lineTo(cx, tipY);
+                ctx.strokeStyle = p > 0.005 ? '#cbd5e1' : '#64748b';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            } else {
+                [cx - termHalf, cx + termHalf].forEach(tx => {
+                    ctx.beginPath();
+                    ctx.arc(tx, wireY, 3.6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fill();
+                });
+            }
+
+            drawBulbCore(cx, globeCy, globeR, screwTopY, screwW, screwH, tipY, index, intact, p);
+
+            if (intact) {
+                ctx.beginPath();
+                ctx.arc(cx - screwW / 2, wireY, 2.3, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+            }
+
+            const labelY = tipY + 19 + (staggerLabel ? 26 : 0);
+            drawBulbLabelBox(cx, labelY, index, intact, v, i, p, canvasW < 540);
+            ctx.restore();
+        }
+
+        // 並聯模式專用：直向（垂直支路）上的燈泡 (上方導線繞接螺紋側邊，下方導線直出底部中心接點)
+        function drawVerticalBranchBulb(wireX, centerY, termHalfY, index, intact, v, i, p, globeR, labelY, compactLabel) {
+            ctx.save();
+            const screwW = Math.max(11, globeR * 0.78);
+            const screwH = Math.max(8, globeR * 0.52);
+
+            // 讓燈泡組在 [centerY - termHalfY, centerY + termHalfY] 區間內自然置中
+            const globeCy = centerY - screwH * 0.35;
+            const screwTopY = globeCy + globeR * 0.78;
+            const screwMidY = screwTopY + screwH * 0.48;
+            const tipY = screwTopY + screwH + 5;
+
+            const topTermY = centerY - termHalfY;
+            const botTermY = centerY + termHalfY;
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (intact) {
+                // 上方垂直導線端點 -> 繞過玻璃球左側接入金屬螺紋側邊
+                const sideBypassX = wireX - globeR - 5;
+                ctx.beginPath();
+                ctx.moveTo(wireX, topTermY);
+                ctx.lineTo(sideBypassX, topTermY + 7);
+                ctx.lineTo(sideBypassX, screwMidY);
+                ctx.lineTo(wireX - screwW / 2, screwMidY);
+                ctx.strokeStyle = p > 0.005 ? '#cbd5e1' : '#64748b';
+                ctx.lineWidth = 2.8;
+                ctx.stroke();
+
+                // 底部中心金屬接點 -> 直通下方垂直導線端點
+                ctx.beginPath();
+                ctx.moveTo(wireX, tipY);
+                ctx.lineTo(wireX, botTermY);
+                ctx.strokeStyle = p > 0.005 ? '#cbd5e1' : '#64748b';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            } else {
+                // 拆下燈泡時顯示上下兩個斷路紅點
+                [topTermY, botTermY].forEach(ty => {
+                    ctx.beginPath();
+                    ctx.arc(wireX, ty, 3.6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fill();
+                });
+            }
+
+            drawBulbCore(wireX, globeCy, globeR, screwTopY, screwW, screwH, tipY, index, intact, p);
+
+            if (intact) {
+                // 螺紋側邊焊點
+                ctx.beginPath();
+                ctx.arc(wireX - screwW / 2, screwMidY, 2.3, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+            }
+
+            drawBulbLabelBox(wireX, labelY, index, intact, v, i, p, compactLabel);
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 電池組（串/並聯）＋ 燈泡組（串聯/直向並聯）完整場景繪製
+        // ==========================================
+        function renderCircuitScene(phys) {
+            ctx.clearRect(0, 0, canvasW, canvasH);
+            state.hitBoxes.bulbs = [];
+            state.hitBoxes.switchBox = null;
+
+            const isNarrow = canvasW < 560;
+            const padL = isNarrow ? 22 : 38;
+            const padR = isNarrow ? 22 : 38;
+
+            // 上正極主幹道 Y 與 下負極主幹道 Y
+            const topY = state.mode === 'series' ? 98 : 80;
+            const bottomY = canvasH - 54;
+            const midY = (topY + bottomY) / 2;
+
+            // ---------------- 第一區：左側電池組佈局 (支援電池串聯 & 電池並聯) ----------------
+            let batLastX = padL + 22;
+            const batXs = [];
+
+            if (state.batteryMode === 'series' || phys.M === 1) {
+                // 電池串聯（或僅 1 顆）：單一垂直路徑，M 顆電池由下(−)往上(+)頭尾串接
+                const bx = padL + (isNarrow ? 20 : 28);
+                batXs.push(bx);
+                batLastX = bx;
+
+                const availH = bottomY - topY;
+                const cellW = isNarrow ? 20 : 24;
+                const cellH = phys.M >= 4 ? Math.min(44, availH / 5.4) : (phys.M === 3 ? 48 : 56);
+                const gap = phys.M === 1 ? 0 : Math.min(18, (availH - phys.M * cellH - 36) / Math.max(1, phys.M - 1));
+                const totalStackH = phys.M * cellH + (phys.M - 1) * gap;
+                const startTop = midY - totalStackH / 2;
+
+                // 繪製貫穿串聯電池組的垂直導線 (電流由下 − 極往上 + 極推進)
+                drawWireSegment([
+                    { x: bx, y: bottomY },
+                    { x: bx, y: topY }
+                ], phys.iTotal);
+
+                // 依序繪製 M 顆串聯電池
+                for (let b = 0; b < phys.M; b++) {
+                    const cy = startTop + b * (cellH + gap) + cellH / 2;
+                    drawSingleVerticalCell(bx, cy, cellW, cellH, phys.vCell, null);
+                }
+
+                // 電池組上方標題
+                ctx.save();
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '700 11px "Noto Sans TC", "JetBrains Mono", sans-serif';
+                ctx.textAlign = 'left';
+                const batTitle = state.showLabels
+                    ? `電池串聯 (${phys.V.toFixed(1)}V)`
+                    : `電池串聯 (${phys.M}顆)`;
+                ctx.fillText(batTitle, Math.max(8, bx - 18), topY - 14);
+                ctx.restore();
+
+            } else {
+                // 電池並聯 (2 ~ 4 顆)：M 條直向電池支路並排！各支路電流為 I_總 / M
+                const batGap = isNarrow ? (phys.M >= 4 ? 25 : 30) : (phys.M >= 4 ? 36 : 42);
+                const cellW = isNarrow ? 17 : 21;
+                const cellH = 54;
+
+                for (let b = 0; b < phys.M; b++) {
+                    batXs.push(padL + 16 + b * batGap);
+                }
+                batLastX = batXs[phys.M - 1];
+
+                // 下方負極回流分流排：由右向左依序分流進入各並聯電池底部 (−)
+                for (let b = phys.M - 1; b >= 1; b--) {
+                    // 往左流向第 0..b-1 顆電池的剩餘電流 = b * iBattery
+                    drawWireSegment([
+                        { x: batXs[b], y: bottomY },
+                        { x: batXs[b - 1], y: bottomY }
+                    ], b * phys.iBattery);
+                }
+
+                // 各顆並聯電池的獨立垂直支路 (電流由下往上通過每顆電池，大小為 iBattery)
+                for (let b = 0; b < phys.M; b++) {
+                    drawWireSegment([
+                        { x: batXs[b], y: bottomY },
+                        { x: batXs[b], y: topY }
+                    ], phys.iBattery);
+                }
+
+                // 上方正極匯合排：由左向右逐顆匯合電流至 batLastX
+                for (let b = 0; b < phys.M - 1; b++) {
+                    drawWireSegment([
+                        { x: batXs[b], y: topY },
+                        { x: batXs[b + 1], y: topY }
+                    ], (b + 1) * phys.iBattery);
+                }
+
+                // 繪製電池並聯節點圓點 (●)
+                for (let b = 1; b < phys.M; b++) {
+                    [topY, bottomY].forEach(ny => {
+                        ctx.beginPath();
+                        ctx.arc(batXs[b], ny, 4.2, 0, Math.PI * 2);
+                        ctx.fillStyle = '#fb7185';
+                        ctx.fill();
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.stroke();
+                    });
+                }
+
+                // 繪製各顆並聯電池本體與分擔電流小標籤
+                for (let b = 0; b < phys.M; b++) {
+                    const subTxt = (!isNarrow || phys.M <= 3) ? `${phys.iBattery.toFixed(2)}A` : null;
+                    drawSingleVerticalCell(batXs[b], midY - 6, cellW, cellH, phys.vCell, subTxt);
+                }
+
+                // 電池組上方標題
+                ctx.save();
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '700 11px "Noto Sans TC", "JetBrains Mono", sans-serif';
+                ctx.textAlign = 'left';
+                const batTitle = state.showLabels
+                    ? `電池並聯 (${phys.V.toFixed(1)}V)`
+                    : `電池並聯 (${phys.M}顆)`;
+                ctx.fillText(batTitle, batXs[0] - 8, topY - 14);
+                ctx.restore();
+            }
+
+            // ---------------- 第二區：中間主幹道 (上方總安培計、下方總開關) ----------------
+            const trunkSpan = isNarrow ? 64 : 108;
+            const ammeterX = batLastX + trunkSpan * 0.52;
+            const ammR = isNarrow ? 16 : 20;
+
+            const switchX = batLastX + trunkSpan * 0.52;
+            const swHalf = isNarrow ? 15 : 20;
+
+            const bulbZoneLeft = batLastX + trunkSpan;
+            const rightLimit = canvasW - padR;
+
+            // 電池組正極匯出點 -> 總安培計左端
+            drawWireSegment([
+                { x: batLastX, y: topY },
+                { x: ammeterX - ammR, y: topY }
+            ], phys.iTotal);
+
+            // 總開關左端 -> 回到電池組負極匯入點
+            drawWireSegment([
+                { x: switchX - swHalf, y: bottomY },
+                { x: batLastX, y: bottomY }
+            ], phys.iTotal);
+
+            // ---------------- 第三區：右側燈泡組 (串聯單迴路 vs 並聯直向垂直支路) ----------------
+            if (state.mode === 'series') {
+                // 【燈泡串聯】：順時針單一矩形迴路，燈泡依序串接於上方導線，右側垂直導線回流至下方總開關
+                const usableBulbW = Math.max(100, rightLimit - bulbZoneLeft);
+                const globeR = isNarrow ? (phys.N >= 4 ? 12 : 15) : (phys.N >= 5 ? 15 : 18.5);
+                const termHalf = Math.max(10, globeR * 0.72);
+
+                const bulbXs = [];
+                for (let k = 0; k < phys.N; k++) {
+                    const ratio = (k + 0.65) / (phys.N + 0.35);
+                    bulbXs.push(bulbZoneLeft + usableBulbW * ratio * 0.92);
+                }
+
+                // 1. 總安培計右端 -> L1 左接點
+                drawWireSegment([
+                    { x: ammeterX + ammR, y: topY },
+                    { x: bulbXs[0] - termHalf, y: topY }
+                ], phys.iTotal);
+
+                // 2. L1 -> L2 -> ... -> LN 之間串聯導線
+                for (let k = 0; k < phys.N - 1; k++) {
+                    drawWireSegment([
+                        { x: bulbXs[k] + termHalf, y: topY },
+                        { x: bulbXs[k + 1] - termHalf, y: topY }
+                    ], phys.iTotal);
+                }
+
+                // 3. LN 右接點 -> 右上角 -> 右下角 -> 下方總開關右端
+                drawWireSegment([
+                    { x: bulbXs[phys.N - 1] + termHalf, y: topY },
+                    { x: rightLimit, y: topY },
+                    { x: rightLimit, y: bottomY },
+                    { x: switchX + swHalf, y: bottomY }
+                ], phys.iTotal);
+
+                // 繪製各顆串聯燈泡
+                const needStagger = (usableBulbW / phys.N) < 82 && phys.N >= 3;
+                for (let k = 0; k < phys.N; k++) {
+                    drawHorizontalBulb(
+                        bulbXs[k],
+                        topY,
+                        k,
+                        state.bulbsIntact[k],
+                        phys.bulbVoltages[k],
+                        phys.bulbCurrents[k],
+                        phys.bulbPowers[k],
+                        globeR,
+                        termHalf,
+                        needStagger && (k % 2 === 1)
+                    );
+                }
+
+            } else {
+                // 【燈泡並聯（直向排列）】：上方正極水平匯流排、下方負極水平匯流排，N 條垂直支路並排向下！
+                const usableBulbW = Math.max(90, rightLimit - bulbZoneLeft - 10);
+                const branchXs = [];
+                for (let k = 0; k < phys.N; k++) {
+                    if (phys.N === 1) {
+                        branchXs.push(bulbZoneLeft + usableBulbW * 0.52);
+                    } else {
+                        const frac = k / (phys.N - 1);
+                        branchXs.push(bulbZoneLeft + 16 + frac * (usableBulbW - 22));
+                    }
+                }
+
+                const branchSpacing = phys.N > 1 ? (branchXs[1] - branchXs[0]) : usableBulbW;
+                const globeR = branchSpacing < 48 ? 11 : (branchSpacing < 68 ? 14 : 17.5);
+                const termHalfY = globeR + 13;
+                const bulbCenterY = topY + (bottomY - topY) * 0.40;
+                const needStagger = branchSpacing < 74 && phys.N >= 3;
+                const compactLabel = branchSpacing < 78;
+
+                // 計算第 startIdx 條（含）右側所有垂直支路的電流總和
+                const remainingCurrentFrom = (startIdx) => {
+                    let sum = 0;
+                    for (let m = startIdx; m < phys.N; m++) {
+                        sum += phys.bulbCurrents[m];
+                    }
+                    return sum;
+                };
+
+                // 1. 總安培計右端 -> 第一條垂直支路頂端分流點 (branchXs[0], topY)
+                drawWireSegment([
+                    { x: ammeterX + ammR, y: topY },
+                    { x: branchXs[0], y: topY }
+                ], phys.iTotal);
+
+                // 2. 逐條繪製直向（垂直）並聯支路，以及上下水平匯流排分段
+                for (let k = 0; k < phys.N; k++) {
+                    const bx = branchXs[k];
+                    const branchI = phys.bulbCurrents[k];
+
+                    // 垂直支路上半段：上匯流排節點 -> 燈泡上接點 (電流由上往下)
+                    drawWireSegment([
+                        { x: bx, y: topY },
+                        { x: bx, y: bulbCenterY - termHalfY }
+                    ], branchI);
+
+                    // 垂直支路下半段：燈泡下接點 -> 下匯流排節點 (電流由上往下)
+                    drawWireSegment([
+                        { x: bx, y: bulbCenterY + termHalfY },
+                        { x: bx, y: bottomY }
+                    ], branchI);
+
+                    // 若右側還有並聯支路，繪製上下水平匯流排至下一條垂直支路的區段
+                    if (k < phys.N - 1) {
+                        const nextX = branchXs[k + 1];
+                        const subI = remainingCurrentFrom(k + 1);
+
+                        // 上方正極匯流排：分流後繼續往右流向 k+1..N-1 支路
+                        drawWireSegment([
+                            { x: bx, y: topY },
+                            { x: nextX, y: topY }
+                        ], subI);
+
+                        // 下方負極匯流排：右側 k+1..N-1 支路的電流由右往左匯合回流！
+                        drawWireSegment([
+                            { x: nextX, y: bottomY },
+                            { x: bx, y: bottomY }
+                        ], subI);
+                    }
+                }
+
+                // 3. 下方負極主幹道：所有垂直支路於 (branchXs[0], bottomY) 匯合為總電流 I_總 -> 往左經總開關回電池負極
+                drawWireSegment([
+                    { x: branchXs[0], y: bottomY },
+                    { x: switchX + swHalf, y: bottomY }
+                ], phys.iTotal);
+
+                // 4. 繪製並聯分流 / 匯合節點圓點 (●) 與提示字樣
+                if (phys.N >= 2) {
+                    for (let k = 0; k < phys.N - 1; k++) {
+                        [topY, bottomY].forEach(ny => {
+                            ctx.beginPath();
+                            ctx.arc(branchXs[k], ny, 4.8, 0, Math.PI * 2);
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.fill();
+                            ctx.lineWidth = 1.6;
+                            ctx.strokeStyle = '#0f172a';
+                            ctx.stroke();
+                        });
+                    }
+                    if (state.showLabels && !isNarrow) {
+                        ctx.save();
+                        ctx.font = '700 10.5px "Noto Sans TC", sans-serif';
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.textAlign = 'left';
+                        ctx.fillText('▼ 分流節點', branchXs[0] - 6, topY - 12);
+                        ctx.fillText('▲ 匯合節點', branchXs[0] - 6, bottomY + 18);
+                        ctx.restore();
+                    }
+                }
+
+                // 5. 繪製各垂直支路上的直立燈泡與讀數標籤
+                for (let k = 0; k < phys.N; k++) {
+                    const baseLabelY = bulbCenterY + termHalfY + (needStagger ? (k % 2 === 0 ? 22 : 60) : 34);
+                    drawVerticalBranchBulb(
+                        branchXs[k],
+                        bulbCenterY,
+                        termHalfY,
+                        k,
+                        state.bulbsIntact[k],
+                        phys.bulbVoltages[k],
+                        phys.bulbCurrents[k],
+                        phys.bulbPowers[k],
+                        globeR,
+                        Math.min(bottomY - 28, baseLabelY),
+                        compactLabel
+                    );
+                }
+            }
+
+            // 最後繪製主幹道上的總安培計與總開關（確保覆蓋於導線端點之上）
+            drawAmmeter(ammeterX, topY, ammR, phys.iTotal);
+            drawSwitch(switchX, bottomY, swHalf, state.switchClosed);
+        }
+
+        // ==========================================
+        // 動畫主迴圈 (requestAnimationFrame)
+        // ==========================================
+        function animateLoop(timestamp) {
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+            state.lastTimestamp = timestamp;
+
+            // 推進基礎粒子位移相位 (每秒 65 px 基準)
+            state.phaseOffset = (state.phaseOffset + dt * 65) % 2800;
+
+            const phys = calculatePhysics();
+            renderCircuitScene(phys);
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // 啟動初始化
+        window.onload = function () {
+            resizeCanvas();
+            updateUI();
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>
