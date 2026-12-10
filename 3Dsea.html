@@ -3,340 +3,1429 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D 潮汐 V8：修正穩定版</title>
+    <title>3D 潮汐 V11：24 小時日夜光影與互動科普導覽</title>
     <style>
-        body { margin: 0; overflow: hidden; font-family: "Microsoft JhengHei", sans-serif; background-color: #87CEEB; }
-        
-        #ui-layer {
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+            background-color: #0b1d2e;
+            color: #fff;
+        }
+
+        /* 左側主控面板 */
+        #ui-panel {
             position: absolute;
-            top: 20px; left: 20px;
-            color: white;
-            background: rgba(0, 40, 60, 0.8);
-            padding: 25px;
+            top: 14px;
+            left: 14px;
+            width: 336px;
+            max-height: calc(100vh - 54px);
+            overflow-y: auto;
+            background: rgba(8, 28, 46, 0.84);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(120, 210, 255, 0.22);
             border-radius: 16px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.15);
-            max-width: 360px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            padding: 16px 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
             z-index: 10;
+            user-select: none;
+        }
+        #ui-panel::-webkit-scrollbar { width: 5px; }
+        #ui-panel::-webkit-scrollbar-thumb { background: rgba(140, 238, 255, 0.28); border-radius: 99px; }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.3rem;
+            color: #38e8ff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .badge {
+            font-size: 0.72rem;
+            background: rgba(56, 232, 255, 0.18);
+            color: #8ceeff;
+            padding: 2px 8px;
+            border-radius: 99px;
+            border: 1px solid rgba(56, 232, 255, 0.35);
         }
 
-        h1 { margin: 0 0 15px 0; font-size: 1.8rem; color: #00eaff; text-shadow: 0 2px 10px rgba(0,200,255,0.5); }
-        
-        .status-card {
-            background: rgba(0, 0, 0, 0.4);
-            padding: 15px;
+        .status-box {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 12px;
-            margin: 20px 0;
+            padding: 11px 12px;
             text-align: center;
-            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 12px;
         }
-        
-        #current-state { font-size: 1.6rem; font-weight: bold; color: #FFD700; text-shadow: 0 2px 4px black; transition: color 0.5s; }
-        
-        .btn-group { display: flex; gap: 12px; margin-top: 25px; }
-        button {
-            flex: 1;
-            padding: 12px;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            cursor: pointer;
-            border-radius: 8px;
-            transition: 0.3s;
-            font-size: 1rem; font-weight: bold;
+        #tide-state-text {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #ffd166;
+            margin-bottom: 4px;
         }
-        button:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); }
-        button.active { 
-            background: linear-gradient(135deg, #00c6ff, #0072ff);
-            border: none; 
-            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.5);
+        .metrics-row {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.82rem;
+            color: #b8dce8;
+            margin-top: 4px;
         }
-        
-        .legend { font-size: 0.95rem; margin-top: 20px; color: #eee; line-height: 1.8; }
-        .legend b { color: #00eaff; }
 
-        #error-msg { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #ff4444; color: white; padding: 20px; border-radius: 10px; z-index: 999; text-align: center; }
+        .control-block { margin-bottom: 11px; }
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            color: #d4ecf7;
+            margin-bottom: 4px;
+        }
+        .highlight-val { color: #38e8ff; font-weight: 700; }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #00c6ff;
+            cursor: pointer;
+            margin: 2px 0;
+        }
+
+        .preset-btns {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .cam-btns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 5px;
+        }
+        button {
+            background: rgba(255, 255, 255, 0.09);
+            color: #e6f7ff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 7px;
+            padding: 6px 4px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover { background: rgba(255, 255, 255, 0.22); }
+        button.active {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(0, 114, 255, 0.45);
+        }
+
+        .legend {
+            font-size: 0.78rem;
+            color: #c5dde8;
+            line-height: 1.6;
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* 右上角：天文引力與潮汐曲線子視窗 */
+        #orbital-card {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 256px;
+            background: rgba(8, 24, 42, 0.84);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(120, 210, 255, 0.22);
+            border-radius: 16px;
+            padding: 13px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            text-align: center;
+            user-select: none;
+        }
+        #orbital-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #8ceeff;
+            margin-bottom: 6px;
+        }
+        #orbital-canvas {
+            background: radial-gradient(circle at center, #0e2a47 0%, #05101c 100%);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: block;
+            margin: 0 auto;
+        }
+        #tide-curve-canvas {
+            background: rgba(0, 12, 24, 0.65);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: block;
+            margin: 7px auto 0 auto;
+        }
+        .orbital-caption {
+            font-size: 0.74rem;
+            color: #b5d5e6;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* 右下角：點擊 3D 物件彈出的科普解說小卡片 */
+        #science-card {
+            display: none;
+            position: absolute;
+            bottom: 46px;
+            right: 14px;
+            width: 320px;
+            background: rgba(7, 25, 44, 0.92);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 232, 255, 0.45);
+            border-radius: 16px;
+            padding: 15px 17px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+            z-index: 15;
+            animation: cardFadeIn 0.2s ease-out;
+        }
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sci-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        #sci-tag {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 99px;
+            background: rgba(56, 232, 255, 0.2);
+            color: #7ceaff;
+            font-weight: 700;
+        }
+        #sci-close {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            padding: 0;
+            line-height: 24px;
+            text-align: center;
+        }
+        #sci-close:hover { background: rgba(255, 90, 90, 0.65); }
+        #sci-title {
+            margin: 0 0 6px 0;
+            font-size: 1.1rem;
+            color: #ffd166;
+        }
+        #sci-body {
+            margin: 0 0 10px 0;
+            font-size: 0.84rem;
+            line-height: 1.62;
+            color: #dceef7;
+        }
+        .sci-tip {
+            background: rgba(0, 0, 0, 0.32);
+            border-left: 3px solid #38e8ff;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            color: #bce4f5;
+            margin-bottom: 10px;
+        }
+        .sci-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        #sci-focus-btn {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+        }
+
+        #hint-bar {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 20, 36, 0.7);
+            padding: 5px 16px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            color: #cce8f4;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+
+        #error-msg {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: #d63031;
+            color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            z-index: 999;
+        }
+
+        @media (max-width: 768px) {
+            #ui-panel { width: 270px; padding: 12px; }
+            #orbital-card { width: 186px; padding: 9px; }
+            #orbital-canvas { width: 164px; height: 128px; }
+            #tide-curve-canvas { width: 164px; height: 50px; }
+            #science-card { width: 275px; right: 12px; bottom: 42px; }
+        }
     </style>
-    <script> window.onerror = function(msg) { document.getElementById('error-msg').style.display = 'block'; document.getElementById('error-msg').innerHTML = `<h3⚠️ 錯誤</h3><p>${msg}</p>`; }; </script>
-    <script type="importmap"> { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } } </script>
+
+    <script>
+        window.onerror = function(msg) {
+            const el = document.getElementById('error-msg');
+            if (el) {
+                el.style.display = 'block';
+                el.innerHTML = `<strong>⚠️ 發生錯誤：</strong><br>${msg}`;
+            }
+        };
+    </script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
 </head>
 <body>
 
     <div id="error-msg"></div>
 
-    <div id="ui-layer">
-        <h1>海岸生態觀測站 V8</h1>
-        <div class="status-card">
-            <div style="font-size:0.9rem; color:#bbb; margin-bottom:5px;">潮汐狀態</div>
-            <div id="current-state">生態系載入中...</div>
+    <!-- 左側主控面板 -->
+    <div id="ui-panel">
+        <h1>
+            <span>海岸潮汐實驗室</span>
+            <span class="badge">V11 日夜・科普</span>
+        </h1>
+
+        <div class="status-box">
+            <div id="tide-state-text">載入中...</div>
+            <div class="metrics-row">
+                <span id="tide-level-text">潮位：+0.0 m</span>
+                <span id="tide-type-text">大潮期</span>
+            </div>
+        </div>
+
+        <!-- 24 小時日夜與半日潮時刻滑桿 -->
+        <div class="control-block">
+            <div class="control-header">
+                <span>24 小時日夜循環 (半日潮)</span>
+                <span id="clock-label" class="highlight-val">06:00 晨曦</span>
+            </div>
+            <input type="range" id="hour-slider" min="0" max="24" step="0.05" value="6.0">
+        </div>
+
+        <!-- 農曆月相控制 -->
+        <div class="control-block">
+            <div class="control-header">
+                <span>農曆日期（決定大小潮）</span>
+                <span id="lunar-label" class="highlight-val">初一 (朔・大潮)</span>
+            </div>
+            <input type="range" id="lunar-slider" min="1" max="30" step="0.1" value="1">
+            <div class="preset-btns">
+                <button class="lunar-btn active" data-day="1">初一 大潮</button>
+                <button class="lunar-btn" data-day="8">初八 小潮</button>
+                <button class="lunar-btn" data-day="15">十五 大潮</button>
+                <button class="lunar-btn" data-day="22">廿二 小潮</button>
+            </div>
+        </div>
+
+        <!-- 模擬速度控制 -->
+        <div class="control-block">
+            <div class="control-header">
+                <span>時間流速</span>
+                <span id="speed-label" class="highlight-val">1.0x</span>
+            </div>
+            <input type="range" id="speed-slider" min="0" max="3" step="0.1" value="1">
+        </div>
+
+        <!-- 預設視角切換 -->
+        <div class="control-block">
+            <div class="control-header">
+                <span>快速觀測視角</span>
+            </div>
+            <div class="cam-btns">
+                <button class="cam-btn active" data-cam="overview">全景海岸</button>
+                <button class="cam-btn" data-cam="intertidal">潮間帶與水尺</button>
+                <button class="cam-btn" data-cam="tidepool">潮池與擱淺船</button>
+            </div>
         </div>
 
         <div class="legend">
-            🐠 <b>動態魚群</b>：漲潮游近岸，退潮游回深海<br>
-            ⭐ <b>海星與貝殼</b>：散佈於潮間帶沙灘<br>
-            🦀 <b>螃蟹與樹木</b>：維持原有生態
-        </div>
-
-        <div class="btn-group">
-            <button id="btn-spring" class="active" onclick="window.setMode('spring')">大潮 (Spring)</button>
-            <button id="btn-neap" onclick="window.setMode('neap')">小潮 (Neap)</button>
+            🌓 <b>半日潮節奏</b>：24 小時內經歷兩次滿潮與兩次乾潮<br>
+            🖱️ <b>點擊探索</b>：點選 3D 潮池、螃蟹、水尺或船隻看科普
         </div>
     </div>
+
+    <!-- 右上角天文軌道與即時潮汐曲線 -->
+    <div id="orbital-card">
+        <div id="orbital-title">日月引力與潮汐隆起俯視圖</div>
+        <canvas id="orbital-canvas" width="230" height="168"></canvas>
+        <canvas id="tide-curve-canvas" width="230" height="64"></canvas>
+        <div class="orbital-caption" id="orbital-desc">日月連成一線：引力疊加 → 潮差最大</div>
+    </div>
+
+    <!-- 右下角：點擊物件彈出的科普解說小卡片 -->
+    <div id="science-card">
+        <div class="sci-header">
+            <span id="sci-tag">潮間帶生態</span>
+            <button id="sci-close" title="關閉解說卡">✕</button>
+        </div>
+        <h2 id="sci-title">標題</h2>
+        <p id="sci-body">解說內容</p>
+        <div class="sci-tip" id="sci-tip">觀察重點</div>
+        <div class="sci-actions">
+            <button id="sci-focus-btn">🎯 鏡頭聚焦此處</button>
+        </div>
+    </div>
+
+    <div id="hint-bar">滑鼠左鍵旋轉 ｜ 滾輪縮放 ｜ 點擊潮池、螃蟹、水尺或船隻查看科普</div>
 
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-        // ==================== 1. 場景基礎設定 ====================
+        // ==================== 1. 全域參數與模擬狀態 ====================
+        const CONFIG = {
+            terrainSize: 440,
+            terrainRes: 140,
+            waterBaseY: -8.0,
+            maxSpringAmp: 8.5,
+            minNeapAmp: 2.8,
+            fishCount: 75,
+            crabCount: 28,
+            // 24 小時內完整走過 2 個潮汐週期 (4 * PI 弧度 = 2 次滿潮 + 2 次乾潮)
+            hoursPerCycle: 12.0
+        };
+
+        const state = {
+            timeOfDay: 6.0,      // 0.0 ~ 24.0 小時
+            waveTime: 0,         // 水面波紋時間
+            lunarDay: 1.0,       // 農曆 1 ~ 30 日
+            speed: 1.0,
+            wetLevel: CONFIG.waterBaseY + 2.0,
+            fishX: -85,
+            fishHeading: 0,
+            camTargetPos: null,
+            camTargetLook: null,
+            selectedTopicKey: null,
+            pointerDownPos: new THREE.Vector2()
+        };
+
+        // 科普知識庫：對應可點擊的 3D 物件
+        const SCIENCE_TOPICS = {
+            tidepool: {
+                tag: '潮間帶微棲地',
+                title: '潮池（Tide Pool）',
+                body: '當外海退潮、海水低於沙灘或礁岩凹陷處邊緣時，低窪處會留下一灘獨立積水。潮池水體較小，日照下水溫與鹽度變化劇烈，是觀察潮間帶生物適應力的天然微縮水族箱。',
+                tip: '觀察提示：在乾潮時段切換至「潮池與擱淺船」視角，可見潮池保留積水與游動的小魚。',
+                focusPos: new THREE.Vector3(24, 13, -12),
+                focusLook: new THREE.Vector3(8, -8.5, -36)
+            },
+            crab: {
+                tag: '潮間帶生物行為',
+                title: '潮間帶螃蟹',
+                body: '潮間帶時而淹沒、時而乾涸。許多潮間帶蟹類會在退潮露出濕潤沙灘時鑽出洞穴或沙底橫向覓食，並在漲潮海水逼近或淹沒時躲回沙中或隱蔽處，降低被浪沖走與被掠食的風險。',
+                tip: '觀察提示：比較漲潮與退潮時沙灘上的螃蟹狀態，退潮露出濕沙時會更活躍現身。',
+                focusPos: new THREE.Vector3(16, 9, 14),
+                focusLook: new THREE.Vector3(4, -7.5, 0)
+            },
+            gauge: {
+                tag: '潮位觀測基準',
+                title: '量水尺與高低潮線',
+                body: '潮差是指相鄰滿潮位與乾潮位之間的高度落差。農曆初一、十五前後日月引力方向接近一直線，潮差最大（大潮）；初七八、廿二三前後日月與地球呈直角，潮差最小（小潮）。',
+                tip: '觀察提示：拖曳左側「農曆日期」滑桿，看看藍、橘兩道高低潮標記環如何隨大小潮擴張或收縮。',
+                focusPos: new THREE.Vector3(-4, 10, 76),
+                focusLook: new THREE.Vector3(-18, -7, 43.5)
+            },
+            shoreBoat: {
+                tag: '淺灘水深變化',
+                title: '淺灘小舢舨與擱淺現象',
+                body: '停泊在潮間帶淺灘的船隻會隨水位升降改變浮力狀態：滿潮水深足夠時船身浮起隨波晃動；乾潮水位下降、船底觸及沙床時，船隻便會傾斜擱淺在沙灘上。',
+                tip: '觀察提示：留意乾潮時小舢舨是否側傾在沙灘上，漲潮海水回升後再重新浮起。',
+                focusPos: new THREE.Vector3(14, 11, 10),
+                focusLook: new THREE.Vector3(-4, -8.5, -12)
+            },
+            deepBoat: {
+                tag: '外海航行環境',
+                title: '外海漁船與潮汐潮流',
+                body: '外海海域水深較深，船隻不會因單次乾潮而擱淺，但漲退潮伴隨的海水進出仍會帶動潮流變化，尤其在河口與狹窄水道附近，潮流流速與水深變化對航行安全影響顯著。',
+                tip: '觀察提示：觀察外海漁船在不同時段（如正午與午夜）的日夜光影與海面波光變化。',
+                focusPos: new THREE.Vector3(-72, 18, 72),
+                focusLook: new THREE.Vector3(-105, -8, 35)
+            }
+        };
+
+        // DOM 快取
+        const uiStateText = document.getElementById('tide-state-text');
+        const uiLevelText = document.getElementById('tide-level-text');
+        const uiTypeText = document.getElementById('tide-type-text');
+        const uiClockLabel = document.getElementById('clock-label');
+        const uiLunarLabel = document.getElementById('lunar-label');
+        const uiSpeedLabel = document.getElementById('speed-label');
+        const uiOrbitalDesc = document.getElementById('orbital-desc');
+        const hourSlider = document.getElementById('hour-slider');
+        const lunarSlider = document.getElementById('lunar-slider');
+        const speedSlider = document.getElementById('speed-slider');
+        const scienceCard = document.getElementById('science-card');
+        const sciTag = document.getElementById('sci-tag');
+        const sciTitle = document.getElementById('sci-title');
+        const sciBody = document.getElementById('sci-body');
+        const sciTip = document.getElementById('sci-tip');
+        const orbitalCanvas = document.getElementById('orbital-canvas');
+        const orbitalCtx = orbitalCanvas.getContext('2d');
+        const curveCanvas = document.getElementById('tide-curve-canvas');
+        const curveCtx = curveCanvas.getContext('2d');
+
+        // ==================== 2. Three.js 場景與渲染器 ====================
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x87CEEB); 
-        scene.fog = new THREE.FogExp2(0x87CEEB, 0.0025);
+        const skyColor = new THREE.Color(0x7ec8e3);
+        const fogExp = new THREE.FogExp2(0x7ec8e3, 0.0019);
+        scene.background = skyColor;
+        scene.fog = fogExp;
 
-        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000);
-        camera.position.set(120, 50, 140); 
-        camera.lookAt(0, 0, 0);
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 1400);
+        camera.position.set(110, 58, 145);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap; 
-        renderer.toneMapping = THREE.ACESFilmicToneMapping; 
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
         document.body.appendChild(renderer.domElement);
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
-        controls.maxPolarAngle = Math.PI / 2 - 0.02;
-        controls.maxDistance = 400;
+        controls.dampingFactor = 0.06;
+        controls.maxPolarAngle = Math.PI / 2 - 0.03;
+        controls.minDistance = 20;
+        controls.maxDistance = 380;
+        controls.target.set(-10, -6, 0);
 
-        // ==================== 2. 燈光系統 ====================
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffeedd, 0.6);
+        controls.addEventListener('start', () => {
+            state.camTargetPos = null;
+            state.camTargetLook = null;
+        });
+
+        // ==================== 3. 24 小時日夜光影系統 ====================
+        const hemiLight = new THREE.HemisphereLight(0xdff6ff, 0xd4b483, 0.7);
         scene.add(hemiLight);
-        const sunLight = new THREE.DirectionalLight(0xfffaed, 1.3);
-        sunLight.position.set(100, 150, 100);
+
+        const sunLight = new THREE.DirectionalLight(0xfff6e5, 1.35);
+        sunLight.position.set(95, 145, 85);
         sunLight.castShadow = true;
-        sunLight.shadow.camera.left = -250; sunLight.shadow.camera.right = 250;
-        sunLight.shadow.camera.top = 250; sunLight.shadow.camera.bottom = -250;
-        sunLight.shadow.mapSize.set(2048, 2048);
+        const sd = 175;
+        sunLight.shadow.camera.left = -sd;
+        sunLight.shadow.camera.right = sd;
+        sunLight.shadow.camera.top = sd;
+        sunLight.shadow.camera.bottom = -sd;
+        sunLight.shadow.camera.near = 20;
+        sunLight.shadow.camera.far = 420;
+        sunLight.shadow.mapSize.set(1024, 1024);
         scene.add(sunLight);
 
-        // ==================== 3. 地形生成 ====================
-        const terrainSize = 450;
-        const terrainRes = 128;
-        const landGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainRes, terrainRes);
-        landGeo.rotateX(-Math.PI / 2);
-        const posAttr = landGeo.attributes.position;
-        
-        function getTerrainHeight(x, z) {
-            let h = x * 0.15; 
-            h += Math.sin(x * 0.03) * 3 + Math.cos(z * 0.04) * 2.5; 
-            h += Math.random() * 0.3; 
-            const riverPathCenterZ = Math.sin(x * 0.05) * 30;
-            const distToRiver = Math.abs(z - riverPathCenterZ);
-            if (distToRiver < 20) {
-                h -= (1 - distToRiver / 20) * 8;
+        // 夜晚棧橋暖光燈（夜間自動亮起）
+        const pierLanternMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
+        const pierPointLight = new THREE.PointLight(0xffb703, 0, 55, 1.5);
+        pierPointLight.position.set(-14, 7.5, 48);
+        scene.add(pierPointLight);
+
+        const lanternBulb = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), pierLanternMat);
+        lanternBulb.position.set(-14, 6.6, 48);
+        scene.add(lanternBulb);
+
+        // 色彩插值輔助色票
+        const cNightSky = new THREE.Color(0x091629);
+        const cDawnSky  = new THREE.Color(0xf4a261);
+        const cDaySky   = new THREE.Color(0x7ec8e3);
+        const cDuskSky  = new THREE.Color(0xe76f51);
+
+        const cNightSun = new THREE.Color(0x6b9ac4);
+        const cWarmSun  = new THREE.Color(0xffb703);
+        const cDaySun   = new THREE.Color(0xfff6e5);
+
+        const cNightHemiSky = new THREE.Color(0x1b3554);
+        const cNightHemiGnd = new THREE.Color(0x132238);
+        const cDayHemiSky   = new THREE.Color(0xdff6ff);
+        const cDayHemiGnd   = new THREE.Color(0xd4b483);
+
+        function formatClockAndLighting(hour) {
+            const hNorm = ((hour % 24) + 24) % 24;
+            const hh = Math.floor(hNorm);
+            const mm = Math.floor((hNorm - hh) * 60);
+            const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+
+            let period = '白天';
+            if (hNorm >= 5 && hNorm < 7.5) period = '晨曦';
+            else if (hNorm >= 7.5 && hNorm < 16.5) period = '白天';
+            else if (hNorm >= 16.5 && hNorm < 19) period = '黃昏';
+            else period = '夜晚';
+
+            // 太陽/月光仰角與方位隨小時變化
+            const dayAngle = ((hNorm - 6) / 24) * Math.PI * 2;
+            const elev = Math.sin(dayAngle); // +1 正午, -1 午夜
+            const azim = Math.cos(dayAngle);
+
+            sunLight.position.set(azim * 130, Math.max(-20, elev) * 140 + 25, 85);
+
+            // 計算白天權重 (0 = 夜晚, 1 = 白天)
+            const daylight = THREE.MathUtils.smoothstep(elev, -0.25, 0.35);
+            // 晨昏權重 (在 elev 接近 0 時最高)
+            const twilight = Math.exp(-Math.pow((elev - 0.05) / 0.28, 2));
+
+            if (elev < -0.15) {
+                skyColor.copy(cNightSky);
+            } else if (hNorm < 12) {
+                skyColor.copy(cDaySky).lerp(cDawnSky, twilight * 0.75);
+            } else {
+                skyColor.copy(cDaySky).lerp(cDuskSky, twilight * 0.8);
             }
+            if (elev < 0.15) {
+                const nightMix = THREE.MathUtils.clamp((-elev + 0.15) / 0.35, 0, 1);
+                skyColor.lerp(cNightSky, nightMix);
+            }
+
+            fogExp.color.copy(skyColor);
+            renderer.toneMappingExposure = THREE.MathUtils.lerp(0.82, 1.06, daylight);
+
+            // 光源顏色與強度調整
+            sunLight.color.copy(cNightSun).lerp(cDaySun, daylight).lerp(cWarmSun, twilight * 0.65);
+            sunLight.intensity = THREE.MathUtils.lerp(0.45, 1.38, daylight);
+
+            hemiLight.color.copy(cNightHemiSky).lerp(cDayHemiSky, daylight);
+            hemiLight.groundColor.copy(cNightHemiGnd).lerp(cDayHemiGnd, daylight);
+            hemiLight.intensity = THREE.MathUtils.lerp(0.32, 0.72, daylight);
+
+            // 夜晚點亮棧橋路燈
+            const nightFactor = 1.0 - daylight;
+            pierPointLight.intensity = nightFactor * 3.2;
+            lanternBulb.visible = nightFactor > 0.25;
+
+            return `${timeStr} ${period}`;
+        }
+
+        // ==================== 4. 決定性地形函數 (含河道與退潮潮池) ====================
+        function getWorldTerrainHeight(x, z) {
+            let h = x * 0.15 - 10.0;
+            h += Math.sin(x * 0.03) * 2.8 + Math.cos(z * 0.04) * 2.2;
+            h += Math.sin(x * 0.17 + z * 0.23) * 0.25 + Math.cos(x * 0.31 - z * 0.13) * 0.15;
+
+            const riverCenterZ = Math.sin(x * 0.05) * 30.0;
+            const distRiver = Math.abs(z - riverCenterZ);
+            if (distRiver < 22.0) {
+                const t = 1.0 - distRiver / 22.0;
+                h -= (t * t * (3.0 - 2.0 * t)) * 8.5;
+            }
+
+            const dxPool = x - 8.0;
+            const dzPool = z + 36.0;
+            const distPool = Math.sqrt(dxPool * dxPool + dzPool * dzPool);
+            if (distPool < 17.0) {
+                const p = 1.0 - distPool / 17.0;
+                h -= (p * p * (3.0 - 2.0 * p)) * 4.8;
+            }
+
             return h;
         }
 
+        const landGeo = new THREE.PlaneGeometry(CONFIG.terrainSize, CONFIG.terrainSize, CONFIG.terrainRes, CONFIG.terrainRes);
+        landGeo.rotateX(-Math.PI / 2);
+        const posAttr = landGeo.attributes.position;
+
         for (let i = 0; i < posAttr.count; i++) {
-            posAttr.setY(i, getTerrainHeight(posAttr.getX(i), posAttr.getZ(i)));
+            const x = posAttr.getX(i);
+            const z = posAttr.getZ(i);
+            posAttr.setY(i, getWorldTerrainHeight(x, z));
         }
         landGeo.computeVertexNormals();
-        const terrain = new THREE.Mesh(landGeo, new THREE.MeshStandardMaterial({ color: 0xd4b483, roughness: 0.9 }));
+
+        const terrainUniforms = {
+            uWaterLevel: { value: CONFIG.waterBaseY },
+            uWetLevel: { value: CONFIG.waterBaseY }
+        };
+
+        const landMat = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0.02 });
+        landMat.onBeforeCompile = (shader) => {
+            shader.uniforms.uWaterLevel = terrainUniforms.uWaterLevel;
+            shader.uniforms.uWetLevel = terrainUniforms.uWetLevel;
+
+            shader.vertexShader = `varying vec3 vWorldPos;\n` + shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+            );
+
+            shader.fragmentShader = `
+                uniform float uWaterLevel;
+                uniform float uWetLevel;
+                varying vec3 vWorldPos;
+            ` + shader.fragmentShader.replace(
+                '#include <color_fragment>',
+                `
+                #include <color_fragment>
+                vec3 drySand = vec3(0.89, 0.77, 0.57);
+                vec3 wetSand = vec3(0.50, 0.39, 0.25);
+                vec3 grassCol = vec3(0.46, 0.62, 0.32);
+
+                float grassMask = smoothstep(5.5, 16.0, vWorldPos.y);
+                vec3 baseCol = mix(drySand, grassCol, grassMask * 0.75);
+
+                float wetMask = 1.0 - smoothstep(uWetLevel - 0.5, uWetLevel + 0.9, vWorldPos.y);
+                diffuseColor.rgb = mix(baseCol, wetSand, wetMask * (1.0 - grassMask));
+                `
+            ).replace(
+                '#include <roughnessmap_fragment>',
+                `
+                #include <roughnessmap_fragment>
+                float wetGloss = 1.0 - smoothstep(uWetLevel - 0.5, uWetLevel + 0.9, vWorldPos.y);
+                float nearWater = smoothstep(uWaterLevel - 1.5, uWaterLevel + 0.4, vWorldPos.y);
+                roughnessFactor = mix(0.88, 0.26, wetGloss * nearWater);
+                `
+            );
+        };
+
+        const terrain = new THREE.Mesh(landGeo, landMat);
         terrain.receiveShadow = true;
-        terrain.position.y = -10;
         scene.add(terrain);
 
-        // ==================== 4. 生態物件 ====================
-        
-        // 海星
-        function createStarfish() {
-            const group = new THREE.Group();
-            const mat = new THREE.MeshStandardMaterial({ color: 0xff6f61, roughness: 1 });
-            for(let i=0; i<5; i++) {
-                const arm = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.8, 4), mat);
-                arm.rotation.z = Math.PI / 2;
-                arm.rotation.y = (i / 5) * Math.PI * 2;
-                arm.position.set(Math.cos(arm.rotation.y)*0.8, 0, Math.sin(arm.rotation.y)*0.8);
-                group.add(arm);
+        // ==================== 5. 退潮殘留「潮池水面」(可點擊) ====================
+        const pickableObjects = []; // 存放可被滑鼠點擊的 3D 物件與其科普鍵值
+
+        function registerPickable(obj, topicKey) {
+            obj.userData.topicKey = topicKey;
+            obj.traverse(child => { child.userData.topicKey = topicKey; });
+            pickableObjects.push(obj);
+        }
+
+        const poolWaterGeo = new THREE.CircleGeometry(14.5, 32);
+        poolWaterGeo.rotateX(-Math.PI / 2);
+        const poolWaterMat = new THREE.MeshStandardMaterial({
+            color: 0x1ca3c8,
+            transparent: true,
+            opacity: 0.76,
+            roughness: 0.1,
+            metalness: 0.2
+        });
+        const tidePoolWater = new THREE.Mesh(poolWaterGeo, poolWaterMat);
+        tidePoolWater.position.set(8.0, -7.8, -36.0);
+        scene.add(tidePoolWater);
+        registerPickable(tidePoolWater, 'tidepool');
+
+        // ==================== 6. 自訂 GLSL 海浪與岸邊碎浪白沫 Shader ====================
+        const waterUniforms = {
+            uTime: { value: 0 },
+            uWaterLevel: { value: CONFIG.waterBaseY }
+        };
+
+        const waterShaderMat = new THREE.ShaderMaterial({
+            uniforms: waterUniforms,
+            transparent: true,
+            side: THREE.DoubleSide,
+            vertexShader: `
+                uniform float uTime;
+                uniform float uWaterLevel;
+                varying vec3 vWorldPos;
+                varying float vWaveHeight;
+
+                void main() {
+                    vec3 pos = position;
+                    vec4 worldPosition = modelMatrix * vec4(pos, 1.0);
+
+                    float w1 = sin(worldPosition.x * 0.08 + uTime * 2.1) * 0.32;
+                    float w2 = cos(worldPosition.z * 0.09 + uTime * 1.7) * 0.22;
+                    float w3 = sin((worldPosition.x + worldPosition.z) * 0.16 - uTime * 2.8) * 0.12;
+                    float wave = w1 + w2 + w3;
+
+                    worldPosition.y = uWaterLevel + wave;
+                    vWorldPos = worldPosition.xyz;
+                    vWaveHeight = wave;
+
+                    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+                }
+            `,
+            fragmentShader: `
+                uniform float uTime;
+                varying vec3 vWorldPos;
+                varying float vWaveHeight;
+
+                float getTerrainH(float x, float z) {
+                    float h = x * 0.15 - 10.0;
+                    h += sin(x * 0.03) * 2.8 + cos(z * 0.04) * 2.2;
+                    h += sin(x * 0.17 + z * 0.23) * 0.25 + cos(x * 0.31 - z * 0.13) * 0.15;
+
+                    float riverCenterZ = sin(x * 0.05) * 30.0;
+                    float distRiver = abs(z - riverCenterZ);
+                    if (distRiver < 22.0) {
+                        float t = 1.0 - distRiver / 22.0;
+                        h -= (t * t * (3.0 - 2.0 * t)) * 8.5;
+                    }
+
+                    float dxPool = x - 8.0;
+                    float dzPool = z + 36.0;
+                    float distPool = sqrt(dxPool * dxPool + dzPool * dzPool);
+                    if (distPool < 17.0) {
+                        float p = 1.0 - distPool / 17.0;
+                        h -= (p * p * (3.0 - 2.0 * p)) * 4.8;
+                    }
+                    return h;
+                }
+
+                void main() {
+                    float terrainH = getTerrainH(vWorldPos.x, vWorldPos.z);
+                    float depth = vWorldPos.y - terrainH;
+                    if (depth < 0.0) discard;
+
+                    vec3 shallowCol = vec3(0.14, 0.76, 0.82);
+                    vec3 deepCol    = vec3(0.02, 0.29, 0.48);
+                    float depthFactor = clamp(depth / 14.0, 0.0, 1.0);
+                    vec3 waterCol = mix(shallowCol, deepCol, pow(depthFactor, 0.72));
+                    waterCol += vec3(0.07, 0.11, 0.14) * smoothstep(0.1, 0.55, vWaveHeight);
+
+                    float foamZone = 1.0 - smoothstep(0.0, 1.55, depth);
+                    float foamRipple = sin(depth * 9.0 - uTime * 4.2 + sin(vWorldPos.z * 0.25) * 2.0);
+                    float foamMask = smoothstep(0.25, 0.9, foamZone + foamRipple * 0.28 * foamZone);
+                    foamMask = max(foamMask, 1.0 - smoothstep(0.0, 0.28, depth));
+
+                    vec3 finalCol = mix(waterCol, vec3(0.96, 0.99, 1.0), clamp(foamMask, 0.0, 1.0));
+                    float alpha = mix(0.55, 0.88, smoothstep(0.0, 4.0, depth));
+                    alpha = max(alpha, foamMask * 0.95);
+
+                    gl_FragColor = vec4(finalCol, alpha);
+                }
+            `
+        });
+
+        const waterGeo = new THREE.PlaneGeometry(CONFIG.terrainSize * 1.4, CONFIG.terrainSize * 1.4, 150, 150);
+        waterGeo.rotateX(-Math.PI / 2);
+        const waterMesh = new THREE.Mesh(waterGeo, waterShaderMat);
+        scene.add(waterMesh);
+
+        // ==================== 7. 觀測木棧橋與立體潮位標竿 (可點擊) ====================
+        const pierGroup = new THREE.Group();
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c5333, roughness: 0.9 });
+
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(58, 0.8, 5.5), woodMat);
+        deck.position.set(10, 3.2, 48);
+        deck.castShadow = true;
+        pierGroup.add(deck);
+
+        for (let px = -15; px <= 35; px += 10) {
+            for (let pz of [45.8, 50.2]) {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 22, 8), woodMat);
+                post.position.set(px, -7.5, pz);
+                post.castShadow = true;
+                pierGroup.add(post);
             }
-            group.scale.y = 0.3; 
-            group.castShadow = true;
-            return group;
         }
 
-        // 貝殼
-        function createSeashell() {
-            const geo = new THREE.SphereGeometry(0.6, 8, 6, 0, Math.PI * 2, 0, Math.PI/2);
-            const mat = new THREE.MeshStandardMaterial({ color: 0xF5ECCD, roughness: 0.6 });
-            const shell = new THREE.Mesh(geo, mat);
-            shell.scale.z = 0.4; 
-            shell.rotation.x = -Math.PI/2;
-            shell.castShadow = true;
-            return shell;
+        const gaugeGroup = new THREE.Group();
+        gaugeGroup.position.set(-18, CONFIG.waterBaseY, 43.5);
+        const pole = new THREE.Mesh(
+            new THREE.BoxGeometry(0.9, 22, 0.9),
+            new THREE.MeshStandardMaterial({ color: 0xf5f6fa })
+        );
+        gaugeGroup.add(pole);
+
+        function createGaugeRing(colorHex) {
+            return new THREE.Mesh(
+                new THREE.BoxGeometry(2.3, 0.48, 1.2),
+                new THREE.MeshBasicMaterial({ color: colorHex })
+            );
         }
+        const highGaugeRing = createGaugeRing(0x00eaff);
+        const midGaugeRing = createGaugeRing(0xffffff);
+        const lowGaugeRing = createGaugeRing(0xff9f1c);
+        gaugeGroup.add(highGaugeRing, midGaugeRing, lowGaugeRing);
 
-        // 魚群
-        const fishSchoolGroup = new THREE.Group();
-        scene.add(fishSchoolGroup);
-        const fishCount = 50;
-        const fishMeshes = [];
+        scene.add(pierGroup, gaugeGroup);
+        registerPickable(gaugeGroup, 'gauge');
 
-        function createFish() {
-            const fishGeo = new THREE.ConeGeometry(0.4, 1.5, 5);
-            fishGeo.rotateZ(-Math.PI/2);
-            const fishMat = new THREE.MeshStandardMaterial({ color: 0x44aaff, metalness: 0.5 });
-            return new THREE.Mesh(fishGeo, fishMat);
-        }
+        // ==================== 8. 生態系統與船隻 ====================
+        const dummy = new THREE.Object3D();
 
-        for(let i=0; i<fishCount; i++) {
-            const fish = createFish();
-            fish.position.set((Math.random()-0.5)*30, (Math.random()-0.5)*10, (Math.random()-0.5)*30);
-            fish.userData.speed = 0.05 + Math.random() * 0.05;
-            fish.userData.offset = Math.random() * Math.PI * 2;
-            fishSchoolGroup.add(fish);
-            fishMeshes.push(fish);
-        }
+        const treeList = [];
+        const shellList = [];
+        const starList = [];
 
-        // 樹木
-        function createPalmTree() { 
-            const g=new THREE.Group(); 
-            const t=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.8,8,8),new THREE.MeshStandardMaterial({color:0x8B4513})); 
-            t.position.y=4; t.castShadow=true; g.add(t); 
-            const lm=new THREE.MeshStandardMaterial({color:0x228B22,flatShading:true}); 
-            for(let i=0;i<3;i++){
-                const l=new THREE.Mesh(new THREE.ConeGeometry(3-i*0.5,4,8),lm); 
-                l.position.y=8+i*1.5; l.rotation.y=Math.random(); l.castShadow=true; g.add(l);
-            } 
-            return g;
-        }
-        
-        // 螃蟹
-        function createCrab() { 
-            const g=new THREE.Group(); 
-            const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.6,0.8),new THREE.MeshStandardMaterial({color:0xff4422})); 
-            b.position.y=0.3; b.castShadow=true; g.add(b); 
-            return g;
-        }
+        for (let i = 0; i < 320; i++) {
+            const x = (Math.random() - 0.5) * CONFIG.terrainSize * 0.82;
+            const z = (Math.random() - 0.5) * CONFIG.terrainSize * 0.82;
+            const y = getWorldTerrainHeight(x, z);
+            const distRiver = Math.abs(z - Math.sin(x * 0.05) * 30);
 
-        // 散佈
-        for (let i = 0; i < 250; i++) {
-            const x = (Math.random() - 0.5) * terrainSize * 0.85;
-            const z = (Math.random() - 0.5) * terrainSize * 0.85;
-            const y = getTerrainHeight(x, z) - 10;
-            const distToRiver = Math.abs(z - Math.sin(x * 0.05) * 30);
-
-            if (x > 60 && y > 6 && distToRiver > 30) {
-                const tree = createPalmTree(); tree.position.set(x,y,z); tree.scale.setScalar(0.8+Math.random()*0.5); scene.add(tree);
-            }
-            if (y > -8 && y < 3) {
-                const rand = Math.random();
-                if (rand > 0.85) {
-                    const crab = createCrab(); crab.position.set(x,y,z); crab.rotation.y=Math.random()*Math.PI; scene.add(crab);
-                } else if (rand > 0.6) {
-                    const star = createStarfish(); star.position.set(x,y+0.1,z); star.rotation.y=Math.random(); scene.add(star);
-                } else if (rand > 0.35) {
-                    const shell = createSeashell(); shell.position.set(x,y+0.1,z); shell.rotation.y=Math.random(); scene.add(shell);
+            if (x > 58 && y > 4.5 && distRiver > 26 && Math.abs(z - 48) > 8 && treeList.length < 60) {
+                treeList.push({ x, y, z, s: 0.8 + Math.random() * 0.55, r: Math.random() * Math.PI * 2 });
+            } else if (y > -15.5 && y < -0.5) {
+                if (Math.random() > 0.55) {
+                    shellList.push({ x, y: y + 0.08, z, s: 0.7 + Math.random() * 0.5, r: Math.random() * 6.28 });
+                } else if (Math.random() > 0.45) {
+                    starList.push({ x, y: y + 0.12, z, r: Math.random() * 6.28 });
                 }
             }
         }
 
-        // ==================== 5. 海洋與船隻 (修正 Bug 區) ====================
-        const waterGeo = new THREE.PlaneGeometry(terrainSize * 1.8, terrainSize * 1.8);
-        const waterMat = new THREE.MeshStandardMaterial({
-            color: 0x006994, transparent: true, opacity: 0.75,
-            roughness: 0.1, metalness: 0.4,
+        for (let a = 0; a < 6; a++) {
+            const ang = (a / 6) * Math.PI * 2;
+            const sx = 8.0 + Math.cos(ang) * 9.5;
+            const sz = -36.0 + Math.sin(ang) * 9.5;
+            starList.push({ x: sx, y: getWorldTerrainHeight(sx, sz) + 0.12, z: sz, r: ang });
+        }
+
+        if (shellList.length > 0) {
+            const sGeo = new THREE.SphereGeometry(0.55, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+            sGeo.scale(1, 0.4, 1);
+            const sInst = new THREE.InstancedMesh(sGeo, new THREE.MeshStandardMaterial({ color: 0xf7efe2, roughness: 0.5 }), shellList.length);
+            shellList.forEach((item, idx) => {
+                dummy.position.set(item.x, item.y, item.z);
+                dummy.rotation.set(0, item.r, 0);
+                dummy.scale.setScalar(item.s);
+                dummy.updateMatrix();
+                sInst.setMatrixAt(idx, dummy.matrix);
+            });
+            scene.add(sInst);
+        }
+
+        const starArmGeo = new THREE.ConeGeometry(0.3, 1.7, 4);
+        starArmGeo.rotateZ(Math.PI / 2);
+        const starMat = new THREE.MeshStandardMaterial({ color: 0xff6b5b, roughness: 0.85 });
+        starList.forEach(item => {
+            const g = new THREE.Group();
+            for (let k = 0; k < 5; k++) {
+                const arm = new THREE.Mesh(starArmGeo, starMat);
+                const ang = (k / 5) * Math.PI * 2;
+                arm.rotation.y = ang;
+                arm.position.set(Math.cos(ang) * 0.72, 0, Math.sin(ang) * 0.72);
+                g.add(arm);
+            }
+            g.scale.y = 0.3;
+            g.position.set(item.x, item.y, item.z);
+            g.rotation.y = item.r;
+            scene.add(g);
         });
-        const water = new THREE.Mesh(waterGeo, waterMat);
-        water.rotateX(-Math.PI / 2);
-        scene.add(water);
 
-        const boatGroup = new THREE.Group();
-        
-        // 船身 (Hull)
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(6, 2.5, 3), new THREE.MeshStandardMaterial({ color: 0x8B4513 }));
-        hull.position.y = 1.25;
-        boatGroup.add(hull);
+        if (treeList.length > 0) {
+            const n = treeList.length;
+            const tGeo = new THREE.CylinderGeometry(0.45, 0.8, 8, 7);
+            tGeo.translate(0, 4, 0);
+            const tInst = new THREE.InstancedMesh(tGeo, new THREE.MeshStandardMaterial({ color: 0x8b4513 }), n);
+            tInst.castShadow = true;
 
-        // 船艙 (Cabin)
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2, 2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-        cabin.position.set(-1, 3, 0); // 使用標準 position.set
-        boatGroup.add(cabin);
+            const lMat = new THREE.MeshStandardMaterial({ color: 0x2b9348, flatShading: true });
+            const lLayers = [
+                new THREE.InstancedMesh(new THREE.ConeGeometry(3.1, 4, 7), lMat, n),
+                new THREE.InstancedMesh(new THREE.ConeGeometry(2.4, 3.7, 7), lMat, n),
+                new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 3.3, 7), lMat, n)
+            ];
+            lLayers.forEach(l => { l.castShadow = true; scene.add(l); });
 
-        // 桅杆 (Mast)
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 6), new THREE.MeshStandardMaterial({ color: 0x555555 }));
-        mast.position.set(1, 4, 0); // 使用標準 position.set
-        boatGroup.add(mast);
+            treeList.forEach((t, idx) => {
+                dummy.position.set(t.x, t.y, t.z);
+                dummy.rotation.set(0, t.r, 0);
+                dummy.scale.setScalar(t.s);
+                dummy.updateMatrix();
+                tInst.setMatrixAt(idx, dummy.matrix);
 
-        // 旗幟 (Flag)
-        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1), new THREE.MeshStandardMaterial({ color: 0xff0000, side: THREE.DoubleSide }));
-        flag.position.set(1.8, 6.5, 0); // 使用標準 position.set
-        boatGroup.add(flag);
+                lLayers.forEach((layer, li) => {
+                    dummy.position.set(t.x, t.y + (8 + li * 1.5) * t.s, t.z);
+                    dummy.rotation.set(0, t.r + li * 0.6, 0);
+                    dummy.scale.setScalar(t.s);
+                    dummy.updateMatrix();
+                    layer.setMatrixAt(idx, dummy.matrix);
+                });
+            });
+            scene.add(tInst);
+        }
 
-        boatGroup.castShadow = true;
-        scene.add(boatGroup);
+        // 潮間帶螃蟹 (可點擊)
+        const crabGeo = new THREE.BoxGeometry(1.35, 0.6, 0.95);
+        const crabInst = new THREE.InstancedMesh(crabGeo, new THREE.MeshStandardMaterial({ color: 0xff3b1f, roughness: 0.6 }), CONFIG.crabCount);
+        crabInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(crabInst);
+        registerPickable(crabInst, 'crab');
 
-        // ==================== 6. 動畫邏輯 ====================
-        let time = 0;
-        let amplitude = 9; 
-        let currentAmp = 9;
-        const waterBaseY = -10; 
+        const crabData = [];
+        for (let i = 0; i < CONFIG.crabCount; i++) {
+            const baseX = -12 + Math.random() * 45;
+            const baseZ = (Math.random() - 0.5) * 140;
+            crabData.push({
+                baseX,
+                baseZ,
+                phase: Math.random() * Math.PI * 2,
+                walkRange: 2.0 + Math.random() * 2.5,
+                emergeRatio: 0
+            });
+        }
 
-        window.setMode = (m) => {
-            amplitude = (m === 'spring') ? 9 : 3;
-            document.getElementById('btn-spring').classList.toggle('active', m === 'spring');
-            document.getElementById('btn-neap').classList.toggle('active', m === 'neap');
+        // 魚群
+        const fishGeo = new THREE.ConeGeometry(0.38, 1.6, 5);
+        fishGeo.rotateZ(-Math.PI / 2);
+        const fishInst = new THREE.InstancedMesh(
+            fishGeo,
+            new THREE.MeshStandardMaterial({ color: 0xffbe0b, metalness: 0.3, roughness: 0.25 }),
+            CONFIG.fishCount
+        );
+        fishInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(fishInst);
+
+        const fishData = Array.from({ length: CONFIG.fishCount }, (_, idx) => ({
+            isPoolFish: idx < 10,
+            lx: (Math.random() - 0.5) * 32,
+            ly: (Math.random() - 0.5) * 4.5,
+            lz: (Math.random() - 0.5) * 34,
+            phase: Math.random() * Math.PI * 2,
+            speed: 3.0 + Math.random() * 2.2
+        }));
+
+        // 兩艘船隻 (皆可點擊)
+        function buildBoat(hullColor, scale = 1) {
+            const g = new THREE.Group();
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.2, 3.1), new THREE.MeshStandardMaterial({ color: hullColor }));
+            hull.position.y = 1.1;
+            hull.castShadow = true;
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.8, 2.1), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+            cabin.position.set(-0.9, 2.8, 0);
+            cabin.castShadow = true;
+            const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5.5), new THREE.MeshStandardMaterial({ color: 0x444444 }));
+            mast.position.set(1.2, 3.8, 0);
+            const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), new THREE.MeshStandardMaterial({ color: 0xff3333, side: THREE.DoubleSide }));
+            flag.position.set(1.95, 6.0, 0);
+            g.add(hull, cabin, mast, flag);
+            g.scale.setScalar(scale);
+            g.userData.flag = flag;
+            return g;
+        }
+
+        const deepBoat = buildBoat(0x2b6cb0, 1.1);
+        const shoreBoat = buildBoat(0xb75d28, 0.85);
+        const shoreBoatPos = { x: -4, z: -12 };
+        const shoreBedY = getWorldTerrainHeight(shoreBoatPos.x, shoreBoatPos.z);
+        scene.add(deepBoat, shoreBoat);
+        registerPickable(deepBoat, 'deepBoat');
+        registerPickable(shoreBoat, 'shoreBoat');
+
+        // ==================== 9. 滑鼠 Raycaster 點擊科普解說卡 ====================
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+
+        function openScienceCard(topicKey) {
+            const info = SCIENCE_TOPICS[topicKey];
+            if (!info) return;
+            state.selectedTopicKey = topicKey;
+            sciTag.textContent = info.tag;
+            sciTitle.textContent = info.title;
+            sciBody.textContent = info.body;
+            sciTip.textContent = info.tip;
+            scienceCard.style.display = 'block';
+        }
+
+        document.getElementById('sci-close').addEventListener('click', () => {
+            scienceCard.style.display = 'none';
+            state.selectedTopicKey = null;
+        });
+
+        document.getElementById('sci-focus-btn').addEventListener('click', () => {
+            const info = SCIENCE_TOPICS[state.selectedTopicKey];
+            if (!info) return;
+            document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+            state.camTargetPos = info.focusPos.clone();
+            state.camTargetLook = info.focusLook.clone();
+        });
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            state.pointerDownPos.set(e.clientX, e.clientY);
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            // 僅在非拖曳旋轉（位移小於 6px）時觸發點擊查詢
+            const dist = Math.hypot(e.clientX - state.pointerDownPos.x, e.clientY - state.pointerDownPos.y);
+            if (dist > 6) return;
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObjects(pickableObjects, true);
+            if (hits.length > 0) {
+                const key = hits[0].object.userData.topicKey;
+                if (key) openScienceCard(key);
+            }
+        });
+
+        // ==================== 10. 右上角天文軌道與 24 小時潮汐曲線 ====================
+        function drawAstronomyAndCurve(lunarDay, currentAmp, tidePhase, timeOfDay) {
+            const w = orbitalCanvas.width;
+            const h = orbitalCanvas.height;
+            orbitalCtx.clearRect(0, 0, w, h);
+
+            const cx = w * 0.56;
+            const cy = h * 0.5;
+            const orbitR = 54;
+
+            const sunGrad = orbitalCtx.createRadialGradient(8, cy, 4, 8, cy, 44);
+            sunGrad.addColorStop(0, '#fff3b0');
+            sunGrad.addColorStop(0.45, '#ffb703');
+            sunGrad.addColorStop(1, 'rgba(255, 183, 3, 0)');
+            orbitalCtx.fillStyle = sunGrad;
+            orbitalCtx.beginPath();
+            orbitalCtx.arc(8, cy, 44, 0, Math.PI * 2);
+            orbitalCtx.fill();
+
+            orbitalCtx.fillStyle = '#ffd166';
+            orbitalCtx.font = '11px sans-serif';
+            orbitalCtx.fillText('太陽', 6, cy - 30);
+
+            const moonAngle = Math.PI - ((lunarDay - 1) / 29.53) * Math.PI * 2;
+
+            orbitalCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+            orbitalCtx.setLineDash([3, 3]);
+            orbitalCtx.beginPath();
+            orbitalCtx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+            orbitalCtx.stroke();
+            orbitalCtx.setLineDash([]);
+
+            const bulgeRatio = currentAmp / CONFIG.maxSpringAmp;
+            const rx = 20 + bulgeRatio * 12.5;
+            const ry = 17.5 - bulgeRatio * 2.5;
+            orbitalCtx.save();
+            orbitalCtx.translate(cx, cy);
+            orbitalCtx.rotate(moonAngle);
+            orbitalCtx.fillStyle = 'rgba(0, 210, 255, 0.28)';
+            orbitalCtx.strokeStyle = 'rgba(56, 232, 255, 0.65)';
+            orbitalCtx.lineWidth = 1.5;
+            orbitalCtx.beginPath();
+            orbitalCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            orbitalCtx.fill();
+            orbitalCtx.stroke();
+            orbitalCtx.restore();
+
+            orbitalCtx.fillStyle = '#1d78c1';
+            orbitalCtx.beginPath();
+            orbitalCtx.arc(cx, cy, 13.5, 0, Math.PI * 2);
+            orbitalCtx.fill();
+
+            orbitalCtx.fillStyle = '#52b788';
+            orbitalCtx.beginPath();
+            orbitalCtx.arc(cx - 3, cy - 3, 5.5, 0, Math.PI * 2);
+            orbitalCtx.fill();
+
+            const obsAngle = moonAngle + (tidePhase - Math.PI / 2) * 0.5;
+            orbitalCtx.fillStyle = '#ff4d6d';
+            orbitalCtx.beginPath();
+            orbitalCtx.arc(cx + Math.cos(obsAngle) * 12.5, cy + Math.sin(obsAngle) * 12.5, 3.4, 0, Math.PI * 2);
+            orbitalCtx.fill();
+
+            const mx = cx + Math.cos(moonAngle) * orbitR;
+            const my = cy + Math.sin(moonAngle) * orbitR;
+            orbitalCtx.fillStyle = '#e9ecef';
+            orbitalCtx.beginPath();
+            orbitalCtx.arc(mx, my, 7, 0, Math.PI * 2);
+            orbitalCtx.fill();
+
+            // 繪製 24 小時（2 個半日潮週期）潮汐曲線
+            const cw = curveCanvas.width;
+            const ch = curveCanvas.height;
+            curveCtx.clearRect(0, 0, cw, ch);
+
+            // 標示夜間時段底色 (0~6 與 18~24)
+            curveCtx.fillStyle = 'rgba(15, 32, 58, 0.55)';
+            curveCtx.fillRect(0, 0, cw * 0.25, ch);
+            curveCtx.fillRect(cw * 0.75, 0, cw * 0.25, ch);
+
+            curveCtx.strokeStyle = 'rgba(255,255,255,0.16)';
+            curveCtx.beginPath();
+            curveCtx.moveTo(0, ch / 2);
+            curveCtx.lineTo(cw, ch / 2);
+            curveCtx.stroke();
+
+            const normAmp = (currentAmp / CONFIG.maxSpringAmp) * (ch * 0.36);
+            curveCtx.strokeStyle = '#38e8ff';
+            curveCtx.lineWidth = 2;
+            curveCtx.beginPath();
+            for (let px = 0; px < cw; px++) {
+                const hSample = (px / cw) * 24.0;
+                const phSample = (hSample / CONFIG.hoursPerCycle) * Math.PI * 2;
+                const y = ch / 2 - Math.sin(phSample) * normAmp;
+                if (px === 0) curveCtx.moveTo(px, y);
+                else curveCtx.lineTo(px, y);
+            }
+            curveCtx.stroke();
+
+            // 當前 24 小時時刻游標
+            const curX = (((timeOfDay % 24) + 24) % 24) / 24.0 * cw;
+            const curY = ch / 2 - Math.sin(tidePhase) * normAmp;
+
+            curveCtx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+            curveCtx.beginPath();
+            curveCtx.moveTo(curX, 0);
+            curveCtx.lineTo(curX, ch);
+            curveCtx.stroke();
+
+            curveCtx.fillStyle = '#ffd166';
+            curveCtx.beginPath();
+            curveCtx.arc(curX, curY, 4.2, 0, Math.PI * 2);
+            curveCtx.fill();
+        }
+
+        // ==================== 11. UI 事件與農曆計算 ====================
+        function getLunarInfo(day) {
+            const synodicAngle = ((day - 1) / 29.53) * Math.PI * 2;
+            const springFactor = 0.5 * (1 + Math.cos(2 * synodicAngle));
+            const amp = THREE.MathUtils.lerp(CONFIG.minNeapAmp, CONFIG.maxSpringAmp, springFactor);
+
+            const dInt = Math.round(day);
+            let phaseName = '';
+            let desc = '';
+            let tideCategory = '';
+
+            if (springFactor > 0.72) {
+                tideCategory = '大潮期 (Spring Tide)';
+                desc = '日月引力方向接近一直線：引力疊加 → 潮差最大';
+                phaseName = (dInt <= 5 || dInt >= 27) ? '朔月・大潮' : '滿月・大潮';
+            } else if (springFactor < 0.28) {
+                tideCategory = '小潮期 (Neap Tide)';
+                desc = '日月與地球接近 90° 直角：引力互相抵銷 → 潮差最小';
+                phaseName = (dInt < 15) ? '上弦月・小潮' : '下弦月・小潮';
+            } else {
+                tideCategory = '中潮過渡期';
+                desc = '月球公轉移行中：潮差介於大潮與小潮之間';
+                phaseName = '中潮';
+            }
+
+            return { amp, label: `農曆 ${dInt} 日 (${phaseName})`, tideCategory, desc };
+        }
+
+        function updateLunarBtnHighlight(day) {
+            document.querySelectorAll('.lunar-btn').forEach(btn => {
+                const target = parseFloat(btn.dataset.day);
+                btn.classList.toggle('active', Math.abs(day - target) < 1.8);
+            });
+        }
+
+        hourSlider.addEventListener('input', (e) => {
+            state.timeOfDay = parseFloat(e.target.value);
+        });
+
+        lunarSlider.addEventListener('input', (e) => {
+            state.lunarDay = parseFloat(e.target.value);
+            updateLunarBtnHighlight(state.lunarDay);
+        });
+
+        document.querySelectorAll('.lunar-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.lunarDay = parseFloat(btn.dataset.day);
+                lunarSlider.value = state.lunarDay;
+                updateLunarBtnHighlight(state.lunarDay);
+            });
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            state.speed = parseFloat(e.target.value);
+            uiSpeedLabel.textContent = state.speed === 0 ? '暫停' : `${state.speed.toFixed(1)}x`;
+        });
+
+        const CAM_PRESETS = {
+            overview: { pos: new THREE.Vector3(110, 58, 145), look: new THREE.Vector3(-10, -6, 0) },
+            intertidal: { pos: new THREE.Vector3(-5, 11, 88), look: new THREE.Vector3(-12, -6, 35) },
+            tidepool: { pos: new THREE.Vector3(24, 16, -5), look: new THREE.Vector3(3, -8, -28) }
         };
 
-        function animate() {
-            requestAnimationFrame(animate);
-            time += 0.008;
-
-            currentAmp += (amplitude - currentAmp) * 0.03; 
-
-            const tideSin = Math.sin(time); 
-            const tideDerivative = Math.cos(time);
-            const waterLevel = waterBaseY + (tideSin * currentAmp);
-            water.position.y = waterLevel;
-
-            // 魚群遷徙
-            const deepSeaX = -150;
-            const shoreX = -20;
-            const tideNormalized = (tideSin + 1) / 2;
-            const targetFishX = deepSeaX + (shoreX - deepSeaX) * tideNormalized;
-            
-            fishSchoolGroup.position.x += (targetFishX - fishSchoolGroup.position.x) * 0.02;
-            fishSchoolGroup.position.y = waterLevel - 5; 
-
-            fishMeshes.forEach(fish => {
-                fish.rotation.y = Math.sin(time * 2 + fish.userData.offset) * 0.2;
-                fish.position.y += Math.sin(time * 4 + fish.userData.offset) * 0.02;
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const preset = CAM_PRESETS[btn.dataset.cam];
+                state.camTargetPos = preset.pos.clone();
+                state.camTargetLook = preset.look.clone();
             });
+        });
 
-            // 船隻
-            boatGroup.position.set(-100, waterLevel - 0.8 + Math.sin(time*3)*0.3, 40);
-            boatGroup.rotation.z = Math.sin(time*2)*0.08;
-            boatGroup.rotation.x = Math.cos(time*2.5)*0.05;
-
-            // 狀態
-            let statusText = "", statusColor = "#FFD700";
-            if (tideSin > 0.95) { statusText = "🌊 滿潮 (High Tide)"; statusColor = "#00eaff"; }
-            else if (tideSin < -0.95) { statusText = "🪨 乾潮 (Low Tide)"; statusColor = "#ff9a00"; }
-            else if (tideDerivative > 0) { statusText = "📈 漲潮中 (Rising) - 魚群進港"; statusColor = "#00eaff"; }
-            else { statusText = "📉 退潮中 (Ebbing) - 魚群離岸"; statusColor = "#ff9a00"; }
-            document.getElementById('current-state').innerHTML = statusText;
-            document.getElementById('current-state').style.color = statusColor;
-
-            controls.update();
-            renderer.render(scene, camera);
-        }
-        
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
+
+        // ==================== 12. 主動畫與物理更新迴圈 ====================
+        const clock = new THREE.Clock();
+        let uiTick = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = Math.min(clock.getDelta(), 0.1);
+            const dt = delta * state.speed;
+
+            // 24 小時走時：預設 1.0x 時約每 16 秒走完 24 小時（2 次滿潮 + 2 次乾潮）
+            state.timeOfDay = (state.timeOfDay + dt * 1.5) % 24.0;
+            state.waveTime += delta * (0.4 + state.speed * 0.6);
+
+            // 由 24 小時時刻換算半日潮相位 (12 小時一個漲退週期)
+            const tidePhase = (state.timeOfDay / CONFIG.hoursPerCycle) * Math.PI * 2;
+            const tideSin = Math.sin(tidePhase);
+            const tideCos = Math.cos(tidePhase);
+
+            // 更新日夜光影與時刻文字
+            const clockStr = formatClockAndLighting(state.timeOfDay);
+
+            const lunarInfo = getLunarInfo(state.lunarDay);
+            const currentAmp = lunarInfo.amp;
+            const relHeight = tideSin * currentAmp;
+            const waterLevel = CONFIG.waterBaseY + relHeight;
+
+            waterUniforms.uTime.value = state.waveTime;
+            waterUniforms.uWaterLevel.value = waterLevel;
+            terrainUniforms.uWaterLevel.value = waterLevel;
+
+            if (waterLevel > state.wetLevel) {
+                state.wetLevel = waterLevel;
+            } else {
+                state.wetLevel = Math.max(waterLevel, state.wetLevel - dt * 0.42);
+            }
+            terrainUniforms.uWetLevel.value = state.wetLevel;
+
+            highGaugeRing.position.y = currentAmp;
+            lowGaugeRing.position.y = -currentAmp;
+            tidePoolWater.visible = waterLevel < -7.6;
+
+            // 淺灘小舢舨：浮力與乾潮擱淺
+            const floatY = waterLevel - 0.75 + Math.sin(state.waveTime * 2.8) * 0.22;
+            const groundedY = shoreBedY + 0.15;
+            if (floatY > groundedY) {
+                shoreBoat.position.set(shoreBoatPos.x, floatY, shoreBoatPos.z);
+                shoreBoat.rotation.z = THREE.MathUtils.lerp(shoreBoat.rotation.z, Math.sin(state.waveTime * 2.1) * 0.07, 0.1);
+                shoreBoat.rotation.x = THREE.MathUtils.lerp(shoreBoat.rotation.x, Math.cos(state.waveTime * 2.4) * 0.05, 0.1);
+            } else {
+                shoreBoat.position.set(shoreBoatPos.x, groundedY, shoreBoatPos.z);
+                shoreBoat.rotation.z = THREE.MathUtils.lerp(shoreBoat.rotation.z, 0.22, 0.08);
+                shoreBoat.rotation.x = THREE.MathUtils.lerp(shoreBoat.rotation.x, 0.14, 0.08);
+            }
+            shoreBoat.userData.flag.rotation.y = Math.sin(state.waveTime * 5.0) * 0.25;
+
+            deepBoat.position.set(-105, waterLevel - 0.85 + Math.sin(state.waveTime * 2.4) * 0.35, 35);
+            deepBoat.rotation.z = Math.sin(state.waveTime * 1.8) * 0.08;
+            deepBoat.rotation.x = Math.cos(state.waveTime * 2.2) * 0.05;
+            deepBoat.userData.flag.rotation.y = Math.sin(state.waveTime * 4.8) * 0.28;
+
+            // 潮間帶螃蟹行為
+            for (let i = 0; i < CONFIG.crabCount; i++) {
+                const c = crabData[i];
+                const walkOffset = Math.sin(state.waveTime * 1.8 + c.phase) * c.walkRange;
+                const cx = c.baseX + walkOffset;
+                const cz = c.baseZ;
+                const groundY = getWorldTerrainHeight(cx, cz);
+
+                const isExposed = waterLevel < groundY - 0.15;
+                const targetEmerge = isExposed ? 1.0 : 0.0;
+                c.emergeRatio += (targetEmerge - c.emergeRatio) * Math.min(1, delta * 3.5);
+
+                dummy.position.set(cx, groundY - 0.45 + c.emergeRatio * 0.72, cz);
+                dummy.rotation.set(0, Math.sin(state.waveTime + c.phase) * 0.3, 0);
+                dummy.scale.setScalar(0.3 + 0.7 * c.emergeRatio);
+                dummy.updateMatrix();
+                crabInst.setMatrixAt(i, dummy.matrix);
+            }
+            crabInst.instanceMatrix.needsUpdate = true;
+
+            // 魚群遷徙與潮池小魚
+            const targetFishX = THREE.MathUtils.lerp(-145, -22, (tideSin + 1) * 0.5);
+            state.fishX += (targetFishX - state.fishX) * (1 - Math.exp(-1.8 * delta));
+            const desiredHeading = tideCos >= 0 ? 0 : Math.PI;
+            state.fishHeading += (desiredHeading - state.fishHeading) * (1 - Math.exp(-4.0 * delta));
+
+            for (let i = 0; i < CONFIG.fishCount; i++) {
+                const f = fishData[i];
+                const wiggle = Math.sin(state.waveTime * f.speed + f.phase);
+
+                if (f.isPoolFish) {
+                    const ang = state.waveTime * 0.7 + f.phase;
+                    const rad = 3.0 + (i % 4) * 1.6;
+                    const px = 8.0 + Math.cos(ang) * rad;
+                    const pz = -36.0 + Math.sin(ang) * rad;
+                    const py = Math.max(waterLevel - 2.0, -9.2) + wiggle * 0.15;
+                    dummy.position.set(px, py, pz);
+                    dummy.rotation.set(0, -ang + Math.PI / 2 + wiggle * 0.2, 0);
+                    dummy.scale.setScalar(0.75);
+                } else {
+                    dummy.position.set(
+                        state.fishX + f.lx,
+                        waterLevel - 3.8 + f.ly + wiggle * 0.3,
+                        f.lz
+                    );
+                    dummy.rotation.set(0, state.fishHeading + wiggle * 0.22, 0);
+                    dummy.scale.setScalar(1.0);
+                }
+                dummy.updateMatrix();
+                fishInst.setMatrixAt(i, dummy.matrix);
+            }
+            fishInst.instanceMatrix.needsUpdate = true;
+
+            if (state.camTargetPos && state.camTargetLook) {
+                const camLerp = 1 - Math.exp(-4.5 * delta);
+                camera.position.lerp(state.camTargetPos, camLerp);
+                controls.target.lerp(state.camTargetLook, camLerp);
+                if (camera.position.distanceTo(state.camTargetPos) < 0.4) {
+                    state.camTargetPos = null;
+                    state.camTargetLook = null;
+                }
+            }
+
+            drawAstronomyAndCurve(state.lunarDay, currentAmp, tidePhase, state.timeOfDay);
+
+            uiTick++;
+            if (uiTick % 4 === 0) {
+                hourSlider.value = state.timeOfDay.toFixed(2);
+                uiClockLabel.textContent = clockStr;
+                uiLunarLabel.textContent = lunarInfo.label;
+                uiTypeText.textContent = lunarInfo.tideCategory;
+                uiOrbitalDesc.textContent = lunarInfo.desc;
+                uiLevelText.textContent = `潮位：${relHeight >= 0 ? '+' : ''}${relHeight.toFixed(1)} m`;
+
+                let st = '';
+                let col = '#ffd166';
+                if (state.speed === 0) {
+                    st = '⏸️ 模擬暫停中';
+                    col = '#cbd5e1';
+                } else if (tideSin > 0.94) {
+                    st = '🌊 滿潮 (High Tide)';
+                    col = '#38e8ff';
+                } else if (tideSin < -0.94) {
+                    st = '🪨 乾潮 (Low Tide) — 潮池現身';
+                    col = '#ff9f1c';
+                } else if (tideCos > 0) {
+                    st = '📈 漲潮中 — 浪花推進・魚群入港';
+                    col = '#38e8ff';
+                } else {
+                    st = '📉 退潮中 — 留下濕沙・螃蟹覓食';
+                    col = '#ff9f1c';
+                }
+                uiStateText.textContent = st;
+                uiStateText.style.color = col;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
 
         animate();
     </script>
