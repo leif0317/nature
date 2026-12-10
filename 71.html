@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中理化：歐姆定律與電功率互動實驗室 | 小粘製作</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* 自訂滑桿樣式 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        #voltageSlider::-webkit-slider-thumb { background: #ef4444; }
+        #resistanceSlider::-webkit-slider-thumb { background: #10b981; }
+
+        /* 公式字母動態縮放過渡 */
+        .formula-letter {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+            transform-origin: center center;
+        }
+
+        /* 開關點擊區域游標 */
+        .interactive-switch {
+            cursor: pointer;
+        }
+        .interactive-switch:hover .switch-blade {
+            filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.85));
+        }
+
+        /* 數值字體等寬，避免跳動 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 署名徽章微光動畫 */
+        @keyframes shimmerBadge {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4), 0 4px 12px rgba(217, 119, 6, 0.25); }
+            50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.12), 0 6px 16px rgba(217, 119, 6, 0.4); }
+        }
+        .author-badge {
+            animation: shimmerBadge 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列：包含醒目「小粘製作」專屬徽章 -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- 左側標題與署名徽章 -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 text-slate-950 flex items-center justify-center font-black text-2xl shadow-md shrink-0">
+                    ⚡
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">
+                            國中理化：歐姆定律與電功率互動實驗室
+                        </h1>
+                        <!-- 醒目高質感專屬署名徽章 -->
+                        <span class="author-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-sm sm:text-base tracking-wide border-2 border-amber-200 shadow-md">
+                            <svg class="w-4 h-4 text-amber-900 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                            <span>小粘製作</span>
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium mt-0.5">
+                        探索 V = I × R 定量關係與燈泡電功率 P = I × V 亮度變化
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右側公式與通路狀態 -->
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span class="hidden md:inline-flex px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-bold">
+                    V = I × R ｜ P = I × V
+                </span>
+                <span id="statusBadge" class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    通路中
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區：左側控制面板 (4欄) + 右側放大版畫布與動態公式看板 (8欄) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- ================= 左側：實驗變因控制面板 (4 欄) ================= -->
+            <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+
+                <!-- 1. 負載元件切換卡片 (電阻器 ⇄ 白熾燈泡) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-amber-500"></span>
+                            負載元件模式切換
+                        </h2>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">核心功能</span>
+                    </div>
+
+                    <!-- Segmented Control -->
+                    <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200/80">
+                        <button id="modeResistorBtn" type="button" class="py-2.5 px-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm ring-1 ring-slate-200">
+                            <span>🧱</span>
+                            <span>精密電阻器</span>
+                        </button>
+                        <button id="modeBulbBtn" type="button" class="py-2.5 px-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                            <span>💡</span>
+                            <span>白熾燈泡</span>
+                        </button>
+                    </div>
+                    <p id="loadModeDesc" class="text-xs text-slate-500 mt-2.5 leading-relaxed">
+                        目前為<strong class="text-emerald-700">精密電阻器</strong>：內部黑點密度代表電阻對電荷流動的阻礙程度。
+                    </p>
+                </div>
+
+                <!-- 2. 電壓與電阻變因控制滑桿 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-blue-600"></span>
+                            實驗變因控制面板
+                        </h2>
+                        <span class="text-xs text-slate-400 font-medium">控制變因法</span>
+                    </div>
+
+                    <!-- 電壓 (V) 控制 -->
+                    <div class="p-3.5 rounded-xl bg-red-50/50 border border-red-100 space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <label for="voltageSlider" class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                                電池電壓 (V)
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <button id="vMinusBtn" type="button" class="w-6 h-6 rounded bg-white border border-red-200 text-red-600 font-bold text-xs hover:bg-red-100 active:scale-95" title="減少 0.5V">−</button>
+                                <span id="voltageLabel" class="text-sm font-black text-red-600 bg-white border border-red-200 px-2.5 py-0.5 rounded-lg tabular-nums min-w-[68px] text-center">6.0 V</span>
+                                <button id="vPlusBtn" type="button" class="w-6 h-6 rounded bg-white border border-red-200 text-red-600 font-bold text-xs hover:bg-red-100 active:scale-95" title="增加 0.5V">＋</button>
+                            </div>
+                        </div>
+                        <input type="range" id="voltageSlider" min="1.5" max="12.0" step="0.5" value="6.0" class="w-full bg-red-200">
+                        <div class="flex justify-between items-center text-[11px] text-slate-500 font-medium">
+                            <span>1.5 V</span>
+                            <span id="batteryCellText" class="text-red-600 font-bold bg-red-100/80 px-2 py-0.5 rounded-full">相當於 4.0 顆乾電池串聯</span>
+                            <span>12.0 V</span>
+                        </div>
+                    </div>
+
+                    <!-- 電阻 (R) 控制 (步進 0.5Ω) -->
+                    <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <label for="resistanceSlider" class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <span id="resistanceTitleText">電阻器電阻 (R)</span>
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <button id="rMinusBtn" type="button" class="w-6 h-6 rounded bg-white border border-emerald-200 text-emerald-700 font-bold text-xs hover:bg-emerald-100 active:scale-95" title="減少 0.5Ω">−</button>
+                                <span id="resistanceLabel" class="text-sm font-black text-emerald-700 bg-white border border-emerald-200 px-2.5 py-0.5 rounded-lg tabular-nums min-w-[68px] text-center">6.0 Ω</span>
+                                <button id="rPlusBtn" type="button" class="w-6 h-6 rounded bg-white border border-emerald-200 text-emerald-700 font-bold text-xs hover:bg-emerald-100 active:scale-95" title="增加 0.5Ω">＋</button>
+                            </div>
+                        </div>
+                        <input type="range" id="resistanceSlider" min="1.0" max="20.0" step="0.5" value="6.0" class="w-full bg-emerald-200">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                            <span>1.0 Ω (阻礙小)</span>
+                            <span>10.0 Ω</span>
+                            <span>20.0 Ω (阻礙大)</span>
+                        </div>
+                    </div>
+
+                    <!-- 電路開關與流向輔助 -->
+                    <div class="space-y-3 pt-1">
+                        <button id="toggleSwitchBtn" type="button" class="w-full px-4 py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95">
+                            <span id="switchBtnIcon">🟢</span>
+                            <span id="switchBtnText">通路 (ON) — 點擊切換斷路</span>
+                        </button>
+
+                        <!-- 傳統電流 ⇄ 電子流 二選一醒目切換鈕 -->
+                        <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200/80">
+                            <button id="flowConvBtn" type="button" class="py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow-sm">
+                                <span class="w-2.5 h-2.5 rounded-full bg-yellow-200 border border-amber-900"></span>
+                                <span>傳統電流 (+ → −)</span>
+                            </button>
+                            <button id="flowElecBtn" type="button" class="py-2 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 border border-sky-900"></span>
+                                <span>電子流 (− → +)</span>
+                            </button>
+                        </div>
+
+                        <!-- 粒子流動顯示開關 -->
+                        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none hover:bg-slate-100 transition-colors">
+                            <span class="text-xs sm:text-sm font-bold text-slate-700">顯示電荷粒子流動動畫</span>
+                            <input type="checkbox" id="particleVisToggle" checked class="rounded text-amber-500 focus:ring-amber-500 w-4 h-4">
+                        </label>
+
+                        <!-- 電位高低色階開關 -->
+                        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none hover:bg-slate-100 transition-colors">
+                            <span class="text-xs sm:text-sm font-bold text-slate-700">顯示導線電位高低色階</span>
+                            <input type="checkbox" id="potentialToggle" checked class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. 即時理化觀察提示卡 -->
+                <div class="p-4 rounded-2xl bg-indigo-950 text-indigo-100 border border-indigo-800 shadow-sm flex items-start gap-3">
+                    <div class="text-2xl leading-none mt-0.5">🔬</div>
+                    <div>
+                        <div class="text-xs font-extrabold text-amber-300 mb-1 tracking-wide">小粘老師理化觀察引導</div>
+                        <p id="observationTip" class="text-xs sm:text-sm text-indigo-100/95 leading-relaxed">
+                            試著切換上方的「白熾燈泡」模式，調整電壓與電阻，觀察電功率 P (瓦特) 如何決定燈泡的發光亮度！
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ================= 右側：放大版主電路畫布與即時動態公式看板 (8 欄) ================= -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- 1. 深色實驗室主電路 SVG 互動動畫畫布 (放大顯示，適合課堂投影) -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="font-bold text-white text-sm sm:text-base">即時電路互動動畫畫布</span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">（可直接點擊圖中閘刀開關，或點擊下方負載切換模式）</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="canvasModeTag" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                負載：精密電阻器
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 深色畫布讓燈泡發光與粒子更鮮明，高度放大以聚焦視覺 -->
+                    <div class="p-4 sm:p-6 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 flex items-center justify-center relative">
+                        <svg id="circuitSvg" viewBox="0 0 720 430" class="w-full h-auto max-h-[520px] select-none" aria-label="歐姆定律與電功率互動電路圖">
+                            <defs>
+                                <!-- 燈泡外層大範圍環境光暈 -->
+                                <radialGradient id="bulbOuterGlow" cx="50%" cy="50%" r="50%">
+                                    <stop id="glowStop1" offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                                    <stop id="glowStop2" offset="40%" stop-color="#facc15" stop-opacity="0.5"/>
+                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                                </radialGradient>
+                                <!-- 傳統電流粒子金橘色發光濾鏡 -->
+                                <radialGradient id="convParticleGrad" cx="35%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="55%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#ea580c"/>
+                                </radialGradient>
+                                <!-- 電子流粒子冰青藍色發光濾鏡 -->
+                                <radialGradient id="elecParticleGrad" cx="35%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#e0f2fe"/>
+                                    <stop offset="55%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#0284c7"/>
+                                </radialGradient>
+                                <!-- 電池金屬光澤 -->
+                                <linearGradient id="batteryBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#1e293b"/>
+                                    <stop offset="50%" stop-color="#334155"/>
+                                    <stop offset="100%" stop-color="#0f172a"/>
+                                </linearGradient>
+                                <!-- 玻璃燈罩反光漸層 -->
+                                <radialGradient id="bulbGlassSheen" cx="35%" cy="30%" r="65%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+                                    <stop offset="60%" stop-color="#cbd5e1" stop-opacity="0.12"/>
+                                    <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.28"/>
+                                </radialGradient>
+                            </defs>
+
+                            <!-- 背景淡淡格線 -->
+                            <g stroke="#1e293b" stroke-width="1" opacity="0.55">
+                                <line x1="0" y1="80" x2="720" y2="80"/>
+                                <line x1="0" y1="160" x2="720" y2="160"/>
+                                <line x1="0" y1="240" x2="720" y2="240"/>
+                                <line x1="0" y1="320" x2="720" y2="320"/>
+                                <line x1="120" y1="0" x2="120" y2="430"/>
+                                <line x1="240" y1="0" x2="240" y2="430"/>
+                                <line x1="360" y1="0" x2="360" y2="430"/>
+                                <line x1="480" y1="0" x2="480" y2="430"/>
+                                <line x1="600" y1="0" x2="600" y2="430"/>
+                            </g>
+
+                            <!-- 1. 導線底層 (純淨單一主負載迴路，無額外指示燈泡) -->
+                            <!-- 高電位區段 1 (正極 -> 開關左端) -->
+                            <path id="wireHigh1" d="M 115 165 L 115 75 L 310 75" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- 高電位區段 2 (開關右端 -> 安培計 -> 負載右端) -->
+                            <path id="wireHigh2" d="M 400 75 L 605 75 L 605 330 L 440 330" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- 低電位區段 (負載左端 -> 電池負極) -->
+                            <path id="wireLow" d="M 280 330 L 115 330 L 115 245" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- 2. 伏特計並聯檢測導線 (跨接於單一主負載兩端 x=245 與 x=475) -->
+                            <path d="M 245 330 L 245 195 L 320 195" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,4" stroke-linejoin="round"/>
+                            <path d="M 475 330 L 475 195 L 400 195" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,4" stroke-linejoin="round"/>
+                            <circle cx="245" cy="330" r="5.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+                            <circle cx="475" cy="330" r="5.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+
+                            <!-- 3. 二合一主負載位置 (下方中央 x=360, y=330，置於粒子下層讓電荷粒子能清晰穿過電阻晶格) -->
+                            <g id="mainLoadContainer" transform="translate(360, 330)" class="cursor-pointer" title="點擊可切換電阻器／白熾燈泡">
+
+                                <!-- [模式 A] 精密電阻器群組 -->
+                                <g id="resistorVisualGroup">
+                                    <rect x="-80" y="-24" width="160" height="48" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="3.5"/>
+                                    <!-- 動態阻礙晶格粒子群組 -->
+                                    <g id="resistorObstacles"></g>
+                                </g>
+
+                                <!-- [模式 B] 白熾燈泡群組 (預設隱藏，隨電功率 P 改變亮度、光暈與燈絲色溫) -->
+                                <g id="bulbVisualGroup" style="display: none;">
+                                    <!-- 底部導線銜接座 -->
+                                    <line x1="-80" y1="0" x2="-18" y2="0" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+                                    <line x1="18" y1="0" x2="80" y2="0" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+
+                                    <!-- 動態外層大光暈 (半徑與透明度嚴格依電功率 P 變化) -->
+                                    <circle id="loadBulbOuterHalo" cx="0" cy="-38" r="75" fill="url(#bulbOuterGlow)" opacity="0" style="pointer-events: none;"/>
+                                    <!-- 動態內層核心強光 -->
+                                    <circle id="loadBulbCoreHalo" cx="0" cy="-38" r="36" fill="#fef9c3" opacity="0" style="pointer-events: none;"/>
+
+                                    <!-- 發光芒線 (高功率時浮現) -->
+                                    <g id="loadBulbRays" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" opacity="0" style="pointer-events: none;">
+                                        <line x1="0" y1="-92" x2="0" y2="-108"/>
+                                        <line x1="-46" y1="-76" x2="-60" y2="-88"/>
+                                        <line x1="46" y1="-76" x2="60" y2="-88"/>
+                                        <line x1="-62" y1="-38" x2="-80" y2="-38"/>
+                                        <line x1="62" y1="-38" x2="80" y2="-38"/>
+                                    </g>
+
+                                    <!-- 玻璃燈泡球體 -->
+                                    <path id="loadBulbGlass" d="M -22 -12 C -38 -26, -38 -68, 0 -68 C 38 -68, 38 -26, 22 -12 Z" fill="rgba(148, 163, 184, 0.18)" stroke="#94a3b8" stroke-width="2.2"/>
+                                    <!-- 玻璃高光反射 -->
+                                    <path d="M -18 -14 C -34 -26, -34 -64, 0 -64 C 34 -64, 34 -26, 18 -14 Z" fill="url(#bulbGlassSheen)" style="pointer-events: none;"/>
+
+                                    <!-- 內部支架與鎢絲 (顏色隨電功率 P 由暗灰 -> 暗紅 -> 橙黃 -> 熾白) -->
+                                    <line x1="-10" y1="-2" x2="-12" y2="-32" stroke="#94a3b8" stroke-width="2"/>
+                                    <line x1="10" y1="-2" x2="12" y2="-32" stroke="#94a3b8" stroke-width="2"/>
+                                    <path id="loadBulbFilament" d="M -12 -32 L -8 -44 L -4 -30 L 0 -46 L 4 -30 L 8 -44 L 12 -32" fill="none" stroke="#475569" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+                                    <!-- 金屬螺紋燈頭 -->
+                                    <rect x="-18" y="-12" width="36" height="18" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.8"/>
+                                    <line x1="-16" y1="-6" x2="16" y2="-6" stroke="#334155" stroke-width="2"/>
+                                    <line x1="-16" y1="0" x2="16" y2="0" stroke="#334155" stroke-width="2"/>
+                                    <path d="M -10 6 L 10 6 L 6 12 L -6 12 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                                </g>
+
+                                <!-- 負載下方即時標籤：同時顯示電阻 R 與即時電功率 P -->
+                                <g transform="translate(0, 46)">
+                                    <rect x="-124" y="-14" width="248" height="28" rx="8" fill="#020617" stroke="#334155" stroke-width="1.5"/>
+                                    <text id="svgLoadInfoText" x="0" y="5" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800" class="tabular-nums">
+                                        R = 6.0 Ω ｜ P = 6.0 W (瓦特)
+                                    </text>
+                                </g>
+                                <text id="svgLoadSubHint" x="0" y="78" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">
+                                    （內部圓點越密＝阻礙越大；點擊負載可切換白熾燈泡）
+                                </text>
+                            </g>
+
+                            <!-- 4. 互動式閘刀開關 (上方中央 x=310~400, y=75) -->
+                            <g id="switchGroup" class="interactive-switch" role="button" tabindex="0" aria-label="切換電路開關">
+                                <rect x="290" y="25" width="130" height="75" fill="transparent"/>
+                                <circle cx="310" cy="75" r="7" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
+                                <circle cx="400" cy="75" r="7" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
+                                <line id="switchBlade" class="switch-blade" x1="310" y1="75" x2="400" y2="75" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/>
+                                <circle id="switchHandle" cx="355" cy="75" r="6" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+                                <text id="svgSwitchText" x="355" y="42" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">開關：通路 ON (點擊切換)</text>
+                            </g>
+
+                            <!-- 5. 電流與電子流粒子最上層主圖層 (高於導線、開關與電阻器，確保清晰可見不被遮擋) -->
+                            <g id="particlesLayer" style="pointer-events: none;"></g>
+
+                            <!-- 6. 直流電源 / 電池組 (左側 x=115, y=205，動態呈現串聯電池刻痕) -->
+                            <g id="batteryGroup" transform="translate(115, 205)">
+                                <rect x="-30" y="-48" width="60" height="96" rx="9" fill="url(#batteryBody)" stroke="#94a3b8" stroke-width="2.5"/>
+                                <!-- 正極紅蓋與凸起端 -->
+                                <rect x="-30" y="-48" width="60" height="20" rx="5" fill="#ef4444"/>
+                                <rect x="-12" y="-56" width="24" height="8" rx="2" fill="#e2e8f0"/>
+                                <!-- 動態電池串聯分節線群組 -->
+                                <g id="svgBatterySegments" stroke="#475569" stroke-width="1.2" opacity="0.65"></g>
+                                <text x="0" y="-33" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">+</text>
+                                <text x="0" y="41" text-anchor="middle" fill="#93c5fd" font-size="17" font-weight="900">−</text>
+                                <rect x="-36" y="-12" width="72" height="24" rx="6" fill="#020617" stroke="#475569" stroke-width="1.5"/>
+                                <text id="svgBatteryVolt" x="0" y="5" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="800" class="tabular-nums">6.0 V</text>
+                                <text id="svgBatteryCells" x="0" y="65" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">串聯 4 顆電池</text>
+                                <text x="-40" y="5" text-anchor="end" fill="#cbd5e1" font-size="12" font-weight="700">直流電源</text>
+                            </g>
+
+                            <!-- 7. 安培計 A (右側串聯 x=605, y=205) -->
+                            <g id="ammeterGroup" transform="translate(605, 205)">
+                                <circle cx="0" cy="0" r="37" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+                                <text x="0" y="-10" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="900">A</text>
+                                <text id="svgAmmeterVal" x="0" y="13" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800" class="tabular-nums">1.00 A</text>
+                                <text x="0" y="55" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">安培計 (串聯)</text>
+                            </g>
+
+                            <!-- 8. 伏特計 V (並聯於主負載上方 x=360, y=195) -->
+                            <g id="voltmeterGroup" transform="translate(360, 195)">
+                                <circle cx="0" cy="0" r="37" fill="#0f172a" stroke="#f87171" stroke-width="3.5"/>
+                                <text x="0" y="-10" text-anchor="middle" fill="#f87171" font-size="14" font-weight="900">V</text>
+                                <text id="svgVoltmeterVal" x="0" y="13" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800" class="tabular-nums">6.0 V</text>
+                                <text x="0" y="-46" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">伏特計 (並聯測跨壓)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- 畫布底部圖例列 -->
+                    <div class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 border border-white inline-block"></span> 傳統電流 I (+ → −)
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-sky-400 border border-white inline-block"></span> 電子流 e⁻ (− → +)
+                            </span>
+                            <span class="flex items-center gap-1.5 text-amber-300 font-semibold">
+                                💡 燈泡亮度取決於電功率 P = I × V
+                            </span>
+                        </div>
+                        <span class="text-slate-400 font-medium">單一迴路中，負載前後的電荷流速處處相等！</span>
+                    </div>
+                </section>
+
+                <!-- 2. 動態公式與電功率看板 (V = I × R 與 P = I × V 並列對照，放大清晰呈現) -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-indigo-600"></span>
+                            即時動態公式與電功率看板
+                        </h2>
+                        <span class="text-xs text-slate-500 font-medium">公式字母大小隨即時物理量自動縮放</span>
+                    </div>
+
+                    <!-- 雙公式視覺區 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 歐姆定律 V = I × R -->
+                        <div class="bg-slate-900 rounded-xl py-5 px-4 flex flex-col items-center justify-center text-white shadow-inner min-h-[124px]">
+                            <span class="text-xs font-bold text-slate-400 mb-2 tracking-wider">歐姆定律（電流與電壓成正比、與電阻成反比）</span>
+                            <div class="flex items-center justify-center gap-4 sm:gap-5">
+                                <span id="symV" class="formula-letter text-3xl sm:text-4xl font-black text-red-400">V</span>
+                                <span class="text-2xl font-bold text-slate-500">=</span>
+                                <span id="symI" class="formula-letter text-3xl sm:text-4xl font-black text-sky-400">I</span>
+                                <span class="text-2xl font-bold text-slate-500">×</span>
+                                <span id="symR" class="formula-letter text-3xl sm:text-4xl font-black text-emerald-400">R</span>
+                            </div>
+                        </div>
+
+                        <!-- 電功率公式 P = I × V -->
+                        <div class="bg-slate-900 rounded-xl py-5 px-4 flex flex-col items-center justify-center text-white shadow-inner min-h-[124px] border border-amber-500/30">
+                            <span class="text-xs font-bold text-amber-300/90 mb-2 tracking-wider">電功率（每秒消耗電能，決定燈泡亮度）</span>
+                            <div class="flex items-center justify-center gap-4 sm:gap-5">
+                                <span id="symP" class="formula-letter text-3xl sm:text-4xl font-black text-amber-400">P</span>
+                                <span class="text-2xl font-bold text-slate-500">=</span>
+                                <span id="symPI" class="formula-letter text-3xl sm:text-4xl font-black text-sky-400">I</span>
+                                <span class="text-2xl font-bold text-slate-500">×</span>
+                                <span id="symPV" class="formula-letter text-3xl sm:text-4xl font-black text-red-400">V</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 四大物理量即時數據卡片 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-4">
+                        <div class="bg-red-50/80 border border-red-100 rounded-xl p-3.5 text-center">
+                            <div class="text-xs font-bold text-red-600 mb-1">電池電壓 (V)</div>
+                            <div id="cardV" class="text-2xl font-black text-red-700 tabular-nums">6.00</div>
+                            <div class="text-xs text-red-500 font-semibold mt-0.5">伏特 (V)</div>
+                        </div>
+                        <div class="bg-sky-50/80 border border-sky-100 rounded-xl p-3.5 text-center">
+                            <div class="text-xs font-bold text-sky-600 mb-1">迴路電流 (I = V/R)</div>
+                            <div id="cardI" class="text-2xl font-black text-sky-700 tabular-nums">1.00</div>
+                            <div class="text-xs text-sky-500 font-semibold mt-0.5">安培 (A)</div>
+                        </div>
+                        <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl p-3.5 text-center">
+                            <div id="cardRTitle" class="text-xs font-bold text-emerald-600 mb-1">電阻 (R)</div>
+                            <div id="cardR" class="text-2xl font-black text-emerald-700 tabular-nums">6.00</div>
+                            <div class="text-xs text-emerald-500 font-semibold mt-0.5">歐姆 (Ω)</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-center relative overflow-hidden">
+                            <div class="text-xs font-extrabold text-amber-700 mb-1">電功率 (P = I×V)</div>
+                            <div id="cardP" class="text-2xl font-black text-amber-800 tabular-nums">6.00</div>
+                            <div id="cardPStatus" class="text-xs text-amber-600 font-bold mt-0.5">瓦特 (W)・熱功率消耗</div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾署名 -->
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-slate-200 bg-white mt-6">
+        國中理化：歐姆定律與電功率互動實驗室 ｜ <strong class="text-slate-800">小粘製作</strong>
+    </footer>
+
+    <!-- 核心物理模擬與互動邏輯 -->
+    <script>
+        (function() {
+            // ========================
+            // 1. 應用程式狀態 (State) — 預設通路 ON (isClosed: true)
+            // ========================
+            const state = {
+                loadType: 'resistor',     // 'resistor' (精密電阻器) 或 'bulb' (白熾燈泡)
+                voltage: 6.0,             // 電壓 (V) 1.5 ~ 12.0 (步進 0.5)
+                resistance: 6.0,          // 電阻 / 燈泡內阻 (Ω) 1.0 ~ 20.0 (步進 0.5)
+                isClosed: true,           // 預設為通路 ON，一開啟網頁即可見清晰電流流動
+                flowMode: 'conventional', // 'conventional' (傳統電流 + -> -) 或 'electron' (電子流 - -> +)
+                showParticles: true,      // 是否顯示粒子流動動畫
+                showPotential: true       // 是否顯示導線電位高低色階
+            };
+
+            // 計算目前電流 I = V / R (A)
+            function getCurrent() {
+                if (!state.isClosed) return 0;
+                return state.voltage / state.resistance;
+            }
+
+            // 計算目前負載消耗電功率 P = I * V = V^2 / R (W)
+            function getPower() {
+                if (!state.isClosed) return 0;
+                return (state.voltage * state.voltage) / state.resistance;
+            }
+
+            // ========================
+            // 2. DOM 元素參照 (零殘留 V-I 圖表參照)
+            // ========================
+            const els = {
+                // 負載模式切換
+                modeResistorBtn: document.getElementById('modeResistorBtn'),
+                modeBulbBtn: document.getElementById('modeBulbBtn'),
+                loadModeDesc: document.getElementById('loadModeDesc'),
+                resistanceTitleText: document.getElementById('resistanceTitleText'),
+                canvasModeTag: document.getElementById('canvasModeTag'),
+                mainLoadContainer: document.getElementById('mainLoadContainer'),
+                resistorVisualGroup: document.getElementById('resistorVisualGroup'),
+                bulbVisualGroup: document.getElementById('bulbVisualGroup'),
+
+                // 燈泡視覺動態元件
+                loadBulbOuterHalo: document.getElementById('loadBulbOuterHalo'),
+                loadBulbCoreHalo: document.getElementById('loadBulbCoreHalo'),
+                loadBulbRays: document.getElementById('loadBulbRays'),
+                loadBulbGlass: document.getElementById('loadBulbGlass'),
+                loadBulbFilament: document.getElementById('loadBulbFilament'),
+                glowStop1: document.getElementById('glowStop1'),
+                glowStop2: document.getElementById('glowStop2'),
+                svgLoadInfoText: document.getElementById('svgLoadInfoText'),
+                svgLoadSubHint: document.getElementById('svgLoadSubHint'),
+
+                // 滑桿與微調按鈕
+                voltageSlider: document.getElementById('voltageSlider'),
+                resistanceSlider: document.getElementById('resistanceSlider'),
+                vMinusBtn: document.getElementById('vMinusBtn'),
+                vPlusBtn: document.getElementById('vPlusBtn'),
+                rMinusBtn: document.getElementById('rMinusBtn'),
+                rPlusBtn: document.getElementById('rPlusBtn'),
+                voltageLabel: document.getElementById('voltageLabel'),
+                batteryCellText: document.getElementById('batteryCellText'),
+                resistanceLabel: document.getElementById('resistanceLabel'),
+
+                // 開關與流動模式按鈕
+                toggleSwitchBtn: document.getElementById('toggleSwitchBtn'),
+                switchBtnIcon: document.getElementById('switchBtnIcon'),
+                switchBtnText: document.getElementById('switchBtnText'),
+                flowConvBtn: document.getElementById('flowConvBtn'),
+                flowElecBtn: document.getElementById('flowElecBtn'),
+                particleVisToggle: document.getElementById('particleVisToggle'),
+                potentialToggle: document.getElementById('potentialToggle'),
+                statusBadge: document.getElementById('statusBadge'),
+
+                // 公式看板與數據卡片
+                symV: document.getElementById('symV'),
+                symI: document.getElementById('symI'),
+                symR: document.getElementById('symR'),
+                symP: document.getElementById('symP'),
+                symPI: document.getElementById('symPI'),
+                symPV: document.getElementById('symPV'),
+                cardV: document.getElementById('cardV'),
+                cardI: document.getElementById('cardI'),
+                cardRTitle: document.getElementById('cardRTitle'),
+                cardR: document.getElementById('cardR'),
+                cardP: document.getElementById('cardP'),
+                cardPStatus: document.getElementById('cardPStatus'),
+
+                // SVG 電路元件
+                particlesLayer: document.getElementById('particlesLayer'),
+                wireHigh1: document.getElementById('wireHigh1'),
+                wireHigh2: document.getElementById('wireHigh2'),
+                wireLow: document.getElementById('wireLow'),
+                switchGroup: document.getElementById('switchGroup'),
+                switchBlade: document.getElementById('switchBlade'),
+                switchHandle: document.getElementById('switchHandle'),
+                svgSwitchText: document.getElementById('svgSwitchText'),
+                svgBatteryVolt: document.getElementById('svgBatteryVolt'),
+                svgBatteryCells: document.getElementById('svgBatteryCells'),
+                svgBatterySegments: document.getElementById('svgBatterySegments'),
+                svgAmmeterVal: document.getElementById('svgAmmeterVal'),
+                svgVoltmeterVal: document.getElementById('svgVoltmeterVal'),
+                resistorObstacles: document.getElementById('resistorObstacles'),
+
+                // 理化觀察引導提示
+                observationTip: document.getElementById('observationTip')
+            };
+
+            // ========================
+            // 3. 穩健矩形迴路幾何座標分段計算 (不依賴隱藏 SVG path，徹底杜絕座標失效)
+            // ========================
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            // 迴路四角座標：左上 (115, 75)、右上 (605, 75)、右下 (605, 330)、左下 (115, 330)
+            // 寬 W = 490, 高 H = 255, 總周長 LOOP_PERIMETER = 2 * (490 + 255) = 1490
+            const LOOP_X1 = 115;
+            const LOOP_Y1 = 75;
+            const LOOP_X2 = 605;
+            const LOOP_Y2 = 330;
+            const SEG_TOP = LOOP_X2 - LOOP_X1;    // 490: (115,75) -> (605,75)
+            const SEG_RIGHT = LOOP_Y2 - LOOP_Y1;  // 255: (605,75) -> (605,330)
+            const SEG_BOTTOM = LOOP_X2 - LOOP_X1; // 490: (605,330) -> (115,330)
+            const SEG_LEFT = LOOP_Y2 - LOOP_Y1;   // 255: (115,330) -> (115,75)
+            const LOOP_PERIMETER = SEG_TOP + SEG_RIGHT + SEG_BOTTOM + SEG_LEFT; // 1490
+
+            /**
+             * 給定沿順時針迴路的距離 d (0 ~ 1490)，回傳精確座標 { x, y, angleDeg }
+             * angleDeg 為順時針切線方向角度（右:0, 下:90, 左:180, 上:-90）
+             */
+            function getLoopPointAndAngle(dist) {
+                let d = dist % LOOP_PERIMETER;
+                if (d < 0) d += LOOP_PERIMETER;
+
+                if (d < SEG_TOP) {
+                    // 上方導線：由左往右
+                    return { x: LOOP_X1 + d, y: LOOP_Y1, angleDeg: 0 };
+                }
+                d -= SEG_TOP;
+                if (d < SEG_RIGHT) {
+                    // 右側導線：由上往下
+                    return { x: LOOP_X2, y: LOOP_Y1 + d, angleDeg: 90 };
+                }
+                d -= SEG_RIGHT;
+                if (d < SEG_BOTTOM) {
+                    // 下方導線：由右往左
+                    return { x: LOOP_X2 - d, y: LOOP_Y2, angleDeg: 180 };
+                }
+                d -= SEG_BOTTOM;
+                // 左側導線：由下往上 (穿過電池由負極推升至正極)
+                return { x: LOOP_X1, y: LOOP_Y2 - d, angleDeg: -90 };
+            }
+
+            const NUM_PARTICLES = 28;
+            const particles = [];
+
+            function initParticles() {
+                els.particlesLayer.innerHTML = '';
+                particles.length = 0;
+
+                for (let i = 0; i < NUM_PARTICLES; i++) {
+                    const g = document.createElementNS(SVG_NS, 'g');
+
+                    // 外層柔和發光光暈圓
+                    const halo = document.createElementNS(SVG_NS, 'circle');
+                    halo.setAttribute('r', '10.5');
+                    halo.setAttribute('opacity', '0.35');
+
+                    // 方向小箭頭翼 (隨導線切線旋轉，清楚標示移動方向)
+                    const dirArrow = document.createElementNS(SVG_NS, 'polygon');
+                    dirArrow.setAttribute('points', '11,0 5,-4.2 5,4.2');
+
+                    // 主粒子高對比球體
+                    const circle = document.createElementNS(SVG_NS, 'circle');
+                    circle.setAttribute('r', '6.6');
+                    circle.setAttribute('stroke', '#0f172a');
+                    circle.setAttribute('stroke-width', '1.6');
+
+                    // 粒子內部正負號文字 (+ 或 −)
+                    const text = document.createElementNS(SVG_NS, 'text');
+                    text.setAttribute('x', '0');
+                    text.setAttribute('y', '3.6');
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('font-size', '10.5');
+                    text.setAttribute('font-weight', '900');
+
+                    g.appendChild(halo);
+                    g.appendChild(dirArrow);
+                    g.appendChild(circle);
+                    g.appendChild(text);
+                    els.particlesLayer.appendChild(g);
+
+                    particles.push({
+                        el: g,
+                        halo,
+                        dirArrow,
+                        circle,
+                        text,
+                        offset: (i / NUM_PARTICLES) * LOOP_PERIMETER
+                    });
+                }
+
+                updateParticleStyle();
+                renderParticlesFrame(0);
+            }
+
+            function updateParticleStyle() {
+                const isConv = state.flowMode === 'conventional';
+                const fillGrad = isConv ? 'url(#convParticleGrad)' : 'url(#elecParticleGrad)';
+                const haloColor = isConv ? '#fbbf24' : '#38bdf8';
+                const arrowColor = isConv ? '#fde047' : '#7dd3fc';
+                const textColor = '#0f172a';
+                const symbol = isConv ? '+' : '−';
+
+                // 斷路時：電子流保留在原位清楚顯示「導線仍有自由電子但無電壓推動」；傳統電流則淡化提示無電流
+                let groupOpacity = '1';
+                if (!state.showParticles) {
+                    groupOpacity = '0';
+                } else if (!state.isClosed) {
+                    groupOpacity = isConv ? '0.28' : '0.88';
+                }
+
+                els.particlesLayer.setAttribute('opacity', groupOpacity);
+
+                particles.forEach(p => {
+                    p.halo.setAttribute('fill', haloColor);
+                    p.halo.setAttribute('display', state.isClosed ? 'inline' : 'none');
+                    p.dirArrow.setAttribute('fill', arrowColor);
+                    p.dirArrow.setAttribute('display', state.isClosed ? 'inline' : 'none');
+                    p.circle.setAttribute('fill', fillGrad);
+                    p.text.setAttribute('fill', textColor);
+                    p.text.textContent = symbol;
+                });
+            }
+
+            // 計算並更新所有粒子在畫面上的精確位置與方向箭頭角度
+            function renderParticlesFrame(dt) {
+                const I = getCurrent();
+                // 粒子流速嚴格正比於電流 I = V / R (全迴路等速移動)
+                // 基準速度：1.0A 時每秒移動 90 SVG 單位，視覺流暢且高低電流差異極明顯
+                const speed = I * 90;
+                const isConv = state.flowMode === 'conventional';
+                const direction = isConv ? 1 : -1;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (state.isClosed && speed > 0 && dt > 0) {
+                        p.offset = (p.offset + direction * speed * dt) % LOOP_PERIMETER;
+                        if (p.offset < 0) p.offset += LOOP_PERIMETER;
+                    }
+
+                    const pt = getLoopPointAndAngle(p.offset);
+                    // 電子流逆時針移動，箭頭角度反轉 180 度
+                    const arrowAngle = isConv ? pt.angleDeg : (pt.angleDeg + 180);
+
+                    // 斷路時若粒子剛好位於打開的閘刀開關缺口 (上方 y=75, x=316~394)，稍微避開懸空區段
+                    let hideInOpenGap = false;
+                    if (!state.isClosed && pt.y === LOOP_Y1 && pt.x > 316 && pt.x < 394) {
+                        hideInOpenGap = true;
+                    }
+
+                    p.el.setAttribute('display', hideInOpenGap ? 'none' : 'inline');
+                    p.el.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+                    p.dirArrow.setAttribute('transform', `rotate(${arrowAngle})`);
+                }
+            }
+
+            // ========================
+            // 4. 電阻器阻礙晶格點、電池串聯刻痕 & 白熾燈泡電功率視覺更新
+            // ========================
+            function updateBatteryVisual() {
+                els.svgBatterySegments.innerHTML = '';
+                const cells = Math.max(1, Math.round(state.voltage / 1.5));
+                // 在電池本體 y = -26 ~ +26 區間繪製分節刻線，直覺呈現電池串聯數量
+                if (cells > 1) {
+                    const totalH = 52;
+                    for (let i = 1; i < cells; i++) {
+                        const y = -26 + (i / cells) * totalH;
+                        const line = document.createElementNS(SVG_NS, 'line');
+                        line.setAttribute('x1', '-28');
+                        line.setAttribute('y1', y.toFixed(1));
+                        line.setAttribute('x2', '28');
+                        line.setAttribute('y2', y.toFixed(1));
+                        els.svgBatterySegments.appendChild(line);
+                    }
+                }
+            }
+
+            function updateResistorVisual() {
+                els.resistorObstacles.innerHTML = '';
+                // 依照電阻值 (1.0 ~ 20.0 Ω) 產生對應密度的晶格阻礙圓點
+                const count = Math.max(2, Math.round(state.resistance * 2));
+                const cols = Math.min(10, Math.ceil(count / 2));
+                const spacingX = 140 / Math.max(cols, 1);
+
+                for (let i = 0; i < count; i++) {
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+                    const totalRows = Math.ceil(count / cols);
+                    const spacingY = 34 / Math.max(totalRows, 1);
+                    const cx = -70 + spacingX * (col + 0.5);
+                    const cy = -17 + spacingY * (row + 0.5) + ((col % 2) * 2 - 1);
+
+                    const dot = document.createElementNS(SVG_NS, 'circle');
+                    dot.setAttribute('cx', cx.toFixed(1));
+                    dot.setAttribute('cy', cy.toFixed(1));
+                    dot.setAttribute('r', '3.1');
+                    dot.setAttribute('fill', '#6ee7b7');
+                    dot.setAttribute('opacity', '0.72');
+                    els.resistorObstacles.appendChild(dot);
+                }
+            }
+
+            // 依據電功率 P = I * V 嚴格計算燈泡亮度、光暈半徑與鎢絲色溫
+            function updateBulbPowerVisual(P) {
+                if (!state.isClosed || P <= 0) {
+                    els.loadBulbOuterHalo.setAttribute('opacity', '0');
+                    els.loadBulbCoreHalo.setAttribute('opacity', '0');
+                    els.loadBulbRays.setAttribute('opacity', '0');
+                    els.loadBulbGlass.setAttribute('fill', 'rgba(148, 163, 184, 0.16)');
+                    els.loadBulbGlass.setAttribute('stroke', '#94a3b8');
+                    els.loadBulbFilament.setAttribute('stroke', '#475569');
+                    els.loadBulbFilament.setAttribute('stroke-width', '2.6');
+                    return;
+                }
+
+                const norm = Math.min(Math.sqrt(P / 36), 1.35);
+                const clamped01 = Math.min(norm, 1);
+
+                const outerRadius = 45 + norm * 88;
+                const outerOpacity = Math.min(0.18 + clamped01 * 0.82, 1);
+                els.loadBulbOuterHalo.setAttribute('r', outerRadius.toFixed(1));
+                els.loadBulbOuterHalo.setAttribute('opacity', outerOpacity.toFixed(2));
+
+                const coreRadius = 22 + norm * 32;
+                const coreOpacity = Math.min(0.1 + clamped01 * 0.88, 0.96);
+                els.loadBulbCoreHalo.setAttribute('r', coreRadius.toFixed(1));
+                els.loadBulbCoreHalo.setAttribute('opacity', coreOpacity.toFixed(2));
+
+                let filamentColor = '#dc2626';
+                let glassFill = 'rgba(239, 68, 68, 0.22)';
+                let stop1Color = '#fca5a5';
+                let stop2Color = '#ea580c';
+
+                if (P < 1.5) {
+                    filamentColor = '#ef4444';
+                    glassFill = `rgba(249, 115, 22, ${(0.18 + clamped01 * 0.3).toFixed(2)})`;
+                    stop1Color = '#fdba74';
+                    stop2Color = '#ea580c';
+                } else if (P < 8.0) {
+                    filamentColor = '#fde047';
+                    glassFill = `rgba(250, 204, 21, ${(0.32 + clamped01 * 0.4).toFixed(2)})`;
+                    stop1Color = '#fef08a';
+                    stop2Color = '#f59e0b';
+                } else if (P < 25.0) {
+                    filamentColor = '#fef9c3';
+                    glassFill = `rgba(254, 240, 138, ${(0.55 + clamped01 * 0.35).toFixed(2)})`;
+                    stop1Color = '#ffffff';
+                    stop2Color = '#facc15';
+                } else {
+                    filamentColor = '#ffffff';
+                    glassFill = 'rgba(255, 255, 255, 0.92)';
+                    stop1Color = '#ffffff';
+                    stop2Color = '#fde047';
+                }
+
+                els.glowStop1.setAttribute('stop-color', stop1Color);
+                els.glowStop2.setAttribute('stop-color', stop2Color);
+                els.loadBulbFilament.setAttribute('stroke', filamentColor);
+                els.loadBulbFilament.setAttribute('stroke-width', (2.8 + clamped01 * 1.8).toFixed(1));
+                els.loadBulbGlass.setAttribute('fill', glassFill);
+                els.loadBulbGlass.setAttribute('stroke', P >= 8 ? '#fef08a' : '#cbd5e1');
+
+                if (P > 6) {
+                    const rayOp = Math.min((P - 6) / 30, 0.95);
+                    els.loadBulbRays.setAttribute('opacity', rayOp.toFixed(2));
+                } else {
+                    els.loadBulbRays.setAttribute('opacity', '0');
+                }
+            }
+
+            function getPowerLevelText(P) {
+                if (!state.isClosed || P <= 0) return '已斷路・完全熄滅';
+                if (P < 1.5) return '微弱暗紅光';
+                if (P < 8.0) return '溫暖橙黃光';
+                if (P < 25.0) return '明亮黃白光';
+                return '強烈耀眼熾白光！';
+            }
+
+            // ========================
+            // 5. 切換負載模式與流動方向模式
+            // ========================
+            function setLoadMode(mode) {
+                state.loadType = mode;
+                const isBulb = mode === 'bulb';
+
+                if (isBulb) {
+                    els.modeBulbBtn.className = 'py-2.5 px-3 rounded-lg font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-amber-400 text-slate-950 shadow-sm ring-1 ring-amber-500';
+                    els.modeResistorBtn.className = 'py-2.5 px-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                    els.loadModeDesc.innerHTML = '目前為<strong class="text-amber-700">白熾燈泡模式</strong>：發光亮度與光暈嚴格依照<strong class="text-amber-700">電功率 P = I × V</strong> 大小即時改變！';
+                    els.resistanceTitleText.textContent = '燈泡內阻 (R)';
+                    els.cardRTitle.textContent = '燈泡內阻 (R)';
+                    els.canvasModeTag.textContent = '負載：白熾燈泡 (依電功率發光)';
+                    els.canvasModeTag.className = 'px-3 py-1 rounded-md text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40';
+
+                    els.resistorVisualGroup.style.display = 'none';
+                    els.bulbVisualGroup.style.display = 'block';
+                    els.svgLoadSubHint.textContent = '（燈泡亮度隨電功率 P = I × V 變化；點擊負載可切回電阻器）';
+                } else {
+                    els.modeResistorBtn.className = 'py-2.5 px-3 rounded-lg font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm ring-1 ring-slate-200';
+                    els.modeBulbBtn.className = 'py-2.5 px-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                    els.loadModeDesc.innerHTML = '目前為<strong class="text-emerald-700">精密電阻器模式</strong>：內部圓點密度代表電阻對電荷流動的阻礙程度。';
+                    els.resistanceTitleText.textContent = '電阻器電阻 (R)';
+                    els.cardRTitle.textContent = '電阻 (R)';
+                    els.canvasModeTag.textContent = '負載：精密電阻器';
+                    els.canvasModeTag.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+                    els.resistorVisualGroup.style.display = 'block';
+                    els.bulbVisualGroup.style.display = 'none';
+                    els.svgLoadSubHint.textContent = '（內部圓點越密＝阻礙越大；點擊負載可切換白熾燈泡）';
+                }
+
+                updateUI('mode');
+            }
+
+            function setFlowMode(mode) {
+                state.flowMode = mode;
+                const isConv = mode === 'conventional';
+
+                if (isConv) {
+                    els.flowConvBtn.className = 'py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow-sm';
+                    els.flowElecBtn.className = 'py-2 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+                } else {
+                    els.flowElecBtn.className = 'py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 bg-sky-500 text-white shadow-sm';
+                    els.flowConvBtn.className = 'py-2 px-2 rounded-lg font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+                }
+
+                updateParticleStyle();
+                renderParticlesFrame(0);
+                updateUI('flow');
+            }
+
+            // ========================
+            // 6. 全面更新畫面 (UI Sync)
+            // ========================
+            function updateUI(reason = '') {
+                const I = getCurrent();
+                const P = getPower();
+                const V_load = state.isClosed ? state.voltage : 0;
+
+                // 1. 更新滑桿數值標籤與乾電池串聯說明
+                els.voltageSlider.value = state.voltage;
+                els.resistanceSlider.value = state.resistance;
+                els.voltageLabel.textContent = `${state.voltage.toFixed(1)} V`;
+                els.resistanceLabel.textContent = `${state.resistance.toFixed(1)} Ω`;
+
+                const cellCount = state.voltage / 1.5;
+                const cellStr = Number.isInteger(cellCount) ? `${cellCount}` : cellCount.toFixed(1);
+                els.batteryCellText.textContent = `相當於 ${cellStr} 顆乾電池串聯`;
+
+                // 2. 更新四大物理量數據卡片
+                els.cardV.textContent = state.voltage.toFixed(1);
+                els.cardI.textContent = I.toFixed(2);
+                els.cardR.textContent = state.resistance.toFixed(1);
+                els.cardP.textContent = P.toFixed(1);
+                els.cardPStatus.textContent = state.loadType === 'bulb'
+                    ? `瓦特 (W)・${getPowerLevelText(P)}`
+                    : `瓦特 (W)・熱功率消耗`;
+
+                // 3. 更新雙動態公式字母縮放 (歐姆定律 V=I×R 與 電功率 P=I×V 全部同步縮放)
+                const scaleV = 0.78 + (state.voltage / 12) * 0.62;
+                const scaleR = 0.78 + (state.resistance / 20) * 0.62;
+                const scaleI = state.isClosed ? (0.72 + Math.min(I / 6, 1) * 0.72) : 0.62;
+                const scaleP = state.isClosed ? (0.72 + Math.min(Math.sqrt(P / 48), 1) * 0.82) : 0.62;
+
+                els.symV.style.transform = `scale(${scaleV.toFixed(2)})`;
+                els.symR.style.transform = `scale(${scaleR.toFixed(2)})`;
+                els.symI.style.transform = `scale(${scaleI.toFixed(2)})`;
+                els.symP.style.transform = `scale(${scaleP.toFixed(2)})`;
+                els.symPI.style.transform = `scale(${scaleI.toFixed(2)})`;
+                els.symPV.style.transform = `scale(${scaleV.toFixed(2)})`;
+
+                // 4. 更新 SVG 儀表讀數、電池節數與負載標籤
+                els.svgBatteryVolt.textContent = `${state.voltage.toFixed(1)} V`;
+                els.svgBatteryCells.textContent = Number.isInteger(cellCount)
+                    ? `串聯 ${cellCount} 顆電池`
+                    : `約 ${cellCount.toFixed(1)} 顆電池`;
+                els.svgAmmeterVal.textContent = `${I.toFixed(2)} A`;
+                els.svgVoltmeterVal.textContent = `${V_load.toFixed(1)} V`;
+                els.svgLoadInfoText.textContent = `R = ${state.resistance.toFixed(1)} Ω ｜ P = ${P.toFixed(1)} W (瓦特)`;
+
+                // 5. 更新開關狀態 (SVG 刀閘與左側按鈕同步)
+                if (state.isClosed) {
+                    els.switchBlade.setAttribute('x2', '400');
+                    els.switchBlade.setAttribute('y2', '75');
+                    els.switchHandle.setAttribute('cx', '355');
+                    els.switchHandle.setAttribute('cy', '75');
+                    els.svgSwitchText.textContent = '開關：通路 ON (點擊切換)';
+                    els.svgSwitchText.setAttribute('fill', '#34d399');
+
+                    els.toggleSwitchBtn.className = 'w-full px-4 py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95';
+                    els.switchBtnIcon.textContent = '🟢';
+                    els.switchBtnText.textContent = '通路 (ON) — 點擊切換斷路';
+
+                    els.statusBadge.className = 'px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold flex items-center gap-2';
+                    els.statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>通路 (ON)';
+                } else {
+                    els.switchBlade.setAttribute('x2', '386');
+                    els.switchBlade.setAttribute('y2', '34');
+                    els.switchHandle.setAttribute('cx', '348');
+                    els.switchHandle.setAttribute('cy', '54');
+                    els.svgSwitchText.textContent = '開關：斷路 OFF (點擊切換)';
+                    els.svgSwitchText.setAttribute('fill', '#f87171');
+
+                    els.toggleSwitchBtn.className = 'w-full px-4 py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white shadow-sm active:scale-95';
+                    els.switchBtnIcon.textContent = '🔴';
+                    els.switchBtnText.textContent = '斷路 (OFF) — 點擊恢復通路';
+
+                    els.statusBadge.className = 'px-3.5 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold flex items-center gap-2';
+                    els.statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>斷路 (OFF)';
+                }
+
+                // 6. 更新導線電位高低色階
+                if (state.isClosed && state.showPotential) {
+                    els.wireHigh1.setAttribute('stroke', '#ef4444');
+                    els.wireHigh2.setAttribute('stroke', '#ef4444');
+                    els.wireLow.setAttribute('stroke', '#3b82f6');
+                } else if (!state.isClosed && state.showPotential) {
+                    // 斷路時：開關左側仍連通正極(紅)，負載與負極同為低電位(藍)
+                    els.wireHigh1.setAttribute('stroke', '#ef4444');
+                    els.wireHigh2.setAttribute('stroke', '#475569');
+                    els.wireLow.setAttribute('stroke', '#3b82f6');
+                } else {
+                    els.wireHigh1.setAttribute('stroke', '#64748b');
+                    els.wireHigh2.setAttribute('stroke', '#64748b');
+                    els.wireLow.setAttribute('stroke', '#64748b');
+                }
+
+                // 7. 更新電池分節、負載視覺與粒子外觀
+                updateBatteryVisual();
+                updateResistorVisual();
+                updateBulbPowerVisual(P);
+                updateParticleStyle();
+                renderParticlesFrame(0);
+
+                // 8. 更新理化觀察引導文字
+                updateObservationTip(reason, I, P);
+            }
+
+            function updateObservationTip(reason, I, P) {
+                if (!state.isClosed) {
+                    els.observationTip.textContent = state.flowMode === 'electron'
+                        ? '目前為「斷路 (OFF)」！注意看導線中的藍色自由電子 (e⁻) 並沒有消失，而是因為缺乏完整電位差推動而停在原位靜止不動。'
+                        : '目前為「斷路 (OFF)」！迴路未接通，電流 I = 0 A、電功率 P = 0 W，電荷停止定向流動且燈泡熄滅。';
+                    return;
+                }
+                if (reason === 'mode') {
+                    if (state.loadType === 'bulb') {
+                        els.observationTip.textContent = `已切換為「白熾燈泡」！目前電功率 P = ${P.toFixed(1)} W（${getPowerLevelText(P)}）。試著調高電壓或調低燈泡內阻，觀察 P = V²/R 如何讓燈泡瞬間變耀眼！`;
+                    } else {
+                        els.observationTip.textContent = `已切換為「精密電阻器」！注意觀察電荷粒子穿過電阻器前後，移動速度完全一樣快，證明電流經過電阻後大小不會減少！`;
+                    }
+                } else if (reason === 'voltage') {
+                    if (state.loadType === 'bulb') {
+                        els.observationTip.textContent = `電壓調為 ${state.voltage.toFixed(1)} V！因為 P = V² / R，當燈泡內阻固定時，電壓變大，電流與電功率 (P = ${P.toFixed(1)} W) 同步上升，燈泡明顯變亮！`;
+                    } else {
+                        els.observationTip.textContent = `電壓調為 ${state.voltage.toFixed(1)} V！在電阻固定 (${state.resistance.toFixed(1)} Ω) 時，電流 (${I.toFixed(2)} A) 與粒子流速隨電壓成正比變快。`;
+                    }
+                } else if (reason === 'resistance') {
+                    if (state.loadType === 'bulb') {
+                        els.observationTip.textContent = `燈泡內阻調為 ${state.resistance.toFixed(1)} Ω！在相同電壓 (${state.voltage.toFixed(1)} V) 下，內阻越小電流越大，電功率 P = ${P.toFixed(1)} W 越高，燈泡反而越亮！`;
+                    } else {
+                        els.observationTip.textContent = `電阻調為 ${state.resistance.toFixed(1)} Ω！電壓固定 (${state.voltage.toFixed(1)} V) 時，內部阻礙點越密，電流 (${I.toFixed(2)} A) 與粒子流速成反比變慢。`;
+                    }
+                } else if (reason === 'flow') {
+                    els.observationTip.textContent = state.flowMode === 'electron'
+                        ? '已切換為「電子流 (e⁻)」：金屬導線內實際移動的是帶負電的自由電子，由電池負極 (−) 逆時針流向正極 (+)。'
+                        : '已切換為「傳統電流 (I)」：定義為正電荷移動方向，由電池正極 (+) 順時針流經開關、安培計與負載回到負極 (−)。';
+                }
+            }
+
+            // ========================
+            // 7. 60fps 穩定動畫迴圈 (requestAnimationFrame)
+            // ========================
+            let lastTime = performance.now();
+
+            function animate(now) {
+                const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+                lastTime = now;
+
+                if (state.showParticles && state.isClosed) {
+                    renderParticlesFrame(dt);
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // ========================
+            // 8. 事件監聽器綁定
+            // ========================
+            els.modeResistorBtn.addEventListener('click', () => setLoadMode('resistor'));
+            els.modeBulbBtn.addEventListener('click', () => setLoadMode('bulb'));
+            els.mainLoadContainer.addEventListener('click', () => {
+                setLoadMode(state.loadType === 'resistor' ? 'bulb' : 'resistor');
+            });
+
+            // 電壓滑桿與微調按鈕 (步進 0.5V)
+            els.voltageSlider.addEventListener('input', (e) => {
+                state.voltage = parseFloat(e.target.value);
+                updateUI('voltage');
+            });
+            els.vMinusBtn.addEventListener('click', () => {
+                state.voltage = Math.max(1.5, Math.round((state.voltage - 0.5) * 10) / 10);
+                updateUI('voltage');
+            });
+            els.vPlusBtn.addEventListener('click', () => {
+                state.voltage = Math.min(12.0, Math.round((state.voltage + 0.5) * 10) / 10);
+                updateUI('voltage');
+            });
+
+            // 電阻滑桿與微調按鈕 (步進 0.5Ω)
+            els.resistanceSlider.addEventListener('input', (e) => {
+                state.resistance = parseFloat(e.target.value);
+                updateUI('resistance');
+            });
+            els.rMinusBtn.addEventListener('click', () => {
+                state.resistance = Math.max(1.0, Math.round((state.resistance - 0.5) * 10) / 10);
+                updateUI('resistance');
+            });
+            els.rPlusBtn.addEventListener('click', () => {
+                state.resistance = Math.min(20.0, Math.round((state.resistance + 0.5) * 10) / 10);
+                updateUI('resistance');
+            });
+
+            // 電路開關
+            function toggleSwitch() {
+                state.isClosed = !state.isClosed;
+                updateUI('switch');
+            }
+            els.toggleSwitchBtn.addEventListener('click', toggleSwitch);
+            els.switchGroup.addEventListener('click', toggleSwitch);
+            els.switchGroup.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleSwitch();
+                }
+            });
+
+            // 傳統電流 / 電子流切換與粒子顯示開關
+            els.flowConvBtn.addEventListener('click', () => setFlowMode('conventional'));
+            els.flowElecBtn.addEventListener('click', () => setFlowMode('electron'));
+            els.particleVisToggle.addEventListener('change', (e) => {
+                state.showParticles = e.target.checked;
+                updateParticleStyle();
+            });
+
+            // 電位高低色階切換
+            els.potentialToggle.addEventListener('change', (e) => {
+                state.showPotential = e.target.checked;
+                updateUI();
+            });
+
+            // ========================
+            // 9. 立即初始化並啟動動畫 (相容各種 DOM 載入時機，確保不漏載)
+            // ========================
+            function boot() {
+                initParticles();
+                setLoadMode('resistor');
+                setFlowMode('conventional');
+                lastTime = performance.now();
+                requestAnimationFrame(animate);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', boot);
+            } else {
+                boot();
+            }
+        })();
+    </script>
+</body>
+</html>

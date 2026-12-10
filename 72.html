@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國中理化：直流電路與歐姆定律互動模擬實驗室</title>
+  <style>
+    /* ==========================================================================
+       1. 零外部依賴純原生 CSS 穩定佈局（嚴格尺寸保底，徹底杜絕容器塌縮與空白畫布）
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Microsoft JhengHei", "PingFang TC", sans-serif;
+      font-size: 13px;
+    }
+
+    /* 頂部導覽列：固定高度 54px */
+    .top-navbar {
+      height: 54px;
+      width: 100vw;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #0b1120;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.35);
+    }
+
+    .brand-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .law-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .presets-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .preset-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .preset-btn.preset-warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .preset-btn.preset-danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fecdd3;
+    }
+
+    /* 主工作區：固定高度 calc(100vh - 54px)，三欄 Flexbox */
+    .workspace {
+      display: flex;
+      height: calc(100vh - 54px);
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* 左側元件工具欄：固定寬度 230px */
+    .sidebar-left {
+      width: 230px;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-right: 1px solid #1e293b;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    /* 中央畫布區：flex: 1，嚴格保底最小寬高 */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      min-width: 360px;
+      min-height: 360px;
+      overflow: hidden;
+      background: #070b14;
+    }
+
+    #circuit-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 右側屬性與教學面板：固定寬度 270px */
+    .sidebar-right {
+      width: 270px;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-left: 1px solid #1e293b;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    /* 側邊欄通用元件 */
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .sec-sub {
+      font-size: 10px;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .mode-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s;
+    }
+
+    .mode-btn:hover {
+      background: #283548;
+      color: #ffffff;
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .mode-btn.eraser.active {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: #fb7185;
+      color: #fecdd3;
+    }
+
+    .comp-palette {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .comp-card-btn {
+      background: #162033;
+      border: 1px solid #28364d;
+      border-radius: 10px;
+      padding: 7px 5px;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s;
+    }
+
+    .comp-card-btn:hover {
+      background: #1e2c45;
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .sep {
+      height: 1px;
+      background: #1e293b;
+      margin: 1px 0;
+    }
+
+    .card-panel {
+      background: #151f32;
+      border: 1px solid #25334a;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .flow-opt {
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #28364d;
+      background: #0b1120;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .flow-opt.active-conv {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    .flow-opt.active-elec {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: #22d3ee;
+      color: #a5f3fc;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: #151f32;
+      border: 1px solid #25334a;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    .toggle-line input {
+      accent-color: #38bdf8;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .act-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .act-btn:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .act-btn.danger:hover {
+      background: rgba(190, 18, 60, 0.45);
+      border-color: #fb7185;
+      color: #ffe4e6;
+    }
+
+    /* 畫布上緣零遮擋輕量懸浮資訊＆短路警示膠囊（外層 pointer-events: none） */
+    .stage-top-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .guide-capsule {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(71, 85, 105, 0.72);
+      color: #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      backdrop-filter: blur(5px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 14px 3px rgba(239, 68, 68, 0.35); }
+    }
+
+    .alert-capsule {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(127, 29, 29, 0.92);
+      border: 1px solid #f87171;
+      color: #fee2e2;
+      padding: 5px 10px 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      backdrop-filter: blur(6px);
+      animation: alertPulse 1.3s infinite;
+      max-width: calc(100% - 145px);
+    }
+
+    .alert-capsule.show {
+      display: flex;
+    }
+
+    .alert-msg {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .alert-close-btn {
+      pointer-events: auto;
+      background: rgba(69, 10, 10, 0.9);
+      border: 1px solid rgba(252, 165, 165, 0.55);
+      color: #fecaca;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .alert-close-btn:hover {
+      background: #991b1b;
+      color: #ffffff;
+    }
+
+    .circuit-pill {
+      margin-left: auto;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      backdrop-filter: blur(5px);
+    }
+
+    .pill-ok {
+      background: rgba(6, 78, 59, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+    }
+
+    .pill-idle {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(100, 116, 139, 0.6);
+      color: #cbd5e1;
+    }
+
+    .pill-danger {
+      background: rgba(136, 19, 55, 0.94);
+      border: 1px solid #fb7185;
+      color: #ffe4e6;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* 四周柔和紅色內發光呼吸邊框（絕不遮擋電路圖） */
+    @keyframes frameBreathe {
+      0%, 100% {
+        box-shadow: inset 0 0 20px 2px rgba(239, 68, 68, 0.26);
+        border-color: rgba(239, 68, 68, 0.45);
+      }
+      50% {
+        box-shadow: inset 0 0 38px 7px rgba(239, 68, 68, 0.58);
+        border-color: rgba(252, 165, 165, 0.9);
+      }
+    }
+
+    .danger-border-ring {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border: 2px solid transparent;
+      pointer-events: none;
+      z-index: 12;
+      animation: frameBreathe 1.4s ease-in-out infinite;
+    }
+
+    .danger-border-ring.show {
+      display: block;
+    }
+
+    /* 畫布右下角視角按鈕列 */
+    .camera-bar {
+      position: absolute;
+      right: 12px;
+      bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 16;
+    }
+
+    .cam-btn {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: all 0.15s;
+    }
+
+    .cam-btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    /* 畫布底端即時探針列 */
+    .stage-bottom-probe {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 30px;
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid #1e293b;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .probe-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: Consolas, "Microsoft JhengHei", monospace;
+    }
+
+    .probe-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    /* 右側面板控制項與儀表卡片 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #334155;
+      border-radius: 999px;
+      outline: none;
+      margin: 8px 0 4px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .stat-cell {
+      background: #151f32;
+      border: 1px solid #25334a;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .stat-k {
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .stat-v {
+      font-size: 14.5px;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      margin-top: 2px;
+    }
+
+    .ohm-card {
+      background: linear-gradient(145deg, #16233a, #0f172a);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 11px;
+      padding: 10px;
+    }
+
+    .ohm-eq {
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 6px 0;
+    }
+
+    .meter-zoom-box {
+      background: linear-gradient(180deg, #0b1324, #162238);
+      border: 1px solid #2b3b55;
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .diag-note {
+      width: 100%;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .diag-good {
+      background: rgba(6, 78, 59, 0.55);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    .diag-warn {
+      background: rgba(146, 64, 14, 0.58);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+    }
+
+    .diag-err {
+      background: rgba(136, 19, 55, 0.72);
+      border: 1px solid #fb7185;
+      color: #ffe4e6;
+    }
+
+    .diag-tip {
+      background: rgba(30, 58, 138, 0.52);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #bfdbfe;
+    }
+
+    .tips-footer {
+      margin-top: auto;
+      background: rgba(21, 31, 50, 0.7);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 11px;
+      line-height: 1.52;
+      color: #94a3b8;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar-left { width: 196px; padding: 8px; }
+      .sidebar-right { width: 226px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部導覽列與 5 大一鍵教學範本 -->
+  <header class="top-navbar">
+    <div class="brand-area">
+      <div class="brand-logo">⚡</div>
+      <div class="brand-text">
+        <span>國中理化：直流電路與歐姆定律實驗室</span>
+        <span class="law-badge">V = I × R</span>
+      </div>
+    </div>
+
+    <div class="presets-scroll">
+      <button id="btn-p1" class="preset-btn active" onclick="loadPreset(1)">1. ✨ 斜線並聯＋雙錶測量</button>
+      <button id="btn-p2" class="preset-btn" onclick="loadPreset(2)">2. 📏 歐姆定律 (A串V並)</button>
+      <button id="btn-p3" class="preset-btn preset-warn" onclick="loadPreset(3)">3. 🧐 伏特計誤接串聯</button>
+      <button id="btn-p4" class="preset-btn preset-warn" onclick="loadPreset(4)">4. 🔄 電錶正負極接反</button>
+      <button id="btn-p5" class="preset-btn preset-danger" onclick="loadPreset(5)">5. ⚠️ 短路實驗示範</button>
+    </div>
+  </header>
+
+  <!-- 主工作區 -->
+  <main class="workspace">
+    <!-- 左側元件與工具欄 (固定 230px) -->
+    <aside class="sidebar-left">
+      <div>
+        <div class="sec-title">
+          <span>操作模式</span>
+          <span class="sec-sub">全格點可拉斜線</span>
+        </div>
+        <div class="mode-grid">
+          <button id="mode-interact" class="mode-btn active" onclick="setMode('interact')" title="拖曳元件移動；從任一格點拖曳即可拉線；點擊開關切換">
+            <span style="font-size:15px;">✋</span>
+            <span>互動/拉線</span>
+          </button>
+          <button id="mode-wire" class="mode-btn" onclick="setMode('wire')" title="鎖定元件位置，專注在任意格點間拉直線或斜線">
+            <span style="font-size:15px;">✏️</span>
+            <span>專注拉線</span>
+          </button>
+          <button id="mode-erase" class="mode-btn eraser" onclick="setMode('erase')" title="點擊任何元件或導線立即刪除">
+            <span style="font-size:15px;">🗑️</span>
+            <span>橡皮擦</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">
+          <span>點擊新增理化元件</span>
+          <span style="font-size:10px;color:#94a3b8;">按 R 旋轉</span>
+        </div>
+        <div class="comp-palette">
+          <button class="comp-card-btn" onclick="spawnComponent('battery')">
+            <svg width="44" height="24" viewBox="0 0 44 24">
+              <line x1="2" y1="12" x2="17" y2="12" stroke="#94a3b8" stroke-width="2.2"/>
+              <line x1="17" y1="6" x2="17" y2="18" stroke="#38bdf8" stroke-width="3.2"/>
+              <line x1="26" y1="2" x2="26" y2="22" stroke="#f87171" stroke-width="3.2"/>
+              <line x1="26" y1="12" x2="42" y2="12" stroke="#94a3b8" stroke-width="2.2"/>
+              <text x="10" y="8" fill="#38bdf8" font-size="9" font-weight="bold">−</text>
+              <text x="31" y="8" fill="#f87171" font-size="9" font-weight="bold">+</text>
+            </svg>
+            <span>🔋 直流電池</span>
+          </button>
+
+          <button class="comp-card-btn" onclick="spawnComponent('resistor')">
+            <svg width="44" height="24" viewBox="0 0 44 24">
+              <polyline points="2,12 9,12 12,5 17,19 22,5 27,19 32,5 35,12 42,12" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linejoin="round"/>
+            </svg>
+            <span>〰️ 定值電阻</span>
+          </button>
+
+          <button class="comp-card-btn" onclick="spawnComponent('bulb')">
+            <svg width="44" height="24" viewBox="0 0 44 24">
+              <line x1="2" y1="15" x2="13" y2="15" stroke="#94a3b8" stroke-width="2.2"/>
+              <line x1="31" y1="15" x2="42" y2="15" stroke="#94a3b8" stroke-width="2.2"/>
+              <circle cx="22" cy="12" r="8.5" fill="rgba(250,204,21,0.3)" stroke="#facc15" stroke-width="2"/>
+              <path d="M18,16 Q22,6 26,16" fill="none" stroke="#fef08a" stroke-width="1.8"/>
+            </svg>
+            <span>💡 小燈泡</span>
+          </button>
+
+          <button class="comp-card-btn" onclick="spawnComponent('switch')">
+            <svg width="44" height="24" viewBox="0 0 44 24">
+              <line x1="2" y1="16" x2="13" y2="16" stroke="#94a3b8" stroke-width="2.2"/>
+              <line x1="31" y1="16" x2="42" y2="16" stroke="#94a3b8" stroke-width="2.2"/>
+              <circle cx="13" cy="16" r="2.5" fill="#c084fc"/>
+              <circle cx="31" cy="16" r="2.5" fill="#c084fc"/>
+              <line x1="13" y1="16" x2="29" y2="6" stroke="#c084fc" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span>🔌 單刀開關</span>
+          </button>
+
+          <button class="comp-card-btn" onclick="spawnComponent('ammeter')" title="串聯待測支路，內阻 0.001Ω (紅+流入、黑-流出)">
+            <svg width="44" height="24" viewBox="0 0 44 24">
+              <line x1="2" y1="12" x2="12" y2="12" stroke="#ef4444" stroke-width="2.4"/>
+              <line x1="32" y1="12" x2="42" y2="12" stroke="#64748b" stroke-width="2.4"/>
+              <circle cx="22" cy="12" r="10" fill="#0c2438" stroke="#38bdf8" stroke-width="2"/>
+              <text x="22" y="16" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="900">A</text>
+              <text x="6" y="8" fill="#f87171" font-size="9" font-weight="bold">+</text>
+              <text x="38" y="8" fill="#94a3b8" font-size="9" font-weight="bold">−</text>
+            </svg>
+            <span>🧭 安培計 (A)</span>
+          </button>
+
+          <button class="comp-card-btn" onclick="spawnComponent('voltmeter')" title="並聯待測兩端，內阻 10MΩ (紅+接高電位、黑-接低電位)">
+            <svg width="44" height="24" viewBox="0 0 44 24">
+              <line x1="2" y1="12" x2="12" y2="12" stroke="#ef4444" stroke-width="2.4"/>
+              <line x1="32" y1="12" x2="42" y2="12" stroke="#64748b" stroke-width="2.4"/>
+              <circle cx="22" cy="12" r="10" fill="#1e1638" stroke="#a78bfa" stroke-width="2"/>
+              <text x="22" y="16" text-anchor="middle" fill="#c4b5fd" font-size="11.5" font-weight="900">V</text>
+              <text x="6" y="8" fill="#f87171" font-size="9" font-weight="bold">+</text>
+              <text x="38" y="8" fill="#94a3b8" font-size="9" font-weight="bold">−</text>
+            </svg>
+            <span>⏱️ 伏特計 (V)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div>
+        <div class="sec-title"><span>粒子流動與標籤顯示</span></div>
+        <div class="card-panel">
+          <div style="font-size:11px;color:#94a3b8;">切換粒子方向（段考必考）：</div>
+          <div class="flow-row">
+            <button id="flow-conv" class="flow-opt active-conv" onclick="setParticleFlow('conventional')">⚡ 傳統電流 (+→-)</button>
+            <button id="flow-elec" class="flow-opt" onclick="setParticleFlow('electron')">🔵 電子流 (-→+)</button>
+          </div>
+        </div>
+
+        <label class="toggle-line">
+          <span>顯示元件讀數標籤</span>
+          <input type="checkbox" id="chk-show-tags" checked onchange="uiOptions.showTags = this.checked" />
+        </label>
+        <label class="toggle-line">
+          <span>顯示格點節點電位 (V)</span>
+          <input type="checkbox" id="chk-show-nodes" onchange="uiOptions.showNodeV = this.checked" />
+        </label>
+      </div>
+
+      <div class="sep"></div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="btn-grid-2">
+          <button class="act-btn" onclick="rotateSelectedItem()" title="快捷鍵 R">🔄 旋轉 90°</button>
+          <button class="act-btn danger" onclick="deleteSelectedItem()" title="快捷鍵 Delete">🗑️ 刪除選取</button>
+        </div>
+        <button class="act-btn danger" onclick="clearCanvasAll()">🧹 清空畫布</button>
+      </div>
+    </aside>
+
+    <!-- 中央畫布容器 -->
+    <section id="canvas-wrapper" class="canvas-stage">
+      <canvas id="circuit-canvas"></canvas>
+
+      <!-- 四周紅色內發光呼吸邊框（短路或過載時顯示，絕不遮擋電路） -->
+      <div id="danger-ring" class="danger-border-ring"></div>
+
+      <!-- 畫布最上緣單行懸浮提示＆輕量短路膠囊 -->
+      <div class="stage-top-hud">
+        <div id="hud-guide" class="guide-capsule">
+          ✨ <strong>自由拉斜線：</strong>從任意格點按住拖曳即可拉出水平、垂直或<strong>任意斜線導線</strong>！安培計請<strong>串聯</strong>、伏特計請<strong>並聯</strong>
+        </div>
+
+        <div id="hud-alert" class="alert-capsule">
+          <span id="hud-alert-text" class="alert-msg">
+            ⚠️ 偵測到電池短路！超大電流流經紅黃閃爍支路，請點擊開關切斷或移除短路導線
+          </span>
+          <button class="alert-close-btn" onclick="dismissAlertBanner()">✕ 收合</button>
+        </div>
+
+        <div id="hud-status-pill" class="circuit-pill pill-ok" onclick="reopenAlertBanner()">
+          ● 迴路正常導通
+        </div>
+      </div>
+
+      <!-- 右下角視角置中與縮放控制 -->
+      <div class="camera-bar">
+        <button class="cam-btn" onclick="adjustZoom(1.14)" title="放大畫布">＋</button>
+        <button class="cam-btn" onclick="adjustZoom(0.88)" title="縮小畫布">－</button>
+        <button class="cam-btn" onclick="centerCircuit()" title="自動將電路置中對齊">🎯 置中電路</button>
+      </div>
+
+      <!-- 底部即時隨身電表探針列 -->
+      <div class="stage-bottom-probe">
+        <div id="probe-bar-text" class="probe-info">
+          <span class="probe-dot"></span>
+          <span>🔍 隨身探針：滑鼠移到任何元件、導線或格點上，即可即時查看電位 (V)、電流 (A) 與功率 (W)</span>
+        </div>
+        <div style="color:#64748b;font-size:11px;white-space:nowrap;margin-left:8px;">
+          [R] 旋轉 · [Del/右鍵] 刪除 · [滾輪] 縮放
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側屬性與歐姆定律教學面板 (固定 270px) -->
+    <aside class="sidebar-right">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e293b;padding-bottom:7px;">
+        <span style="font-weight:700;font-size:13.5px;color:#ffffff;">📊 元件屬性與歐姆定律</span>
+        <span id="ins-type-badge" style="font-size:11px;padding:2px 8px;border-radius:6px;background:#1e293b;color:#94a3b8;">未選取</span>
+      </div>
+
+      <!-- 未選取狀態 -->
+      <div id="ins-empty" class="card-panel" style="text-align:center;padding:16px 10px;">
+        <div style="font-size:24px;margin-bottom:5px;">👆</div>
+        <div style="font-weight:700;color:#e2e8f0;margin-bottom:4px;">點擊畫布中的元件或導線</div>
+        <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">
+          可即時調整電池電壓、電阻/燈泡阻值，或檢視<strong>安培計 / 伏特計</strong>放大指針錶盤與正負極接法診斷！
+        </div>
+      </div>
+
+      <!-- 已選取元件屬性區 -->
+      <div id="ins-detail" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+        <div class="card-panel" style="display:flex;flex-direction:column;gap:8px;">
+          <!-- 電池電壓滑桿 -->
+          <div id="box-voltage" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:12px;font-weight:700;color:#fca5a5;">電池電壓 (V)</span>
+              <span id="val-voltage" style="font-size:15.5px;font-weight:800;font-family:Consolas,monospace;color:#fbbf24;">12.0 V</span>
+            </div>
+            <input type="range" id="slider-voltage" min="1.5" max="24" step="0.5" value="12" oninput="onVoltageSlider(this.value)" />
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;">
+              <span>1.5V</span><span>12V</span><span>24V</span>
+            </div>
+          </div>
+
+          <!-- 電阻 / 燈泡滑桿 -->
+          <div id="box-resistance" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span id="title-resistance" style="font-size:12px;font-weight:700;color:#6ee7b7;">電阻值 (R)</span>
+              <span id="val-resistance" style="font-size:15.5px;font-weight:800;font-family:Consolas,monospace;color:#34d399;">10 Ω</span>
+            </div>
+            <input type="range" id="slider-resistance" min="1" max="100" step="1" value="10" oninput="onResistanceSlider(this.value)" />
+            <div id="ticks-resistance" style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;">
+              <span>1Ω</span><span>50Ω</span><span>100Ω</span>
+            </div>
+          </div>
+
+          <!-- 開關控制 -->
+          <div id="box-switch" class="hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#d8b4fe;">單刀開關狀態</div>
+                <div id="val-switch" style="font-size:11px;color:#94a3b8;margin-top:2px;">通路 (閉合導通)</div>
+              </div>
+              <button onclick="toggleSelectedSwitch()" style="background:#7e22ce;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">
+                切換通斷
+              </button>
+            </div>
+          </div>
+
+          <!-- 導線說明 -->
+          <div id="box-wire" class="hidden" style="font-size:11.5px;color:#cbd5e1;line-height:1.48;">
+            <strong style="color:#7dd3fc;">理想導線 (R ≈ 0 Ω)：</strong>不消耗電壓（ΔV ≈ 0V），在共點整數格點處會自動焊接導通分流。
+          </div>
+
+          <!-- 安培計 / 伏特計放大指針錶盤與診斷 -->
+          <div id="box-meter" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+            <div class="meter-zoom-box">
+              <svg width="182" height="92" viewBox="0 0 182 92">
+                <path d="M 24 75 A 66 66 0 0 1 158 75" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 15 83 A 70 70 0 0 1 24 75" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                <line x1="24" y1="75" x2="32" y2="75" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="44" y1="28" x2="50" y2="34" stroke="#94a3b8" stroke-width="1.8"/>
+                <line x1="91" y1="9" x2="91" y2="18" stroke="#cbd5e1" stroke-width="2.2"/>
+                <line x1="138" y1="28" x2="132" y2="34" stroke="#94a3b8" stroke-width="1.8"/>
+                <line x1="158" y1="75" x2="150" y2="75" stroke="#f87171" stroke-width="2.2"/>
+                <text x="32" y="87" fill="#94a3b8" font-size="10" font-weight="bold">0</text>
+                <text id="ins-meter-max" x="150" y="87" text-anchor="end" fill="#fca5a5" font-size="10" font-weight="bold">5A</text>
+                <text id="ins-meter-unit" x="91" y="52" text-anchor="middle" fill="#38bdf8" font-size="21" font-weight="900">A</text>
+                <g id="ins-meter-needle" transform="rotate(-75 91 75)">
+                  <line x1="91" y1="75" x2="91" y2="16" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <circle cx="91" cy="75" r="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+              </svg>
+              <div id="ins-meter-big" style="font-family:Consolas,monospace;font-size:19px;font-weight:800;color:#38bdf8;">+0.00 A</div>
+              <div id="ins-meter-sub" style="font-family:Consolas,monospace;font-size:11px;color:#94a3b8;">內阻 ≈ 0.001 Ω</div>
+            </div>
+            <div id="ins-meter-diag" class="diag-note diag-good">
+              ✅ 正確接法：電流由紅「＋」極流入、黑「－」極流出。
+            </div>
+          </div>
+
+          <!-- 旋轉與一鍵對調正負極按鈕列 -->
+          <div id="box-comp-actions" class="btn-grid-2">
+            <button class="act-btn" onclick="rotateSelectedItem()">🔄 旋轉 90°</button>
+            <button id="btn-flip-poles" class="act-btn" onclick="flipSelectedPolarity()">⇄ 對調 ＋/－ 極</button>
+          </div>
+        </div>
+
+        <!-- 四大電學讀數 -->
+        <div class="stat-grid">
+          <div class="stat-cell">
+            <div class="stat-k">兩端電壓差 (ΔV)</div>
+            <div id="st-v" class="stat-v" style="color:#fbbf24;">0.00 V</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">通過電流 (I)</div>
+            <div id="st-i" class="stat-v" style="color:#38bdf8;">0.00 A</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">電阻值 (R)</div>
+            <div id="st-r" class="stat-v" style="color:#34d399;">10.0 Ω</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">電功率 (P)</div>
+            <div id="st-p" class="stat-v" style="color:#fde047;">0.00 W</div>
+          </div>
+        </div>
+
+        <!-- 歐姆定律算式代入 -->
+        <div id="ins-ohm-card" class="ohm-card">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#7dd3fc;">
+            <span>📐 歐姆定律即時驗算</span>
+            <span>I = V ÷ R</span>
+          </div>
+          <div id="ins-ohm-eq" class="ohm-eq">1.20 A = 12.00 V ÷ 10 Ω</div>
+          <div id="ins-ohm-note" style="font-size:11px;color:#94a3b8;line-height:1.48;">
+            電壓固定時，電阻愈小，電流愈大，粒子流動愈快！
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部理化電表口訣 -->
+      <div class="tips-footer">
+        <div style="font-weight:700;color:#e2e8f0;margin-bottom:3px;">📌 國中理化電學必考口訣：</div>
+        <div>• <strong style="color:#38bdf8;">安培計 (A)：</strong><strong>串聯</strong>待測支路、內阻極小，絕不可直接並聯於電池兩端！</div>
+        <div>• <strong style="color:#c4b5fd;">伏特計 (V)：</strong><strong>並聯</strong>待測兩端、內阻極大（誤接串聯時 I≈0、燈泡不亮）。</div>
+        <div>• <strong style="color:#fca5a5;">極性接法：</strong>紅 <strong>＋</strong> 接高電位側、黑 <strong>－</strong> 接低電位側，接反則<strong>指針反偏</strong>。</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // ============================================================================
+    // 【一、最頂端全域狀態與常數宣告】（徹底杜絕 Temporal Dead Zone 報錯中斷腳本）
+    // ============================================================================
+    const GRID = 44;                     // 基礎格點間距 (px)
+    const R_WIRE = 0.0004;               // 理想導線極微小電阻
+    const R_BATTERY_INT = 0.001;         // 電池極小內阻
+    const R_AMMETER = 0.001;             // 安培計極小內阻
+    const R_VOLTMETER = 10000000;        // 伏特計極大內阻 (10 MΩ)
+    const SHORT_CURRENT_LIMIT = 20.0;    // 電池短路判定門檻 (> 20A)
+    const AMMETER_OVERLOAD_LIMIT = 15.0; // 安培計過載警示門檻 (> 15A)
+
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+    const canvas = document.getElementById('circuit-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let components = [];                 // 所有非導線元件: battery, resistor, bulb, switch, ammeter, voltmeter
+    let wires = [];                      // 所有導線段: { id, type:'wire', x1, y1, x2, y2, current, v1, v2, vDrop, isShorted, offset }
+    let nextId = 1;
+
+    let camera = {
+      x: 120,                            // 世界原點 (0,0) 在畫面上的 X 像素偏移
+      y: 80,                             // 世界原點 (0,0) 在畫面上的 Y 像素偏移
+      zoom: 1.0                          // 嚴格限制在 0.55 ~ 1.45
+    };
+
+    let viewport = {
+      width: 0,
+      height: 0,
+      dpr: 1,
+      initializedCenter: false
+    };
+
+    let mode = 'interact';               // 'interact' | 'wire' | 'erase'
+    let particleFlow = 'conventional';   // 'conventional' | 'electron'
+    let uiOptions = {
+      showTags: true,
+      showNodeV: false
+    };
+
+    let selectedItem = null;             // { kind: 'comp' | 'wire', id: number } 或 null
+    let hoverTarget = null;              // 滑鼠懸停物件或格點資訊
+    let nearestSnap = null;              // { gx, gy, sx, sy, dist }
+
+    let dragState = {
+      kind: null,                        // null | 'wireDraft' | 'moveComp' | 'pan'
+      x1: 0, y1: 0, x2: 0, y2: 0,        // 拉線起訖格點
+      comp: null,
+      startWX: 0, startWY: 0,
+      origX1: 0, origY1: 0, origX2: 0, origY2: 0,
+      moved: false,
+      startSX: 0, startSY: 0,
+      origCamX: 0, origCamY: 0
+    };
+
+    let circuitState = {
+      isShort: false,
+      isAmmeterOverload: false,
+      bannerDismissed: false,
+      nodeVoltages: new Map(),           // "gx,gy" -> V
+      junctionDegrees: new Map()         // "gx,gy" -> 連接分支數
+    };
+
+    let sparks = [];
+    let smokes = [];
+    let clockTime = 0;
+    let lastTimestamp = 0;
+    let spacePressed = false;
+    let activePresetIndex = 1;
+
+    // ============================================================================
+    // 【二、數值防護與安全 Canvas 繪圖輔助函式】
+    // ============================================================================
+    function safeNum(val, fallback = 0) {
+      return Number.isFinite(val) ? val : fallback;
+    }
+
+    function fmtNum(val, digits = 2) {
+      return (Number.isFinite(val) ? val : 0).toFixed(digits);
+    }
+
+    // 自訂圓角矩形，完全不使用舊版可能拋錯的 ctx.roundRect
+    function drawRoundRect(context, x, y, w, h, r) {
+      x = safeNum(x); y = safeNum(y); w = safeNum(w); h = safeNum(h);
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      const rad = Math.max(0, Math.min(safeNum(r, 4), w / 2, h / 2));
+      context.beginPath();
+      context.moveTo(x + rad, y);
+      context.lineTo(x + w - rad, y);
+      context.quadraticCurveTo(x + w, y, x + w, y + rad);
+      context.lineTo(x + w, y + h - rad);
+      context.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      context.lineTo(x + rad, y + h);
+      context.quadraticCurveTo(x, y + h, x, y + h - rad);
+      context.lineTo(x, y + rad);
+      context.quadraticCurveTo(x, y, x + rad, y);
+      context.closePath();
+    }
+
+    function safeArc(context, x, y, r, sAngle = 0, eAngle = Math.PI * 2) {
+      context.arc(safeNum(x), safeNum(y), Math.max(0.5, safeNum(r, 1)), sAngle, eAngle);
+    }
+
+    function nKey(gx, gy) {
+      return `${Math.round(gx)},${Math.round(gy)}`;
+    }
+
+    function gcdInt(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    // 座標轉換：格點 <-> 螢幕像素
+    function gridToScreen(gx, gy) {
+      const step = GRID * camera.zoom;
+      return {
+        x: camera.x + gx * step,
+        y: camera.y + gy * step
+      };
+    }
+
+    function screenToGrid(sx, sy) {
+      const step = Math.max(10, GRID * camera.zoom);
+      return {
+        gx: Math.round((sx - camera.x) / step),
+        gy: Math.round((sy - camera.y) / step)
+      };
+    }
+
+    function screenToWorldGridFloat(sx, sy) {
+      const step = Math.max(10, GRID * camera.zoom);
+      return {
+        wx: (sx - camera.x) / step,
+        wy: (sy - camera.y) / step
+      };
+    }
+
+    // ============================================================================
+    // 【三、視口尺寸每幀自適應檢查與防呆置中 centerCircuit()】
+    // ============================================================================
+    function checkAndSyncCanvasSize() {
+      const cw = canvasWrapper.clientWidth;
+      const ch = canvasWrapper.clientHeight;
+      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+
+      // 保底計算：若外層尚未展開，使用 window 推算合理非零寬高
+      const targetW = cw > 40 ? cw : Math.max(480, (window.innerWidth || 1200) - 500);
+      const targetH = ch > 40 ? ch : Math.max(360, (window.innerHeight || 720) - 54);
+
+      if (targetW !== viewport.width || targetH !== viewport.height || dpr !== viewport.dpr) {
+        const prevW = viewport.width;
+        const prevH = viewport.height;
+        viewport.width = targetW;
+        viewport.height = targetH;
+        viewport.dpr = dpr;
+
+        canvas.width = Math.round(targetW * dpr);
+        canvas.height = Math.round(targetH * dpr);
+
+        // 首次取得有效大於 100x100 的真實容器尺寸時，立即自動執行置中對齊！
+        if (!viewport.initializedCenter && cw > 100 && ch > 100) {
+          viewport.initializedCenter = true;
+          centerCircuit();
+        } else if (prevW > 100 && prevH > 100) {
+          camera.x = safeNum(camera.x + (targetW - prevW) / 2, 120);
+          camera.y = safeNum(camera.y + (targetH - prevH) / 2, 80);
+        }
+      }
+    }
+
+    function centerCircuit() {
+      const viewW = Math.max(safeNum(viewport.width, 0), 480);
+      const viewH = Math.max(safeNum(viewport.height, 0), 360);
+
+      const allItems = [...components, ...wires];
+      if (allItems.length === 0) {
+        camera.zoom = 1.0;
+        camera.x = Math.round(viewW / 2 - 8 * GRID);
+        camera.y = Math.round(viewH / 2 - 5 * GRID);
+        return;
+      }
+
+      let minX = Infinity, maxX = -Infinity;
+      let minY = Infinity, maxY = -Infinity;
+      for (const item of allItems) {
+        minX = Math.min(minX, item.x1, item.x2);
+        maxX = Math.max(maxX, item.x1, item.x2);
+        minY = Math.min(minY, item.y1, item.y2);
+        maxY = Math.max(maxY, item.y1, item.y2);
+      }
+
+      if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+        camera.zoom = 1.0;
+        camera.x = 120;
+        camera.y = 80;
+        return;
+      }
+
+      const spanGX = Math.max(4, (maxX - minX) + 3.6);
+      const spanGY = Math.max(4, (maxY - minY) + 3.8);
+
+      const fitZoomX = (viewW * 0.86) / (spanGX * GRID);
+      const fitZoomY = (viewH * 0.80) / (spanGY * GRID);
+      let z = Math.min(fitZoomX, fitZoomY);
+      if (!Number.isFinite(z)) z = 1.0;
+      camera.zoom = Math.max(0.55, Math.min(1.45, z));
+
+      const midGX = (minX + maxX) / 2;
+      const midGY = (minY + maxY) / 2;
+      const step = GRID * camera.zoom;
+
+      const cx = Math.round(viewW / 2 - midGX * step);
+      const cy = Math.round(viewH / 2 - midGY * step + 6);
+
+      camera.x = Number.isFinite(cx) ? cx : 120;
+      camera.y = Number.isFinite(cy) ? cy : 80;
+    }
+
+    function adjustZoom(factor) {
+      const viewW = Math.max(viewport.width, 480);
+      const viewH = Math.max(viewport.height, 360);
+      const oldStep = GRID * camera.zoom;
+      const centerGX = (viewW / 2 - camera.x) / oldStep;
+      const centerGY = (viewH / 2 - camera.y) / oldStep;
+
+      const nextZ = Math.max(0.55, Math.min(1.45, safeNum(camera.zoom * factor, 1.0)));
+      camera.zoom = nextZ;
+      const newStep = GRID * camera.zoom;
+      camera.x = safeNum(viewW / 2 - centerGX * newStep, 120);
+      camera.y = safeNum(viewH / 2 - centerGY * newStep, 80);
+    }
+
+    // ============================================================================
+    // 【四、元件與導線建立 ＆ 智慧整數格點 GCD 焊點分割】
+    // ============================================================================
+    function createComponent(type, x1, y1, x2, y2, props = {}) {
+      return {
+        id: nextId++,
+        type, // 'battery' | 'resistor' | 'bulb' | 'switch' | 'ammeter' | 'voltmeter'
+        x1: Math.round(x1),
+        y1: Math.round(y1),
+        x2: Math.round(x2),
+        y2: Math.round(y2),
+        voltage: props.voltage !== undefined ? props.voltage : 12.0,
+        resistance: props.resistance !== undefined ? props.resistance : (type === 'bulb' ? 12 : 10),
+        closed: props.closed !== undefined ? props.closed : true,
+        // 極性定義：
+        // battery: (x1,y1)=藍負極 '-', (x2,y2)=紅正極 '+'
+        // ammeter / voltmeter: (x1,y1)=紅正極 '+', (x2,y2)=黑負極 '-'
+        current: 0,
+        v1: 0,
+        v2: 0,
+        vDrop: 0,
+        reading: 0,
+        isReversed: false,
+        isOverloaded: false,
+        isShorted: false,
+        offset: 0
+      };
+    }
+
+    function createWire(x1, y1, x2, y2) {
+      return {
+        id: nextId++,
+        type: 'wire',
+        x1: Math.round(x1),
+        y1: Math.round(y1),
+        x2: Math.round(x2),
+        y2: Math.round(y2),
+        current: 0,
+        v1: 0,
+        v2: 0,
+        vDrop: 0,
+        isShorted: false,
+        offset: 0
+      };
+    }
+
+    // 計算線段沿途經過的所有內部整數格點（不含頭尾）
+    function getInnerGridPoints(x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const g = gcdInt(dx, dy);
+      if (g <= 1) return [];
+      const res = [];
+      const sx = dx / g;
+      const sy = dy / g;
+      for (let k = 1; k < g; k++) {
+        res.push({ gx: x1 + sx * k, gy: y1 + sy * k });
+      }
+      return res;
+    }
+
+    // 當導線端點或元件端點落在另一條導線（含斜線 GCD 整數點）上時，自動在該整數格點分割焊接
+    function splitAndDedupeWires() {
+      let modified = true;
+      let safety = 0;
+
+      while (modified && safety < 25) {
+        modified = false;
+        safety++;
+
+        const pinSet = new Set();
+        for (const c of components) {
+          pinSet.add(nKey(c.x1, c.y1));
+          pinSet.add(nKey(c.x2, c.y2));
+        }
+        for (const w of wires) {
+          pinSet.add(nKey(w.x1, w.y1));
+          pinSet.add(nKey(w.x2, w.y2));
+        }
+
+        const rebuilt = [];
+        for (const w of wires) {
+          if (w.x1 === w.x2 && w.y1 === w.y2) {
+            modified = true;
+            continue;
+          }
+          const innerPts = getInnerGridPoints(w.x1, w.y1, w.x2, w.y2);
+          const splitPts = innerPts.filter(p => pinSet.has(nKey(p.gx, p.gy)));
+
+          if (splitPts.length === 0) {
+            rebuilt.push(w);
+          } else {
+            modified = true;
+            const seq = [{ gx: w.x1, gy: w.y1 }, ...splitPts, { gx: w.x2, gy: w.y2 }];
+            for (let i = 0; i < seq.length - 1; i++) {
+              const nw = createWire(seq[i].gx, seq[i].gy, seq[i + 1].gx, seq[i + 1].gy);
+              rebuilt.push(nw);
+              pinSet.add(nKey(nw.x1, nw.y1));
+              pinSet.add(nKey(nw.x2, nw.y2));
+            }
+          }
+        }
+
+        // 去除重疊導線段
+        const uniqueWires = [];
+        const seen = new Set();
+        for (const w of rebuilt) {
+          const kA = nKey(w.x1, w.y1);
+          const kB = nKey(w.x2, w.y2);
+          const sig = kA < kB ? `${kA}|${kB}` : `${kB}|${kA}`;
+          if (!seen.has(sig)) {
+            seen.add(sig);
+            uniqueWires.push(w);
+          } else {
+            modified = true;
+          }
+        }
+        wires = uniqueWires;
+      }
+
+      // 更新每個格點的連接分支數（>=3 繪製焊點 Junction Dot）
+      circuitState.junctionDegrees.clear();
+      for (const item of [...components, ...wires]) {
+        const k1 = nKey(item.x1, item.y1);
+        const k2 = nKey(item.x2, item.y2);
+        circuitState.junctionDegrees.set(k1, (circuitState.junctionDegrees.get(k1) || 0) + 1);
+        circuitState.junctionDegrees.set(k2, (circuitState.junctionDegrees.get(k2) || 0) + 1);
+      }
+    }
+
+    // ============================================================================
+    // 【五、穩健 MNA 改良節點分析電路求解器（高斯列主元消去法 + 1e-12 接地穩定電導）】
+    // ============================================================================
+    function gaussianElimination(A, b) {
+      const n = b.length;
+      if (n === 0) return [];
+      const M = A.map((row, i) => [...row, b[i]]);
+
+      for (let col = 0; col < n; col++) {
+        let pivot = col;
+        let maxVal = Math.abs(M[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          const v = Math.abs(M[r][col]);
+          if (v > maxVal) {
+            maxVal = v;
+            pivot = r;
+          }
+        }
+        if (maxVal < 1e-15) continue;
+        if (pivot !== col) {
+          const tmp = M[col];
+          M[col] = M[pivot];
+          M[pivot] = tmp;
+        }
+        const diag = M[col][col];
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / diag;
+          if (Math.abs(factor) < 1e-16) continue;
+          for (let c = col; c <= n; c++) {
+            M[r][c] -= factor * M[col][c];
+          }
+        }
+      }
+
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        if (Math.abs(M[i][i]) < 1e-15) {
+          x[i] = 0;
+          continue;
+        }
+        let s = M[i][n];
+        for (let j = i + 1; j < n; j++) {
+          s -= M[i][j] * x[j];
+        }
+        x[i] = safeNum(s / M[i][i], 0);
+      }
+      return x;
+    }
+
+    function solveCircuitMNA() {
+      circuitState.nodeVoltages.clear();
+      circuitState.isShort = false;
+      circuitState.isAmmeterOverload = false;
+
+      const allElements = [...components, ...wires];
+      for (const el of allElements) {
+        el.current = 0;
+        el.v1 = 0;
+        el.v2 = 0;
+        el.vDrop = 0;
+        el.isShorted = false;
+        if (el.type === 'ammeter' || el.type === 'voltmeter') {
+          el.reading = 0;
+          el.isReversed = false;
+          el.isOverloaded = false;
+        }
+      }
+
+      if (allElements.length === 0) {
+        updateTopHudStatus();
+        return;
+      }
+
+      // 建立連通元件子圖（打開的開關不連接）
+      const nodeSet = new Set();
+      const adj = new Map();
+      const link = (u, v) => {
+        if (!adj.has(u)) adj.set(u, []);
+        if (!adj.has(v)) adj.set(v, []);
+        adj.get(u).push(v);
+        adj.get(v).push(u);
+      };
+
+      for (const el of allElements) {
+        const k1 = nKey(el.x1, el.y1);
+        const k2 = nKey(el.x2, el.y2);
+        nodeSet.add(k1);
+        nodeSet.add(k2);
+        if (el.type === 'switch' && !el.closed) continue;
+        link(k1, k2);
+      }
+
+      const visited = new Set();
+      const islands = [];
+      for (const nk of nodeSet) {
+        if (visited.has(nk)) continue;
+        const group = [];
+        const queue = [nk];
+        visited.add(nk);
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          group.push(cur);
+          for (const nb of (adj.get(cur) || [])) {
+            if (!visited.has(nb)) {
+              visited.add(nb);
+              queue.push(nb);
+            }
+          }
+        }
+        islands.push(group);
+      }
+
+      // 針對每個連通子網路建立諾頓等效節點電導矩陣 G * V = I_rhs
+      for (const group of islands) {
+        const gSet = new Set(group);
+        const activeList = allElements.filter(el => {
+          if (el.type === 'switch' && !el.closed) return false;
+          return gSet.has(nKey(el.x1, el.y1));
+        });
+
+        const bats = activeList.filter(el => el.type === 'battery');
+        if (bats.length === 0) {
+          for (const nk of group) circuitState.nodeVoltages.set(nk, 0);
+          continue;
+        }
+
+        // 選第一顆電池的負極 (x1,y1) 為 0V 參考接地點
+        const refKey = nKey(bats[0].x1, bats[0].y1);
+        circuitState.nodeVoltages.set(refKey, 0);
+
+        const unknowns = group.filter(nk => nk !== refKey);
+        const N = unknowns.length;
+        if (N === 0) continue;
+
+        const idxMap = new Map();
+        unknowns.forEach((nk, idx) => idxMap.set(nk, idx));
+
+        const G = Array.from({ length: N }, () => new Array(N).fill(0));
+        const rhs = new Array(N).fill(0);
+
+        // 對每個節點加上極微小接地電導 1e-12 S，防止懸空高阻區奇異矩陣
+        for (let i = 0; i < N; i++) G[i][i] += 1e-12;
+
+        for (const el of activeList) {
+          const k1 = nKey(el.x1, el.y1);
+          const k2 = nKey(el.x2, el.y2);
+          const i1 = idxMap.has(k1) ? idxMap.get(k1) : -1;
+          const i2 = idxMap.has(k2) ? idxMap.get(k2) : -1;
+
+          let r = 10;
+          if (el.type === 'wire' || el.type === 'switch') r = R_WIRE;
+          else if (el.type === 'battery') r = R_BATTERY_INT;
+          else if (el.type === 'ammeter') r = R_AMMETER;
+          else if (el.type === 'voltmeter') r = R_VOLTMETER;
+          else r = Math.max(0.01, safeNum(el.resistance, 10));
+
+          const g = 1.0 / r;
+          if (i1 !== -1) G[i1][i1] += g;
+          if (i2 !== -1) G[i2][i2] += g;
+          if (i1 !== -1 && i2 !== -1) {
+            G[i1][i2] -= g;
+            G[i2][i1] -= g;
+          }
+
+          // 電池諾頓等效電流源：從負極 k1 抽離、注入正極 k2
+          if (el.type === 'battery') {
+            const iEq = safeNum(el.voltage, 12) / R_BATTERY_INT;
+            if (i1 !== -1) rhs[i1] -= iEq;
+            if (i2 !== -1) rhs[i2] += iEq;
+          }
+        }
+
+        const sol = gaussianElimination(G, rhs);
+        unknowns.forEach((nk, idx) => {
+          circuitState.nodeVoltages.set(nk, safeNum(sol[idx], 0));
+        });
+      }
+
+      // 回填所有元件與導線的電位、電流、讀數與異常診斷
+      for (const el of allElements) {
+        const v1 = safeNum(circuitState.nodeVoltages.get(nKey(el.x1, el.y1)), 0);
+        const v2 = safeNum(circuitState.nodeVoltages.get(nKey(el.x2, el.y2)), 0);
+        el.v1 = v1;
+        el.v2 = v2;
+
+        if (el.type === 'switch' && !el.closed) {
+          el.current = 0;
+          el.vDrop = Math.abs(v1 - v2);
+        } else if (el.type === 'battery') {
+          // 電池放電正方向：由負極 (x1,y1) 經內部流向正極 (x2,y2)
+          const vTerm = v2 - v1;
+          el.current = safeNum((el.voltage - vTerm) / R_BATTERY_INT, 0);
+          el.vDrop = Math.abs(vTerm);
+          if (Math.abs(el.current) > SHORT_CURRENT_LIMIT) {
+            circuitState.isShort = true;
+            el.isShorted = true;
+          }
+        } else if (el.type === 'ammeter') {
+          // 安培計：(x1,y1)=紅'+', (x2,y2)=黑'-'，正電流由 + 流向 -
+          const rawI = safeNum((v1 - v2) / R_AMMETER, 0);
+          el.current = Math.abs(rawI) < 1e-5 ? 0 : rawI;
+          el.vDrop = Math.abs(v1 - v2);
+          el.reading = el.current;
+          el.isReversed = el.reading < -0.005;
+          if (Math.abs(el.current) > AMMETER_OVERLOAD_LIMIT) {
+            el.isOverloaded = true;
+            el.isShorted = true;
+            circuitState.isAmmeterOverload = true;
+            circuitState.isShort = true;
+          }
+        } else if (el.type === 'voltmeter') {
+          // 伏特計：(x1,y1)=紅'+', (x2,y2)=黑'-'，測量 V(+) - V(-)
+          el.current = safeNum((v1 - v2) / R_VOLTMETER, 0);
+          el.vDrop = Math.abs(v1 - v2);
+          const diffV = v1 - v2;
+          el.reading = Math.abs(diffV) < 1e-4 ? 0 : diffV;
+          el.isReversed = el.reading < -0.01;
+        } else if (el.type === 'wire' || el.type === 'switch') {
+          const rawI = safeNum((v1 - v2) / R_WIRE, 0);
+          el.current = Math.abs(rawI) < 1e-5 ? 0 : rawI;
+          el.vDrop = 0;
+          if (Math.abs(el.current) > SHORT_CURRENT_LIMIT) {
+            circuitState.isShort = true;
+            el.isShorted = true;
+          }
+        } else {
+          // 定值電阻與小燈泡
+          const r = Math.max(0.01, safeNum(el.resistance, 10));
+          const rawI = safeNum((v1 - v2) / r, 0);
+          el.current = Math.abs(rawI) < 1e-5 ? 0 : rawI;
+          el.vDrop = Math.abs(v1 - v2);
+        }
+      }
+
+      if (!circuitState.isShort && !circuitState.isAmmeterOverload) {
+        circuitState.bannerDismissed = false;
+      }
+
+      updateTopHudStatus();
+      refreshInspectorPanel();
+    }
+
+    // 偵測伏特計是否被串聯在主迴路中（有顯著電壓讀數，但整個電路無任何有效負載電流）
+    function checkVoltmeterInSeries(vm) {
+      if (!vm || vm.type !== 'voltmeter') return false;
+      if (Math.abs(vm.reading) < 0.3) return false;
+      const anyRealFlow = components.some(c =>
+        c.type !== 'voltmeter' && Math.abs(c.current) > 0.005
+      );
+      const hasOtherLoads = components.some(c =>
+        c.type === 'bulb' || c.type === 'resistor' || c.type === 'ammeter'
+      );
+      return !anyRealFlow && hasOtherLoads;
+    }
+
+    // ============================================================================
+    // 【六、不遮擋畫布的短路／過載 HUD 與右側屬性面板更新】
+    // ============================================================================
+    function dismissAlertBanner() {
+      circuitState.bannerDismissed = true;
+      updateTopHudStatus();
+    }
+
+    function reopenAlertBanner() {
+      if ((circuitState.isShort || circuitState.isAmmeterOverload) && circuitState.bannerDismissed) {
+        circuitState.bannerDismissed = false;
+        updateTopHudStatus();
+      }
+    }
+
+    function updateTopHudStatus() {
+      const ring = document.getElementById('danger-ring');
+      const guide = document.getElementById('hud-guide');
+      const alertBox = document.getElementById('hud-alert');
+      const alertText = document.getElementById('hud-alert-text');
+      const pill = document.getElementById('hud-status-pill');
+
+      const hasDanger = circuitState.isShort || circuitState.isAmmeterOverload;
+
+      if (hasDanger) {
+        ring.classList.add('show');
+        guide.classList.add('hidden');
+
+        if (circuitState.isAmmeterOverload) {
+          alertText.innerHTML = '<strong>🚨 安培計過載警告！</strong> 電流超過 15A，安培計內阻極小不可並聯電源，請改為<strong>串聯</strong>連接！';
+        } else {
+          alertText.innerHTML = '<strong>⚠️ 偵測到電池短路！</strong> 電流異常飆高 (>20A)，請檢查<strong>紅黃閃爍支路</strong>（點擊開關切斷或刪除短路導線）';
+        }
+
+        const tag = circuitState.isAmmeterOverload ? '🚨 安培計過載!' : '⚠️ 短路發生中';
+        if (!circuitState.bannerDismissed) {
+          alertBox.classList.add('show');
+          pill.className = 'circuit-pill pill-danger';
+          pill.textContent = tag;
+        } else {
+          alertBox.classList.remove('show');
+          pill.className = 'circuit-pill pill-danger';
+          pill.textContent = `${tag} (點此展開)`;
+        }
+      } else {
+        ring.classList.remove('show');
+        alertBox.classList.remove('show');
+        guide.classList.remove('hidden');
+
+        const activeFlow = [...components, ...wires].some(el => el.type !== 'voltmeter' && Math.abs(el.current) > 0.004);
+        const vmMeasuring = components.some(c => c.type === 'voltmeter' && Math.abs(c.reading) > 0.1);
+
+        if (activeFlow) {
+          pill.className = 'circuit-pill pill-ok';
+          pill.textContent = '● 迴路正常導通';
+        } else if (vmMeasuring) {
+          pill.className = 'circuit-pill pill-idle';
+          pill.textContent = '⏱️ 伏特計量測中 (I≈0A)';
+        } else {
+          pill.className = 'circuit-pill pill-idle';
+          pill.textContent = '○ 斷路 / 無電流';
+        }
+      }
+    }
+
+    function findSelectedObject() {
+      if (!selectedItem) return null;
+      if (selectedItem.kind === 'comp') {
+        return components.find(c => c.id === selectedItem.id) || null;
+      }
+      return wires.find(w => w.id === selectedItem.id) || null;
+    }
+
+    function refreshInspectorPanel() {
+      const emptyEl = document.getElementById('ins-empty');
+      const detailEl = document.getElementById('ins-detail');
+      const badgeEl = document.getElementById('ins-type-badge');
+
+      const boxV = document.getElementById('box-voltage');
+      const boxR = document.getElementById('box-resistance');
+      const boxS = document.getElementById('box-switch');
+      const boxW = document.getElementById('box-wire');
+      const boxM = document.getElementById('box-meter');
+      const boxActions = document.getElementById('box-comp-actions');
+      const btnFlip = document.getElementById('btn-flip-poles');
+      const ohmCard = document.getElementById('ins-ohm-card');
+
+      const obj = findSelectedObject();
+      if (!obj) {
+        emptyEl.classList.remove('hidden');
+        detailEl.classList.add('hidden');
+        badgeEl.textContent = '未選取';
+        badgeEl.style.background = '#1e293b';
+        badgeEl.style.color = '#94a3b8';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      detailEl.classList.remove('hidden');
+
+      boxV.classList.add('hidden');
+      boxR.classList.add('hidden');
+      boxS.classList.add('hidden');
+      boxW.classList.add('hidden');
+      boxM.classList.add('hidden');
+      boxActions.classList.remove('hidden');
+      btnFlip.classList.remove('hidden');
+      ohmCard.classList.remove('hidden');
+
+      const typeDict = {
+        battery: ['🔋 直流電池', 'rgba(245,158,11,0.22)', '#fde68a'],
+        resistor: ['〰️ 定值電阻', 'rgba(16,185,129,0.22)', '#6ee7b7'],
+        bulb: ['💡 小燈泡', 'rgba(250,204,21,0.22)', '#fef08a'],
+        switch: ['🔌 單刀開關', 'rgba(168,85,247,0.22)', '#e9d5ff'],
+        ammeter: ['🧭 安培計 (A)', 'rgba(14,165,233,0.25)', '#7dd3fc'],
+        voltmeter: ['⏱️ 伏特計 (V)', 'rgba(139,92,246,0.25)', '#ddd6fe'],
+        wire: ['理想導線', 'rgba(56,189,248,0.2)', '#bae6fd']
+      };
+      const [tName, tBg, tCol] = typeDict[obj.type];
+      badgeEl.textContent = tName;
+      badgeEl.style.background = tBg;
+      badgeEl.style.color = tCol;
+
+      const absI = Math.abs(safeNum(obj.current, 0));
+      const absV = safeNum(obj.vDrop, 0);
+      const pwr = absI * absV;
+
+      if (obj.type === 'battery') {
+        boxV.classList.remove('hidden');
+        document.getElementById('slider-voltage').value = obj.voltage;
+        document.getElementById('val-voltage').textContent = `${fmtNum(obj.voltage, 1)} V`;
+      } else if (obj.type === 'resistor' || obj.type === 'bulb') {
+        boxR.classList.remove('hidden');
+        btnFlip.classList.add('hidden');
+        const sl = document.getElementById('slider-resistance');
+        if (obj.type === 'bulb') {
+          sl.min = 1; sl.max = 60;
+          document.getElementById('title-resistance').textContent = '燈絲電阻 (R)';
+          document.getElementById('ticks-resistance').innerHTML = '<span>1Ω (極亮)</span><span>30Ω</span><span>60Ω</span>';
+        } else {
+          sl.min = 1; sl.max = 100;
+          document.getElementById('title-resistance').textContent = '定值電阻 (R)';
+          document.getElementById('ticks-resistance').innerHTML = '<span>1Ω</span><span>50Ω</span><span>100Ω</span>';
+        }
+        sl.value = obj.resistance;
+        document.getElementById('val-resistance').textContent = `${fmtNum(obj.resistance, 0)} Ω`;
+      } else if (obj.type === 'switch') {
+        boxS.classList.remove('hidden');
+        btnFlip.classList.add('hidden');
+        document.getElementById('val-switch').textContent = obj.closed
+          ? '目前：通路 (閉合導通)'
+          : '目前：斷路 (打開切斷)';
+      } else if (obj.type === 'wire') {
+        boxW.classList.remove('hidden');
+        boxActions.classList.add('hidden');
+        ohmCard.classList.add('hidden');
+      } else if (obj.type === 'ammeter' || obj.type === 'voltmeter') {
+        boxM.classList.remove('hidden');
+        const isAm = obj.type === 'ammeter';
+        const unitEl = document.getElementById('ins-meter-unit');
+        const maxEl = document.getElementById('ins-meter-max');
+        const needleEl = document.getElementById('ins-meter-needle');
+        const bigEl = document.getElementById('ins-meter-big');
+        const subEl = document.getElementById('ins-meter-sub');
+        const diagEl = document.getElementById('ins-meter-diag');
+
+        unitEl.textContent = isAm ? 'A' : 'V';
+        unitEl.setAttribute('fill', isAm ? '#38bdf8' : '#c4b5fd');
+        maxEl.textContent = isAm ? '5A' : '24V';
+
+        let deg = -75;
+        if (obj.isOverloaded) deg = 82;
+        else if (obj.isReversed) deg = -88;
+        else {
+          const maxScale = isAm ? 5.0 : 24.0;
+          const ratio = Math.min(1.03, Math.max(0, safeNum(obj.reading, 0) / maxScale));
+          deg = -75 + ratio * 150;
+        }
+        needleEl.setAttribute('transform', `rotate(${fmtNum(deg, 1)} 91 75)`);
+
+        if (isAm) {
+          if (obj.isOverloaded) {
+            bigEl.style.color = '#fb7185';
+            bigEl.textContent = '🚨 過載 (>15A)';
+            subEl.textContent = '內阻 0.001 Ω｜請勿並聯於電池兩端';
+            diagEl.className = 'diag-note diag-err';
+            diagEl.innerHTML = '🚨 <strong>安培計過載！</strong>安培計內阻極小，並聯電源會造成短路燒毀，請改為<strong>串聯</strong>！';
+          } else {
+            const sign = obj.reading > 0.001 ? '+' : '';
+            bigEl.style.color = obj.isReversed ? '#fbbf24' : '#38bdf8';
+            bigEl.textContent = `${sign}${fmtNum(obj.reading, 2)} A`;
+            subEl.textContent = `約 ${fmtNum(obj.reading * 1000, 0)} mA｜內阻 0.001 Ω`;
+
+            if (obj.isReversed) {
+              diagEl.className = 'diag-note diag-warn';
+              diagEl.innerHTML = '⚠️ <strong>正負極接反 (指針反偏)！</strong>電流從黑「－」極流入，請點下方「⇄ 對調 ＋/－ 極」修正。';
+            } else if (Math.abs(obj.reading) > 0.002) {
+              diagEl.className = 'diag-note diag-good';
+              diagEl.innerHTML = '✅ <strong>接法正確：</strong>安培計與待測支路串聯，電流由紅「＋」流入、黑「－」流出。';
+            } else {
+              diagEl.className = 'diag-note diag-tip';
+              diagEl.innerHTML = 'ℹ️ 目前讀數 0.00 A，請確認迴路已導通且安培計串聯於支路中。';
+            }
+          }
+        } else {
+          const sign = obj.reading > 0.001 ? '+' : '';
+          bigEl.style.color = obj.isReversed ? '#fbbf24' : '#c4b5fd';
+          bigEl.textContent = `${sign}${fmtNum(obj.reading, 2)} V`;
+          subEl.textContent = `V(+)=${fmtNum(obj.v1, 2)}V, V(−)=${fmtNum(obj.v2, 2)}V｜內阻 10MΩ`;
+
+          if (obj.isReversed) {
+            diagEl.className = 'diag-note diag-warn';
+            diagEl.innerHTML = '⚠️ <strong>正負極接反 (指針反偏)！</strong>紅「＋」極電位低於黑「－」極，請點下方「⇄ 對調 ＋/－ 極」修正。';
+          } else if (checkVoltmeterInSeries(obj)) {
+            diagEl.className = 'diag-note diag-tip';
+            diagEl.innerHTML = '🧐 <strong>伏特計誤接串聯現象：</strong>因伏特計內阻極大 (10MΩ)，導致迴路電流 ≈ 0A、燈泡不亮，但讀出完整電源電壓！';
+          } else if (Math.abs(obj.reading) > 0.01) {
+            diagEl.className = 'diag-note diag-good';
+            diagEl.innerHTML = '✅ <strong>接法正確：</strong>伏特計並聯跨接於元件兩端，紅「＋」接高電位、黑「－」接低電位。';
+          } else {
+            diagEl.className = 'diag-note diag-tip';
+            diagEl.innerHTML = 'ℹ️ 目前電位差 0.00 V，請將伏特計並聯跨接於電池、燈泡或電阻兩端。';
+          }
+        }
+      }
+
+      // 更新四格數值
+      document.getElementById('st-v').textContent = obj.isShorted ? '驟降≈0V' : `${fmtNum(absV, 2)} V`;
+      document.getElementById('st-i').textContent = obj.isOverloaded
+        ? '>15.0 A'
+        : (obj.isShorted ? '>20.0 A' : (obj.type === 'voltmeter' ? '≈ 0.00 A' : `${fmtNum(absI, 2)} A`));
+      document.getElementById('st-p').textContent = obj.isShorted ? '🔥 過熱' : `${fmtNum(pwr, 2)} W`;
+
+      if (obj.type === 'resistor' || obj.type === 'bulb') {
+        document.getElementById('st-r').textContent = `${fmtNum(obj.resistance, 1)} Ω`;
+      } else if (obj.type === 'battery') {
+        document.getElementById('st-r').textContent = '內阻≈0 Ω';
+      } else if (obj.type === 'ammeter') {
+        document.getElementById('st-r').textContent = '0.001 Ω';
+      } else if (obj.type === 'voltmeter') {
+        document.getElementById('st-r').textContent = '10 MΩ';
+      } else if (obj.type === 'switch') {
+        document.getElementById('st-r').textContent = obj.closed ? '0 Ω' : '∞ Ω';
+      } else {
+        document.getElementById('st-r').textContent = '0.0 Ω';
+      }
+
+      // 更新歐姆定律公式卡片
+      const eqBox = document.getElementById('ins-ohm-eq');
+      const noteBox = document.getElementById('ins-ohm-note');
+      if (obj.isShorted) {
+        eqBox.innerHTML = `<span style="color:#fb7185;">R ≈ 0 Ω ➔ I = V ÷ 0 (超大短路電流!)</span>`;
+        noteBox.textContent = '電流全走幾乎零電阻的短路捷徑，導致並聯燈泡無電流而熄滅，電池劇烈發熱！';
+      } else if (obj.type === 'resistor' || obj.type === 'bulb') {
+        eqBox.innerHTML = `<span style="color:#38bdf8;">${fmtNum(absI, 2)}A</span> = <span style="color:#fbbf24;">${fmtNum(absV, 2)}V</span> ÷ <span style="color:#34d399;">${fmtNum(obj.resistance, 0)}Ω</span>`;
+        noteBox.textContent = obj.type === 'bulb'
+          ? `燈泡亮度取決於電功率 P = I × V = ${fmtNum(pwr, 2)} W，功率愈大光暈愈亮！`
+          : `符合歐姆定律 V = I × R（${fmtNum(absV, 2)}V = ${fmtNum(absI, 2)}A × ${fmtNum(obj.resistance, 0)}Ω）。`;
+      } else if (obj.type === 'battery') {
+        const rEq = absI > 0.002 ? fmtNum(absV / absI, 1) : '∞';
+        eqBox.innerHTML = `總電流 <span style="color:#38bdf8;">${fmtNum(absI, 2)}A</span> = <span style="color:#fbbf24;">${fmtNum(obj.voltage, 1)}V</span> ÷ 總電阻 <span style="color:#34d399;">${rEq}Ω</span>`;
+        noteBox.textContent = absI > 0.002
+          ? `外電路等效總電阻為 ${rEq} Ω，電池總輸出功率為 ${fmtNum(obj.voltage * absI, 2)} W。`
+          : '目前迴路未閉合或串有極大內阻伏特計，總電流趨近於 0 A。';
+      } else if (obj.type === 'ammeter') {
+        eqBox.innerHTML = `串聯測得支路電流 <span style="color:#38bdf8;">I = ${fmtNum(Math.abs(obj.reading), 2)} A</span>`;
+        noteBox.textContent = '安培計內阻僅 0.001 Ω，兩端電壓降 ΔV ≈ 0V，不影響待測電路原來的電流。';
+      } else if (obj.type === 'voltmeter') {
+        eqBox.innerHTML = `並聯測得電位差 <span style="color:#c4b5fd;">ΔV = ${fmtNum(absV, 2)} V</span>`;
+        noteBox.textContent = '伏特計內阻高達 10,000,000 Ω，並聯時幾乎不分走任何電流 (I ≈ 0A)。';
+      } else if (obj.type === 'switch') {
+        eqBox.innerHTML = obj.closed
+          ? `通路：通過電流 <span style="color:#38bdf8;">${fmtNum(absI, 2)} A</span>`
+          : `斷路：電流 0.00 A · 跨壓 <span style="color:#fbbf24;">${fmtNum(absV, 2)} V</span>`;
+        noteBox.textContent = '可直接點擊畫布上的開關切換通路與斷路。';
+      }
+    }
+
+    // ============================================================================
+    // 【七、工具按鈕與元件操作函式】
+    // ============================================================================
+    function setMode(nextMode) {
+      mode = nextMode;
+      if (dragState.kind === 'wireDraft') dragState.kind = null;
+      document.getElementById('mode-interact').classList.toggle('active', nextMode === 'interact');
+      document.getElementById('mode-wire').classList.toggle('active', nextMode === 'wire');
+      document.getElementById('mode-erase').classList.toggle('active', nextMode === 'erase');
+      canvasWrapper.style.cursor = nextMode === 'wire' ? 'crosshair' : (nextMode === 'erase' ? 'pointer' : 'default');
+    }
+
+    function setParticleFlow(dirMode) {
+      particleFlow = dirMode;
+      document.getElementById('flow-conv').className = dirMode === 'conventional' ? 'flow-opt active-conv' : 'flow-opt';
+      document.getElementById('flow-elec').className = dirMode === 'electron' ? 'flow-opt active-elec' : 'flow-opt';
+    }
+
+    function spawnComponent(type) {
+      if (mode === 'erase') setMode('interact');
+      const viewW = Math.max(viewport.width, 480);
+      const viewH = Math.max(viewport.height, 360);
+      const cGrid = screenToGrid(viewW / 2, viewH / 2);
+      let gx = cGrid.gx - 1;
+      let gy = cGrid.gy;
+
+      // 避免與既有元件完全重疊
+      for (let step = 0; step < 15; step++) {
+        const occupied = components.some(c =>
+          (c.x1 === gx && c.y1 === gy && c.x2 === gx + 2 && c.y2 === gy) ||
+          (c.x2 === gx && c.y2 === gy && c.x1 === gx + 2 && c.y1 === gy)
+        );
+        if (!occupied) break;
+        gy += (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2);
+      }
+
+      const comp = createComponent(type, gx, gy, gx + 2, gy);
+      components.push(comp);
+      splitAndDedupeWires();
+      selectedItem = { kind: 'comp', id: comp.id };
+      solveCircuitMNA();
+    }
+
+    function rotateSelectedItem() {
+      const obj = findSelectedObject();
+      if (!obj || obj.type === 'wire') return;
+      const mx = (obj.x1 + obj.x2) / 2;
+      const my = (obj.y1 + obj.y2) / 2;
+      const dx1 = obj.x1 - mx, dy1 = obj.y1 - my;
+      const dx2 = obj.x2 - mx, dy2 = obj.y2 - my;
+      obj.x1 = Math.round(mx - dy1);
+      obj.y1 = Math.round(my + dx1);
+      obj.x2 = Math.round(mx - dy2);
+      obj.y2 = Math.round(my + dx2);
+      splitAndDedupeWires();
+      solveCircuitMNA();
+    }
+
+    function flipSelectedPolarity() {
+      const obj = findSelectedObject();
+      if (!obj || obj.type === 'wire') return;
+      const tx = obj.x1, ty = obj.y1;
+      obj.x1 = obj.x2; obj.y1 = obj.y2;
+      obj.x2 = tx; obj.y2 = ty;
+      splitAndDedupeWires();
+      solveCircuitMNA();
+    }
+
+    function deleteSelectedItem() {
+      if (!selectedItem) return;
+      if (selectedItem.kind === 'comp') {
+        components = components.filter(c => c.id !== selectedItem.id);
+      } else {
+        wires = wires.filter(w => w.id !== selectedItem.id);
+      }
+      selectedItem = null;
+      splitAndDedupeWires();
+      solveCircuitMNA();
+    }
+
+    function clearCanvasAll() {
+      components = [];
+      wires = [];
+      selectedItem = null;
+      dragState.kind = null;
+      sparks = [];
+      smokes = [];
+      circuitState.junctionDegrees.clear();
+      solveCircuitMNA();
+    }
+
+    function onVoltageSlider(val) {
+      const obj = findSelectedObject();
+      if (!obj || obj.type !== 'battery') return;
+      obj.voltage = safeNum(parseFloat(val), 12);
+      solveCircuitMNA();
+    }
+
+    function onResistanceSlider(val) {
+      const obj = findSelectedObject();
+      if (!obj || (obj.type !== 'resistor' && obj.type !== 'bulb')) return;
+      obj.resistance = safeNum(parseFloat(val), 10);
+      solveCircuitMNA();
+    }
+
+    function toggleSelectedSwitch() {
+      const obj = findSelectedObject();
+      if (!obj || obj.type !== 'switch') return;
+      obj.closed = !obj.closed;
+      solveCircuitMNA();
+    }
+
+    // ============================================================================
+    // 【八、五大經典國中理化教學範本（啟動預設載入範本 1）】
+    // ============================================================================
+    function loadPreset(index) {
+      activePresetIndex = index;
+      for (let i = 1; i <= 5; i++) {
+        const b = document.getElementById(`btn-p${i}`);
+        if (b) b.classList.toggle('active', i === index);
+      }
+
+      components = [];
+      wires = [];
+      sparks = [];
+      smokes = [];
+      dragState.kind = null;
+      circuitState.bannerDismissed = false;
+      setMode('interact');
+
+      if (index === 1) {
+        // 1. ✨ 斜線並聯＋雙錶測量（預設啟動：12V 電池 + 主幹串聯安培計 + 斜線菱形並聯兩顆小燈泡 + 上支路並聯伏特計）
+        const bat = createComponent('battery', 6, 9, 8, 9, { voltage: 12.0 });
+        const am = createComponent('ammeter', 9, 9, 11, 9);               // 紅+在(9,9)高電位側 -> 指針正偏讀出總電流 1.80A
+        const bulbTop = createComponent('bulb', 10, 4, 8, 4, { resistance: 10 }); // 上支路 1.20A
+        const bulbBot = createComponent('bulb', 10, 6, 8, 6, { resistance: 20 }); // 下支路 0.60A
+        const vm = createComponent('voltmeter', 10, 2, 8, 2);             // 並聯於上燈泡兩端，紅+在(10,2)高電位 -> 讀出 12.00V
+
+        components.push(bat, am, bulbTop, bulbBot, vm);
+        wires.push(
+          createWire(8, 9, 9, 9),
+          createWire(11, 9, 13, 5),  // 右下斜線拉至右側菱形分流頂點 (13,5)
+          createWire(13, 5, 10, 4),  // 斜線分流至上燈泡右端
+          createWire(13, 5, 10, 6),  // 斜線分流至下燈泡右端
+          createWire(8, 4, 5, 5),    // 上燈泡左端斜線匯流至左頂點 (5,5)
+          createWire(8, 6, 5, 5),    // 下燈泡左端斜線匯流至左頂點 (5,5)
+          createWire(5, 5, 6, 9),    // 左頂點斜線流回電池負極 (6,9)
+          createWire(10, 4, 10, 2),  // 伏特計紅+並聯接線
+          createWire(8, 2, 8, 4)     // 伏特計黑-並聯接線
+        );
+        selectedItem = { kind: 'comp', id: am.id };
+      }
+
+      else if (index === 2) {
+        // 2. 📏 歐姆定律 (A串V並)：12V 電池 + 開關 + 安培計串聯 + 10Ω 定值電阻 + 伏特計並聯
+        const bat = createComponent('battery', 6, 8, 8, 8, { voltage: 12.0 });
+        const sw = createComponent('switch', 9, 8, 11, 8, { closed: true });
+        const am = createComponent('ammeter', 12, 7, 12, 5);
+        const res = createComponent('resistor', 10, 4, 8, 4, { resistance: 10 });
+        const vm = createComponent('voltmeter', 10, 2, 8, 2);
+
+        components.push(bat, sw, am, res, vm);
+        wires.push(
+          createWire(8, 8, 9, 8),
+          createWire(11, 8, 12, 8),
+          createWire(12, 8, 12, 7),
+          createWire(12, 5, 12, 4),
+          createWire(12, 4, 10, 4),
+          createWire(8, 4, 6, 4),
+          createWire(6, 4, 6, 8),
+          createWire(10, 4, 10, 2),
+          createWire(8, 2, 8, 4)
+        );
+        selectedItem = { kind: 'comp', id: res.id };
+      }
+
+      else if (index === 3) {
+        // 3. 🧐 伏特計誤接串聯：伏特計串入主迴路 -> 安培計 0.00A、燈泡不亮，但伏特計讀出 12.00V
+        const bat = createComponent('battery', 6, 8, 8, 8, { voltage: 12.0 });
+        const sw = createComponent('switch', 9, 8, 11, 8, { closed: true });
+        const am = createComponent('ammeter', 12, 7, 12, 5);
+        const vmSeries = createComponent('voltmeter', 11, 4, 9, 4);
+        const bulb = createComponent('bulb', 8, 4, 6, 4, { resistance: 10 });
+
+        components.push(bat, sw, am, vmSeries, bulb);
+        wires.push(
+          createWire(8, 8, 9, 8),
+          createWire(11, 8, 12, 8),
+          createWire(12, 8, 12, 7),
+          createWire(12, 5, 12, 4),
+          createWire(12, 4, 11, 4),
+          createWire(9, 4, 8, 4),
+          createWire(6, 4, 6, 8)
+        );
+        selectedItem = { kind: 'comp', id: vmSeries.id };
+      }
+
+      else if (index === 4) {
+        // 4. 🔄 電錶正負極接反：安培計與伏特計的紅(+)黑(-)皆故意接反，展示指針往左反偏與橘黃警示徽章
+        const bat = createComponent('battery', 6, 8, 8, 8, { voltage: 12.0 });
+        const amRev = createComponent('ammeter', 12, 5, 12, 7); // 故意把黑-朝向高電位 (12,7)
+        const bulb = createComponent('bulb', 10, 4, 8, 4, { resistance: 8 });
+        const vmRev = createComponent('voltmeter', 8, 2, 10, 2); // 故意把紅+朝向低電位 (8,2)
+
+        components.push(bat, amRev, bulb, vmRev);
+        wires.push(
+          createWire(8, 8, 12, 8),
+          createWire(12, 8, 12, 7),
+          createWire(12, 5, 12, 4),
+          createWire(12, 4, 10, 4),
+          createWire(8, 4, 6, 4),
+          createWire(6, 4, 6, 8),
+          createWire(10, 4, 10, 2),
+          createWire(8, 2, 8, 4)
+        );
+        selectedItem = { kind: 'comp', id: amRev.id };
+      }
+
+      else if (index === 5) {
+        // 5. ⚠️ 短路實驗示範：電池＋發亮小燈泡＋並聯一條「打開的斜線短路開關」，點擊閉合該開關立即觀察燈泡熄滅與短路警示！
+        const bat = createComponent('battery', 7, 8, 9, 8, { voltage: 9.0 });
+        const bulb = createComponent('bulb', 9, 5, 7, 5, { resistance: 10 });
+        const shortSw = createComponent('switch', 9, 2, 7, 2, { closed: false });
+
+        components.push(bat, bulb, shortSw);
+        wires.push(
+          createWire(9, 8, 11, 5),
+          createWire(11, 5, 9, 5),
+          createWire(11, 5, 9, 2),   // 右側斜線通往短路開關
+          createWire(7, 5, 5, 5),
+          createWire(7, 2, 5, 5),    // 左側斜線從短路開關匯回
+          createWire(5, 5, 7, 8)
+        );
+        selectedItem = { kind: 'comp', id: shortSw.id };
+      }
+
+      splitAndDedupeWires();
+      centerCircuit();
+      solveCircuitMNA();
+    }
+
+    // ============================================================================
+    // 【九、滑鼠與觸控互動事件（全格點磁吸拉斜線、拖曳元件、點擊開關、隨身探針）】
+    // ============================================================================
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-6) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function computeSnap(sx, sy) {
+      const g = screenToGrid(sx, sy);
+      const p = gridToScreen(g.gx, g.gy);
+      return {
+        gx: g.gx,
+        gy: g.gy,
+        sx: p.x,
+        sy: p.y,
+        dist: Math.hypot(sx - p.x, sy - p.y)
+      };
+    }
+
+    function pickElementAt(sx, sy, ignorePinRadius = true) {
+      // 優先命中非導線元件本體，再命中導線
+      for (const c of components) {
+        const p1 = gridToScreen(c.x1, c.y1);
+        const p2 = gridToScreen(c.x2, c.y2);
+        if (ignorePinRadius) {
+          if (Math.hypot(sx - p1.x, sy - p1.y) <= 13 || Math.hypot(sx - p2.x, sy - p2.y) <= 13) {
+            continue;
+          }
+        }
+        if (distToSegment(sx, sy, p1.x, p1.y, p2.x, p2.y) <= 21 * Math.max(0.8, camera.zoom)) {
+          return { kind: 'comp', item: c };
+        }
+      }
+      for (const w of wires) {
+        const p1 = gridToScreen(w.x1, w.y1);
+        const p2 = gridToScreen(w.x2, w.y2);
+        if (ignorePinRadius) {
+          if (Math.hypot(sx - p1.x, sy - p1.y) <= 13 || Math.hypot(sx - p2.x, sy - p2.y) <= 13) {
+            continue;
+          }
+        }
+        if (distToSegment(sx, sy, p1.x, p1.y, p2.x, p2.y) <= 9 * Math.max(0.85, camera.zoom)) {
+          return { kind: 'wire', item: w };
+        }
+      }
+      return null;
+    }
+
+    function pickPinAt(sx, sy) {
+      for (const el of [...components, ...wires]) {
+        const p1 = gridToScreen(el.x1, el.y1);
+        if (Math.hypot(sx - p1.x, sy - p1.y) <= 14) return { gx: el.x1, gy: el.y1 };
+        const p2 = gridToScreen(el.x2, el.y2);
+        if (Math.hypot(sx - p2.x, sy - p2.y) <= 14) return { gx: el.x2, gy: el.y2 };
+      }
+      return null;
+    }
+
+    function getLocalPointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+      }
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        return { x: e.changedTouches[0].clientX - rect.left, y: e.changedTouches[0].clientY - rect.top };
+      }
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function finalizeWireDraft(gx2, gy2) {
+      const x1 = dragState.x1;
+      const y1 = dragState.y1;
+      dragState.kind = null;
+      if (x1 === gx2 && y1 === gy2) return;
+
+      const nw = createWire(x1, y1, gx2, gy2);
+      wires.push(nw);
+      splitAndDedupeWires();
+      const match = wires.find(w => (w.x1 === x1 && w.y1 === y1) || (w.x2 === gx2 && w.y2 === gy2));
+      selectedItem = match ? { kind: 'wire', id: match.id } : null;
+      solveCircuitMNA();
+    }
+
+    function handlePointerDown(e) {
+      if (e.button === 2) return;
+      const pt = getLocalPointer(e);
+
+      if (e.button === 1 || spacePressed) {
+        dragState.kind = 'pan';
+        dragState.startSX = pt.x;
+        dragState.startSY = pt.y;
+        dragState.origCamX = camera.x;
+        dragState.origCamY = camera.y;
+        canvasWrapper.style.cursor = 'grabbing';
+        return;
+      }
+
+      const snap = computeSnap(pt.x, pt.y);
+      nearestSnap = snap;
+
+      // 1. 橡皮擦刪除模式
+      if (mode === 'erase') {
+        const hit = pickElementAt(pt.x, pt.y, false);
+        if (hit) {
+          if (selectedItem && selectedItem.id === hit.item.id) selectedItem = null;
+          if (hit.kind === 'comp') components = components.filter(c => c.id !== hit.item.id);
+          else wires = wires.filter(w => w.id !== hit.item.id);
+          splitAndDedupeWires();
+          solveCircuitMNA();
+        }
+        return;
+      }
+
+      // 2. 專注拉線模式
+      if (mode === 'wire') {
+        if (dragState.kind !== 'wireDraft') {
+          dragState.kind = 'wireDraft';
+          dragState.x1 = snap.gx;
+          dragState.y1 = snap.gy;
+          dragState.x2 = snap.gx;
+          dragState.y2 = snap.gy;
+        } else {
+          finalizeWireDraft(snap.gx, snap.gy);
+        }
+        return;
+      }
+
+      // 3. 互動／拉線整合模式
+      // (a) 點在任何端點接腳上 -> 直接拉線
+      const pin = pickPinAt(pt.x, pt.y);
+      if (pin) {
+        dragState.kind = 'wireDraft';
+        dragState.x1 = pin.gx;
+        dragState.y1 = pin.gy;
+        dragState.x2 = pin.gx;
+        dragState.y2 = pin.gy;
+        return;
+      }
+
+      // (b) 點在非導線元件本體上 -> 選取並準備拖曳移動（若為開關且未移動則於放開時切換通斷）
+      const hitBody = pickElementAt(pt.x, pt.y, true);
+      if (hitBody && hitBody.kind === 'comp') {
+        selectedItem = { kind: 'comp', id: hitBody.item.id };
+        refreshInspectorPanel();
+        const wf = screenToWorldGridFloat(pt.x, pt.y);
+        dragState.kind = 'moveComp';
+        dragState.comp = hitBody.item;
+        dragState.startWX = wf.wx;
+        dragState.startWY = wf.wy;
+        dragState.origX1 = hitBody.item.x1;
+        dragState.origY1 = hitBody.item.y1;
+        dragState.origX2 = hitBody.item.x2;
+        dragState.origY2 = hitBody.item.y2;
+        dragState.moved = false;
+        return;
+      }
+
+      // (c) 靠近全畫布任意整數格點 -> 直接從該格點拉出直線或斜線導線！
+      if (snap.dist <= 19 * Math.max(0.85, camera.zoom)) {
+        if (hitBody && hitBody.kind === 'wire') {
+          selectedItem = { kind: 'wire', id: hitBody.item.id };
+          refreshInspectorPanel();
+        }
+        dragState.kind = 'wireDraft';
+        dragState.x1 = snap.gx;
+        dragState.y1 = snap.gy;
+        dragState.x2 = snap.gx;
+        dragState.y2 = snap.gy;
+        return;
+      }
+
+      // (d) 點在導線中段 -> 選取導線
+      if (hitBody && hitBody.kind === 'wire') {
+        selectedItem = { kind: 'wire', id: hitBody.item.id };
+        refreshInspectorPanel();
+        return;
+      }
+
+      // (e) 點擊遠離格點的空白背景 -> 取消選取並可平移視角
+      selectedItem = null;
+      refreshInspectorPanel();
+      dragState.kind = 'pan';
+      dragState.startSX = pt.x;
+      dragState.startSY = pt.y;
+      dragState.origCamX = camera.x;
+      dragState.origCamY = camera.y;
+    }
+
+    function handlePointerMove(e) {
+      const pt = getLocalPointer(e);
+
+      if (dragState.kind === 'pan') {
+        camera.x = safeNum(dragState.origCamX + (pt.x - dragState.startSX), 120);
+        camera.y = safeNum(dragState.origCamY + (pt.y - dragState.startSY), 80);
+        return;
+      }
+
+      const snap = computeSnap(pt.x, pt.y);
+      nearestSnap = snap;
+
+      if (dragState.kind === 'wireDraft') {
+        dragState.x2 = snap.gx;
+        dragState.y2 = snap.gy;
+        updateHoverAndProbe(pt.x, pt.y, snap);
+        return;
+      }
+
+      if (dragState.kind === 'moveComp' && dragState.comp) {
+        const wf = screenToWorldGridFloat(pt.x, pt.y);
+        const dgx = Math.round(wf.wx - dragState.startWX);
+        const dgy = Math.round(wf.wy - dragState.startWY);
+        if (dgx !== 0 || dgy !== 0) {
+          dragState.moved = true;
+          dragState.comp.x1 = dragState.origX1 + dgx;
+          dragState.comp.y1 = dragState.origY1 + dgy;
+          dragState.comp.x2 = dragState.origX2 + dgx;
+          dragState.comp.y2 = dragState.origY2 + dgy;
+          splitAndDedupeWires();
+          solveCircuitMNA();
+        }
+        return;
+      }
+
+      updateHoverAndProbe(pt.x, pt.y, snap);
+    }
+
+    function handlePointerUp(e) {
+      if (dragState.kind === 'pan') {
+        dragState.kind = null;
+        canvasWrapper.style.cursor = mode === 'wire' ? 'crosshair' : 'default';
+        return;
+      }
+
+      const pt = getLocalPointer(e);
+      const snap = computeSnap(pt.x, pt.y);
+
+      if (dragState.kind === 'wireDraft') {
+        if (dragState.x1 !== snap.gx || dragState.y1 !== snap.gy) {
+          finalizeWireDraft(snap.gx, snap.gy);
+        } else if (mode !== 'wire') {
+          dragState.kind = null;
+        }
+        return;
+      }
+
+      if (dragState.kind === 'moveComp') {
+        const c = dragState.comp;
+        const wasMoved = dragState.moved;
+        dragState.kind = null;
+        dragState.comp = null;
+        if (wasMoved) {
+          splitAndDedupeWires();
+          solveCircuitMNA();
+        } else if (c && c.type === 'switch') {
+          c.closed = !c.closed;
+          solveCircuitMNA();
+        }
+      }
+    }
+
+    function updateHoverAndProbe(sx, sy, snap) {
+      const bar = document.getElementById('probe-bar-text');
+      hoverTarget = null;
+
+      if (mode === 'erase') {
+        const hit = pickElementAt(sx, sy, false);
+        if (hit) {
+          hoverTarget = { kind: hit.kind, item: hit.item, sx, sy };
+          canvasWrapper.style.cursor = 'pointer';
+          bar.innerHTML = `<span class="probe-dot" style="background:#fb7185;"></span><span>🗑️ 點擊立即刪除此${hit.kind === 'wire' ? '導線' : '元件'}</span>`;
+        } else {
+          canvasWrapper.style.cursor = 'default';
+          bar.innerHTML = `<span class="probe-dot" style="background:#fb7185;"></span><span>🗑️ 橡皮擦模式：點擊任何元件或導線即可移除</span>`;
+        }
+        return;
+      }
+
+      const hitBody = mode === 'interact' ? pickElementAt(sx, sy, true) : null;
+      if (hitBody && hitBody.kind === 'comp') {
+        const c = hitBody.item;
+        canvasWrapper.style.cursor = 'grab';
+        const dict = {
+          battery: '直流電池',
+          resistor: '定值電阻',
+          bulb: '小燈泡',
+          switch: '單刀開關',
+          ammeter: '安培計(A)',
+          voltmeter: '伏特計(V)'
+        };
+        const absI = Math.abs(safeNum(c.current, 0));
+        const absV = safeNum(c.vDrop, 0);
+        let tip = `${dict[c.type]}｜I=${fmtNum(absI, 2)}A · ΔV=${fmtNum(absV, 2)}V`;
+        if (c.type === 'ammeter') {
+          tip = c.isOverloaded ? '安培計｜🚨 過載 (>15A)！' : `安培計｜讀數 ${fmtNum(c.reading, 2)} A${c.isReversed ? ' (⚠️反偏)' : ''}`;
+        } else if (c.type === 'voltmeter') {
+          tip = `伏特計｜讀數 ${fmtNum(c.reading, 2)} V${c.isReversed ? ' (⚠️反偏)' : ''}`;
+        }
+        hoverTarget = { kind: 'comp', item: c, sx, sy, tip };
+        bar.innerHTML = `<span class="probe-dot" style="background:#34d399;"></span><span>🔍 ${tip} · 功率 P=${fmtNum(absI * absV, 2)}W</span>`;
+        return;
+      }
+
+      if (snap && snap.dist <= 19 * Math.max(0.85, camera.zoom)) {
+        canvasWrapper.style.cursor = 'crosshair';
+        const nk = nKey(snap.gx, snap.gy);
+        if (circuitState.nodeVoltages.has(nk)) {
+          const nv = safeNum(circuitState.nodeVoltages.get(nk), 0);
+          hoverTarget = { kind: 'grid', gx: snap.gx, gy: snap.gy, sx: snap.sx, sy: snap.sy, tip: `節點 (${snap.gx},${snap.gy})｜電位 ${fmtNum(nv, 2)} V` };
+          bar.innerHTML = `<span class="probe-dot" style="background:#fbbf24;"></span><span>🎯 節點 (${snap.gx}, ${snap.gy})｜電位 <strong style="color:#fde68a;">${fmtNum(nv, 2)} V</strong>（按住拖曳可拉任意角度斜線導線）</span>`;
+        } else {
+          hoverTarget = { kind: 'grid', gx: snap.gx, gy: snap.gy, sx: snap.sx, sy: snap.sy };
+          bar.innerHTML = `<span class="probe-dot"></span><span>🎯 格點 (${snap.gx}, ${snap.gy})｜按住拖曳至任意格點即可建立水平、垂直或<strong>斜線導線</strong></span>`;
+        }
+        return;
+      }
+
+      const hitWire = pickElementAt(sx, sy, false);
+      if (hitWire && hitWire.kind === 'wire') {
+        const w = hitWire.item;
+        canvasWrapper.style.cursor = 'pointer';
+        const vAvg = (safeNum(w.v1, 0) + safeNum(w.v2, 0)) / 2;
+        const absI = Math.abs(safeNum(w.current, 0));
+        const tip = `導線｜電流 ${fmtNum(absI, 2)} A · 電位 ${fmtNum(vAvg, 2)} V`;
+        hoverTarget = { kind: 'wire', item: w, sx, sy, tip };
+        bar.innerHTML = `<span class="probe-dot"></span><span>🔍 ${tip}（右鍵點擊可快速移除）</span>`;
+        return;
+      }
+
+      canvasWrapper.style.cursor = mode === 'wire' ? 'crosshair' : 'default';
+      bar.innerHTML = `<span class="probe-dot"></span><span>🔍 隨身探針：滑鼠移到任何元件、導線或格點上，即可即時查看電位 (V)、電流 (A) 與功率 (W)</span>`;
+    }
+
+    // ============================================================================
+    // 【十、Canvas 2D 主渲染引擎（格點、磁吸光圈、元件、雙電錶指針、粒子與短路特效）】
+    // ============================================================================
+    function drawGridAndSnapTarget() {
+      const w = viewport.width;
+      const h = viewport.height;
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, w, h);
+
+      const step = Math.max(12, GRID * camera.zoom);
+      const offsetX = ((camera.x % step) + step) % step;
+      const offsetY = ((camera.y % step) + step) % step;
+
+      // 輔助細格線
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = offsetX; x < w; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = offsetY; y < h; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      // 清晰整數格子點圓點
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+      for (let x = offsetX; x < w; x += step) {
+        for (let y = offsetY; y < h; y += step) {
+          ctx.beginPath();
+          safeArc(ctx, x, y, 2.0);
+          ctx.fill();
+        }
+      }
+
+      // 藍色動態磁吸瞄準光圈
+      if (nearestSnap && mode !== 'erase' && dragState.kind !== 'moveComp' && dragState.kind !== 'pan') {
+        const activeSnap = dragState.kind === 'wireDraft' || mode === 'wire' || nearestSnap.dist <= 20 * Math.max(0.85, camera.zoom);
+        if (activeSnap) {
+          const rPulse = 9 + Math.sin(clockTime * 6.5) * 1.5;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          safeArc(ctx, nearestSnap.sx, nearestSnap.sy, rPulse);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          safeArc(ctx, nearestSnap.sx, nearestSnap.sy, 3.0);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawFlowParticlesAlong(el, len, dt, s) {
+      if (el.type === 'voltmeter') return;
+      if (el.type === 'switch' && !el.closed) return;
+      if (el.isShorted) return;
+
+      const absI = Math.abs(safeNum(el.current, 0));
+      if (absI <= 0.003 || len < 10) return;
+
+      let dir = el.current >= 0 ? 1 : -1;
+      // 電池內部電流由負極 (0,0) 推向正極 (len,0)，外電路粒子視覺保持封閉同向循環
+      if (particleFlow === 'electron') dir *= -1;
+
+      const spacing = 22 * s;
+      // 移動速度正比於支路電流大小，並限制合理視覺上限
+      const speedPx = Math.min(260, 22 + absI * 52) * s;
+      el.offset = ((safeNum(el.offset, 0) + dir * speedPx * dt) % spacing + spacing) % spacing;
+
+      const isConv = particleFlow === 'conventional';
+      const pColor = isConv ? '#fde047' : '#22d3ee';
+      const glowColor = isConv ? 'rgba(250, 204, 21, 0.4)' : 'rgba(34, 211, 238, 0.4)';
+
+      for (let x = el.offset; x < len - 3; x += spacing) {
+        if (x < 3) continue;
+        // 避開電錶錶頭中心，讓錶盤指針清晰易讀
+        if ((el.type === 'ammeter' || el.type === 'battery') && Math.abs(x - len / 2) < 16 * s) continue;
+
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        safeArc(ctx, x, 0, 5.4 * s);
+        ctx.fill();
+
+        ctx.fillStyle = pColor;
+        ctx.beginPath();
+        safeArc(ctx, x, 0, 2.9 * s);
+        ctx.fill();
+      }
+    }
+
+    function drawElement(el, dt) {
+      const p1 = gridToScreen(el.x1, el.y1);
+      const p2 = gridToScreen(el.x2, el.y2);
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1) return;
+
+      const angle = Math.atan2(dy, dx);
+      const s = camera.zoom;
+      const isSel = selectedItem && selectedItem.id === el.id;
+      const isHov = hoverTarget && hoverTarget.item && hoverTarget.item.id === el.id;
+      const isEraseHov = isHov && mode === 'erase';
+
+      ctx.save();
+      ctx.translate(p1.x, p1.y);
+      ctx.rotate(angle);
+
+      // 選取或懸停高亮框
+      if (isSel || isHov) {
+        ctx.save();
+        ctx.strokeStyle = isEraseHov ? '#fb7185' : (isSel ? '#38bdf8' : 'rgba(148,163,184,0.45)');
+        ctx.fillStyle = isEraseHov ? 'rgba(244,63,94,0.16)' : (isSel ? 'rgba(56,189,248,0.1)' : 'rgba(148,163,184,0.05)');
+        ctx.lineWidth = isSel || isEraseHov ? 2 : 1.4;
+        const padY = (el.type === 'wire' ? 10 : 24) * s;
+        drawRoundRect(ctx, -7, -padY, len + 14, padY * 2, 9);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 短路路徑底層紅光
+      if (el.isShorted) {
+        const pulse = 0.32 + 0.25 * (0.5 + 0.5 * Math.sin(clockTime * 10));
+        ctx.save();
+        ctx.strokeStyle = `rgba(244, 63, 94, ${pulse})`;
+        ctx.lineWidth = 13 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(4, 0);
+        ctx.lineTo(Math.max(4, len - 4), 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1. 導線（水平、垂直、任意斜線）
+      if (el.type === 'wire') {
+        if (el.isShorted) {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4.6 * s;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(len, 0);
+          ctx.stroke();
+
+          // 短路紅黃流動虛線高光
+          ctx.save();
+          let sDir = el.current >= 0 ? 1 : -1;
+          if (particleFlow === 'electron') sDir *= -1;
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.4 * s;
+          ctx.setLineDash([8 * s, 8 * s]);
+          ctx.lineDashOffset = -sDir * clockTime * 170;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(len, 0);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = isEraseHov ? '#fb7185' : (isSel ? '#7dd3fc' : '#cbd5e1');
+          ctx.lineWidth = 3.8 * s;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(len, 0);
+          ctx.stroke();
+        }
+      }
+
+      // 2. 直流電池：(0,0)=短藍負極 '-', (len,0)=長紅正極 '+'
+      else if (el.type === 'battery') {
+        const mid = len / 2;
+        if (el.isShorted) {
+          const p = 0.5 + 0.5 * Math.sin(clockTime * 11);
+          const rGlow = Math.max(4, (26 + p * 10) * s);
+          const g = ctx.createRadialGradient(mid, 0, 2, mid, 0, rGlow);
+          g.addColorStop(0, `rgba(239, 68, 68, ${0.55 + p * 0.25})`);
+          g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          safeArc(ctx, mid, 0, rGlow);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = el.isShorted ? '#f87171' : '#cbd5e1';
+        ctx.lineWidth = 3.4 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(mid - 9 * s, 0);
+        ctx.moveTo(mid + 9 * s, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = el.isShorted ? 'rgba(127, 29, 29, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = el.isShorted ? '#fca5a5' : '#334155';
+        ctx.lineWidth = 1.4;
+        drawRoundRect(ctx, mid - 20 * s, -17 * s, 40 * s, 34 * s, 7 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        // 短粗藍負極 (-)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4.5 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(mid - 6 * s, -9.5 * s);
+        ctx.lineTo(mid - 6 * s, 9.5 * s);
+        ctx.stroke();
+
+        // 長紅正極 (+)
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 4.0 * s;
+        ctx.beginPath();
+        ctx.moveTo(mid + 6 * s, -16 * s);
+        ctx.lineTo(mid + 6 * s, 16 * s);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(mid - 14 * s, -11 * s);
+        ctx.rotate(-angle);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = `900 ${Math.max(10, Math.round(13 * s))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('−', 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(mid + 14 * s, -11 * s);
+        ctx.rotate(-angle);
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = `900 ${Math.max(10, Math.round(13 * s))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', 0, 0);
+        ctx.restore();
+      }
+
+      // 3. 定值電阻（標準鋸齒造型）
+      else if (el.type === 'resistor') {
+        const mid = len / 2;
+        const hw = Math.min(23 * s, len * 0.34);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.4 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(mid - hw, 0);
+        ctx.moveTo(mid + hw, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3.2 * s;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        const startX = mid - hw;
+        const stepX = (hw * 2) / 6;
+        ctx.moveTo(startX, 0);
+        for (let i = 0; i < 6; i++) {
+          ctx.lineTo(startX + stepX * (i + 0.5), (i % 2 === 0 ? -10.5 : 10.5) * s);
+        }
+        ctx.lineTo(mid + hw, 0);
+        ctx.stroke();
+      }
+
+      // 4. 小燈泡（依電功率 P = I×V 動態呈現多層次黃白發光光暈與燈絲亮度）
+      else if (el.type === 'bulb') {
+        const mid = len / 2;
+        const pwr = Math.abs(safeNum(el.current * el.vDrop, 0));
+        const lum = (circuitState.isShort && pwr < 0.05) ? 0 : Math.min(1.75, Math.sqrt(pwr / 8));
+
+        if (lum > 0.03) {
+          const glowR = Math.max(6, (22 + lum * 42) * s);
+          const grad = ctx.createRadialGradient(mid, 0, 3 * s, mid, 0, glowR);
+          grad.addColorStop(0, `rgba(255, 255, 235, ${Math.min(0.95, 0.38 + lum * 0.55)})`);
+          grad.addColorStop(0.4, `rgba(253, 224, 71, ${Math.min(0.7, lum * 0.45)})`);
+          grad.addColorStop(0.76, `rgba(245, 158, 11, ${Math.min(0.28, lum * 0.2)})`);
+          grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          safeArc(ctx, mid, 0, glowR);
+          ctx.fill();
+
+          if (lum > 0.2) {
+            ctx.strokeStyle = `rgba(254, 249, 195, ${Math.min(0.85, lum * 0.55)})`;
+            ctx.lineWidth = 2 * s;
+            for (let k = 0; k < 8; k++) {
+              const a = (k * Math.PI) / 4;
+              const r1 = 19 * s;
+              const r2 = (22 + lum * 13) * s;
+              ctx.beginPath();
+              ctx.moveTo(mid + Math.cos(a) * r1, Math.sin(a) * r1);
+              ctx.lineTo(mid + Math.cos(a) * r2, Math.sin(a) * r2);
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.4 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(mid - 15.5 * s, 0);
+        ctx.moveTo(mid + 15.5 * s, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = lum > 0.05
+          ? `rgba(253, 224, 71, ${Math.min(0.92, 0.25 + lum * 0.65)})`
+          : 'rgba(30, 41, 59, 0.9)';
+        ctx.strokeStyle = lum > 0.05 ? '#fef9c3' : '#eab308';
+        ctx.lineWidth = 2.4 * s;
+        ctx.beginPath();
+        safeArc(ctx, mid, 0, 15.5 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = lum > 0.05 ? '#ffffff' : '#a16207';
+        ctx.lineWidth = (lum > 0.05 ? 2.6 : 2.0) * s;
+        ctx.beginPath();
+        ctx.moveTo(mid - 7.5 * s, 5.5 * s);
+        ctx.quadraticCurveTo(mid, -11.5 * s, mid + 7.5 * s, 5.5 * s);
+        ctx.stroke();
+      }
+
+      // 5. 單刀開關
+      else if (el.type === 'switch') {
+        const mid = len / 2;
+        ctx.strokeStyle = el.isShorted ? '#f87171' : '#cbd5e1';
+        ctx.lineWidth = 3.4 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(mid - 15 * s, 0);
+        ctx.moveTo(mid + 15 * s, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+
+        // 刀閘臂（閉合 vs 打開）
+        ctx.strokeStyle = el.isShorted ? '#fde047' : (el.closed ? '#c084fc' : '#f472b6');
+        ctx.lineWidth = 3.6 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(mid - 15 * s, 0);
+        if (el.closed) {
+          ctx.lineTo(mid + 15 * s, 0);
+        } else {
+          ctx.lineTo(mid + 11 * s, -15 * s);
+        }
+        ctx.stroke();
+
+        // 兩端接點小圓樞紐
+        ctx.fillStyle = el.closed ? '#e9d5ff' : '#fbcfe8';
+        ctx.beginPath();
+        safeArc(ctx, mid - 15 * s, 0, 3.6 * s);
+        ctx.fill();
+        ctx.beginPath();
+        safeArc(ctx, mid + 15 * s, 0, 3.6 * s);
+        ctx.fill();
+      }
+
+      // 6. 安培計 (A) 與 伏特計 (V)：(0,0)=紅正極 '+', (len,0)=黑負極 '-'
+      else if (el.type === 'ammeter' || el.type === 'voltmeter') {
+        const isAm = el.type === 'ammeter';
+        const mid = len / 2;
+        const rDial = 18.5 * s;
+
+        // 紅(+) 與 灰黑(-) 引線
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3.6 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.max(0, mid - rDial), 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 3.6 * s;
+        ctx.beginPath();
+        ctx.moveTo(Math.min(len, mid + rDial), 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+
+        // 兩側極性記號 (+ 與 −) 永遠正立顯示
+        ctx.save();
+        ctx.translate(Math.max(9 * s, mid - rDial - 7 * s), -10 * s);
+        ctx.rotate(-angle);
+        ctx.fillStyle = '#f87171';
+        ctx.font = `900 ${Math.max(10, Math.round(12.5 * s))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(Math.min(len - 9 * s, mid + rDial + 7 * s), -10 * s);
+        ctx.rotate(-angle);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = `900 ${Math.max(10, Math.round(12.5 * s))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('−', 0, 0);
+        ctx.restore();
+
+        // 圓形模擬指針錶頭（反向旋轉 -angle 保持永遠正立）
+        ctx.save();
+        ctx.translate(mid, 0);
+        ctx.rotate(-angle);
+
+        if (el.isOverloaded) {
+          const jx = Math.sin(clockTime * 45) * 1.8 * s;
+          ctx.translate(jx, 0);
+          const g = ctx.createRadialGradient(0, 0, 4 * s, 0, 0, 29 * s);
+          g.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+          g.addColorStop(1, 'rgba(244, 63, 94, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          safeArc(ctx, 0, 0, 29 * s);
+          ctx.fill();
+        }
+
+        // 錶殼底色與邊框
+        ctx.fillStyle = el.isOverloaded ? '#450a0a' : (isAm ? '#0c2238' : '#1b1438');
+        ctx.strokeStyle = el.isOverloaded
+          ? '#fb7185'
+          : (el.isReversed ? '#fbbf24' : (isAm ? '#38bdf8' : '#a78bfa'));
+        ctx.lineWidth = (el.isReversed || el.isOverloaded ? 2.8 : 2.3) * s;
+        ctx.beginPath();
+        safeArc(ctx, 0, 0, rDial);
+        ctx.fill();
+        ctx.stroke();
+
+        // 刻度弧線
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1.4 * s;
+        ctx.beginPath();
+        safeArc(ctx, 0, 5 * s, 12.5 * s, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+
+        // 左側反偏紅色擋針
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        safeArc(ctx, -11.5 * s, 1 * s, 1.8 * s);
+        ctx.fill();
+
+        // 錶面大寫字母 A / V
+        ctx.fillStyle = isAm ? '#7dd3fc' : '#ddd6fe';
+        ctx.font = `900 ${Math.max(10, Math.round(12.5 * s))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isAm ? 'A' : 'V', 0, 1.5 * s);
+
+        // 動態指針偏轉角 (-75° ~ +75°，反偏頂住 -88°，過載打到底 +82°)
+        let deg = -75;
+        if (el.isOverloaded) {
+          deg = 82;
+        } else if (el.isReversed) {
+          deg = -88;
+        } else {
+          const maxScale = isAm ? 5.0 : 24.0;
+          const ratio = Math.min(1.03, Math.max(0, safeNum(el.reading, 0) / maxScale));
+          deg = -75 + ratio * 150;
+        }
+        const rad = (deg - 90) * (Math.PI / 180);
+        const pivY = 7.5 * s;
+        const pLen = 14.5 * s;
+
+        ctx.strokeStyle = el.isOverloaded ? '#fb7185' : '#fbbf24';
+        ctx.lineWidth = 2.1 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, pivY);
+        ctx.lineTo(Math.cos(rad) * pLen, pivY + Math.sin(rad) * pLen);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        safeArc(ctx, 0, pivY, 2.3 * s);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 繪製流經此元件或導線的電荷粒子
+      drawFlowParticlesAlong(el, len, dt, s);
+
+      // 非導線元件兩端接腳圓點
+      if (el.type !== 'wire') {
+        const isMeter = el.type === 'ammeter' || el.type === 'voltmeter';
+        ctx.fillStyle = isMeter ? '#ef4444' : '#e2e8f0';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        safeArc(ctx, 0, 0, 4.0 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isMeter ? '#94a3b8' : '#e2e8f0';
+        ctx.beginPath();
+        safeArc(ctx, len, 0, 4.0 * s);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 顯示元件讀數膠囊與電錶反偏/過載診斷徽章（永遠水平正立）
+      if (uiOptions.showTags && el.type !== 'wire') {
+        const mid = len / 2;
+        ctx.save();
+        ctx.translate(mid, 0);
+        ctx.rotate(-angle);
+
+        let tagText = '';
+        let tagColor = '#e2e8f0';
+        let tagBg = 'rgba(15, 23, 42, 0.86)';
+        let tagBorder = 'rgba(71, 85, 105, 0.75)';
+        let offsetY = 27 * s;
+
+        if (el.type === 'battery') {
+          tagText = el.isShorted ? `🔥 ${fmtNum(el.voltage, 1)}V 短路過熱!` : `${fmtNum(el.voltage, 1)} V`;
+          tagColor = el.isShorted ? '#fecaca' : '#fde68a';
+          if (el.isShorted) { tagBg = 'rgba(127, 29, 29, 0.92)'; tagBorder = '#f87171'; }
+          offsetY = 27 * s;
+        } else if (el.type === 'resistor') {
+          tagText = `${fmtNum(el.resistance, 0)} Ω`;
+          tagColor = '#6ee7b7';
+          offsetY = 22 * s;
+        } else if (el.type === 'bulb') {
+          const pwr = Math.abs(safeNum(el.current * el.vDrop, 0));
+          tagText = pwr > 0.02 ? `${fmtNum(el.resistance, 0)}Ω · ${fmtNum(pwr, 1)}W` : `${fmtNum(el.resistance, 0)} Ω`;
+          tagColor = '#fef08a';
+          offsetY = 26 * s;
+        } else if (el.type === 'switch') {
+          if (el.isShorted) {
+            tagText = '⚠️ 短路通路 (點擊切斷)';
+            tagColor = '#fef08a';
+            tagBg = 'rgba(153, 27, 27, 0.92)';
+            tagBorder = '#fb7185';
+          } else {
+            tagText = el.closed ? '通路' : '斷路 (點擊閉合)';
+            tagColor = el.closed ? '#e9d5ff' : '#fbcfe8';
+          }
+          offsetY = 22 * s;
+        } else if (el.type === 'ammeter') {
+          const sign = el.reading > 0.001 ? '+' : '';
+          tagText = el.isOverloaded ? '🚨 過載 >15A!' : `${sign}${fmtNum(el.reading, 2)} A`;
+          tagColor = el.isOverloaded ? '#ffe4e6' : (el.isReversed ? '#fde68a' : '#7dd3fc');
+          if (el.isOverloaded) { tagBg = 'rgba(136, 19, 55, 0.94)'; tagBorder = '#fb7185'; }
+          offsetY = 29 * s;
+        } else if (el.type === 'voltmeter') {
+          const sign = el.reading > 0.001 ? '+' : '';
+          tagText = `${sign}${fmtNum(el.reading, 2)} V`;
+          tagColor = el.isReversed ? '#fde68a' : '#ddd6fe';
+          offsetY = 29 * s;
+        }
+
+        if (tagText) {
+          ctx.font = `700 ${Math.max(10, Math.round(11 * s))}px system-ui, "Microsoft JhengHei", sans-serif`;
+          const tw = ctx.measureText(tagText).width;
+          const bw = tw + 12 * s;
+          const bh = 18 * s;
+
+          ctx.fillStyle = tagBg;
+          ctx.strokeStyle = tagBorder;
+          ctx.lineWidth = 1.1;
+          drawRoundRect(ctx, -bw / 2, offsetY - bh / 2, bw, bh, 6 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = tagColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tagText, 0, offsetY + 0.5);
+        }
+
+        // 電錶正負極接反或過載時，於上方浮現醒目診斷小徽章
+        if ((el.type === 'ammeter' || el.type === 'voltmeter') && (el.isReversed || el.isOverloaded)) {
+          const warnTxt = el.isOverloaded ? '🚨 安培計過載燒毀風險！' : '⚠️ 正負極接反 (指針反偏)';
+          ctx.font = `800 ${Math.max(10, Math.round(10.5 * s))}px system-ui, "Microsoft JhengHei", sans-serif`;
+          const ww = ctx.measureText(warnTxt).width + 14 * s;
+          const wh = 18 * s;
+          const wy = -30 * s;
+
+          ctx.fillStyle = el.isOverloaded ? 'rgba(159, 18, 57, 0.95)' : 'rgba(146, 64, 14, 0.95)';
+          ctx.strokeStyle = el.isOverloaded ? '#fda4af' : '#fbbf24';
+          ctx.lineWidth = 1.3;
+          drawRoundRect(ctx, -ww / 2, wy - wh / 2, ww, wh, 9 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = el.isOverloaded ? '#ffe4e6' : '#fef3c7';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(warnTxt, 0, wy + 0.5);
+        }
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // 繪製 3 支路以上交會的藍白焊點圓點 (Junction Dot) 與節點電位標籤
+    function drawJunctionsAndNodeVoltages() {
+      const s = camera.zoom;
+
+      for (const [nk, deg] of circuitState.junctionDegrees.entries()) {
+        if (deg >= 3) {
+          const [gx, gy] = nk.split(',').map(Number);
+          const p = gridToScreen(gx, gy);
+
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx.beginPath();
+          safeArc(ctx, p.x, p.y, 8.2 * s);
+          ctx.fill();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.8 * s;
+          ctx.beginPath();
+          safeArc(ctx, p.x, p.y, 4.6 * s);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      if (uiOptions.showNodeV) {
+        ctx.font = `700 ${Math.max(9, Math.round(10 * s))}px Consolas, monospace`;
+        for (const [nk, v] of circuitState.nodeVoltages.entries()) {
+          if ((circuitState.junctionDegrees.get(nk) || 0) < 1) continue;
+          const [gx, gy] = nk.split(',').map(Number);
+          const p = gridToScreen(gx, gy);
+          const txt = `${fmtNum(v, 1)}V`;
+          const tw = ctx.measureText(txt).width + 8 * s;
+          const th = 15 * s;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 1;
+          drawRoundRect(ctx, p.x - tw / 2, p.y - 19 * s - th / 2, tw, th, 4 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#bae6fd';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(txt, p.x, p.y - 19 * s);
+        }
+      }
+    }
+
+    // 繪製拉線過程中的任意斜線動態預覽線（含格距與角度提示）
+    function drawWireDraftPreview() {
+      if (dragState.kind !== 'wireDraft') return;
+      const p1 = gridToScreen(dragState.x1, dragState.y1);
+      const p2 = gridToScreen(dragState.x2, dragState.y2);
+      const s = camera.zoom;
+
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3.4 * s;
+      ctx.setLineDash([7 * s, 6 * s]);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 顯示此斜線沿途將自動經過的整數格點預覽小點
+      const inner = getInnerGridPoints(dragState.x1, dragState.y1, dragState.x2, dragState.y2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+      for (const pt of inner) {
+        const sp = gridToScreen(pt.gx, pt.gy);
+        ctx.beginPath();
+        safeArc(ctx, sp.x, sp.y, 3.2 * s);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      safeArc(ctx, p1.x, p1.y, 5 * s);
+      ctx.fill();
+      ctx.beginPath();
+      safeArc(ctx, p2.x, p2.y, 5 * s);
+      ctx.fill();
+
+      const dgx = dragState.x2 - dragState.x1;
+      const dgy = dragState.y2 - dragState.y1;
+      const gDist = Math.hypot(dgx, dgy);
+      if (gDist > 0.1) {
+        let deg = Math.round(Math.atan2(-dgy, dgx) * (180 / Math.PI));
+        if (deg < 0) deg += 360;
+        const label = `長度 ${fmtNum(gDist, 1)} 格 · ${deg}°`;
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2 - 16 * s;
+
+        ctx.font = `700 ${Math.max(10, Math.round(11 * s))}px system-ui, sans-serif`;
+        const tw = ctx.measureText(label).width + 12 * s;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.2;
+        drawRoundRect(ctx, mx - tw / 2, my - 9 * s, tw, 18 * s, 6 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+      }
+      ctx.restore();
+    }
+
+    // 短路電池或過載安培計局部微火花與輕煙特效（不遮擋電路圖）
+    function updateAndDrawShortEffects(dt) {
+      if (circuitState.isShort || circuitState.isAmmeterOverload) {
+        for (const c of components) {
+          if (!c.isShorted) continue;
+          const p1 = gridToScreen(c.x1, c.y1);
+          const p2 = gridToScreen(c.x2, c.y2);
+          const cx = (p1.x + p2.x) / 2;
+          const cy = (p1.y + p2.y) / 2;
+
+          if (Math.random() < 0.42 && sparks.length < 45) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 45 + Math.random() * 85;
+            sparks.push({
+              x: cx + (Math.random() - 0.5) * 14,
+              y: cy + (Math.random() - 0.5) * 14,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 20,
+              life: 0.28 + Math.random() * 0.22,
+              maxLife: 0.5
+            });
+          }
+
+          if (Math.random() < 0.18 && smokes.length < 22) {
+            smokes.push({
+              x: cx + (Math.random() - 0.5) * 16,
+              y: cy - 10,
+              vx: (Math.random() - 0.5) * 18,
+              vy: -28 - Math.random() * 22,
+              r: 5 + Math.random() * 5,
+              life: 0.75,
+              maxLife: 0.75
+            });
+          }
+        }
+      }
+
+      for (let i = smokes.length - 1; i >= 0; i--) {
+        const sm = smokes[i];
+        sm.x += sm.vx * dt;
+        sm.y += sm.vy * dt;
+        sm.r += 12 * dt;
+        sm.life -= dt;
+        if (sm.life <= 0) {
+          smokes.splice(i, 1);
+          continue;
+        }
+        const alpha = Math.max(0, (sm.life / sm.maxLife) * 0.28);
+        ctx.fillStyle = `rgba(148, 163, 184, ${alpha})`;
+        ctx.beginPath();
+        safeArc(ctx, sm.x, sm.y, sm.r);
+        ctx.fill();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 180 * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const ratio = Math.max(0, sp.life / sp.maxLife);
+        ctx.strokeStyle = ratio > 0.5 ? '#fef08a' : '#f97316';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sp.x, sp.y);
+        ctx.lineTo(sp.x - sp.vx * 0.035, sp.y - sp.vy * 0.035);
+        ctx.stroke();
+      }
+    }
+
+    // 主動畫渲染迴圈（每幀檢查畫布尺寸並安全重繪）
+    function animateLoop(timestamp) {
+      checkAndSyncCanvasSize();
+
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
+      lastTimestamp = timestamp;
+      clockTime += dt;
+
+      ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+      drawGridAndSnapTarget();
+
+      // 先畫導線，再畫理化元件（讓元件壓在接點上方更清晰）
+      for (const w of wires) {
+        drawElement(w, dt);
+      }
+      for (const c of components) {
+        drawElement(c, dt);
+      }
+
+      drawJunctionsAndNodeVoltages();
+      drawWireDraftPreview();
+      updateAndDrawShortEffects(dt);
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    // ============================================================================
+    // 【十一、事件綁定與啟動初始化】
+    // ============================================================================
+    canvas.addEventListener('mousedown', handlePointerDown);
+    canvas.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    // 右鍵點擊快速刪除元件或導線（或取消拉線預覽）
+    canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (dragState.kind === 'wireDraft') {
+        dragState.kind = null;
+        return;
+      }
+      const pt = getLocalPointer(e);
+      const hit = pickElementAt(pt.x, pt.y, false);
+      if (hit) {
+        if (selectedItem && selectedItem.id === hit.item.id) selectedItem = null;
+        if (hit.kind === 'comp') components = components.filter(c => c.id !== hit.item.id);
+        else wires = wires.filter(w => w.id !== hit.item.id);
+        splitAndDedupeWires();
+        solveCircuitMNA();
+      }
+    });
+
+    // 滑鼠滾輪以游標為中心平順縮放
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const pt = getLocalPointer(e);
+      const oldStep = GRID * camera.zoom;
+      const worldGX = (pt.x - camera.x) / oldStep;
+      const worldGY = (pt.y - camera.y) / oldStep;
+
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      camera.zoom = Math.max(0.55, Math.min(1.45, safeNum(camera.zoom * factor, 1.0)));
+
+      const newStep = GRID * camera.zoom;
+      camera.x = safeNum(pt.x - worldGX * newStep, 120);
+      camera.y = safeNum(pt.y - worldGY * newStep, 80);
+    }, { passive: false });
+
+    // 觸控螢幕支援
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        e.preventDefault();
+        handlePointerDown(e);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        e.preventDefault();
+        handlePointerMove(e);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      handlePointerUp(e);
+    }, { passive: false });
+
+    // 鍵盤快捷鍵支援 (R 旋轉、Delete/Backspace 刪除、Esc 取消拉線、空白鍵平移)
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') {
+        spacePressed = true;
+      } else if (e.key === 'r' || e.key === 'R') {
+        rotateSelectedItem();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        deleteSelectedItem();
+      } else if (e.key === 'Escape') {
+        dragState.kind = null;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') spacePressed = false;
+    });
+
+    window.addEventListener('resize', checkAndSyncCanvasSize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => checkAndSyncCanvasSize());
+      ro.observe(canvasWrapper);
+    }
+
+    // 立即初始化並載入預設範本 1（斜線並聯＋安培計＆伏特計雙錶測量）
+    function initCircuitLab() {
+      checkAndSyncCanvasSize();
+      loadPreset(1);
+      requestAnimationFrame(animateLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initCircuitLab);
+    } else {
+      initCircuitLab();
+    }
+  </script>
+</body>
+</html>
