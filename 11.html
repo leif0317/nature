@@ -3,85 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>太陽系模擬｜3D動態光影版｜小粘製作</title>
+<title>太陽系模擬｜預設真實比例版｜小粘製作</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; width: 100%; height: 100%; font-family: "Microsoft JhengHei", sans-serif; }
-  /* 背景星空 */
-  body { background-image: url('https://upload.wikimedia.org/wikipedia/commons/8/89/HD.15.039.jpg'); background-size: cover; background-position: center; }
-  
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: #03050a;
+    overflow: hidden; width: 100%; height: 100%;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    touch-action: none;
+  }
+
+  canvas { display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  /* 頂部操作與比例尺提示 */
+  #top-hint {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.65); font-size: 13px;
+    pointer-events: none; z-index: 10; letter-spacing: 0.5px;
+    text-align: center; white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    background: rgba(10, 15, 28, 0.55);
+    padding: 5px 14px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s ease;
+  }
+  #top-hint.real-mode {
+    color: #ffd97d;
+    border-color: rgba(255, 200, 80, 0.4);
+    background: rgba(30, 22, 10, 0.72);
+  }
+
+  /* 左上角行星資訊卡 */
+  #info-card {
+    position: fixed; top: 52px; left: 20px; width: 260px;
+    background: rgba(12, 18, 30, 0.85);
+    border: 1px solid rgba(100, 170, 255, 0.35);
+    border-radius: 14px; padding: 14px 16px;
+    color: #eaeaea; z-index: 25;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    display: none;
+    animation: fadeIn 0.2s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #info-card .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding-bottom: 8px; margin-bottom: 10px;
+  }
+  #info-card h3 { margin: 0; font-size: 17px; color: #7fd6ff; letter-spacing: 1px; }
+  #info-close {
+    background: transparent; border: none; color: #aaa;
+    font-size: 18px; cursor: pointer; padding: 0 4px; min-width: auto;
+  }
+  #info-close:hover { color: #fff; background: transparent; transform: none; }
+  #info-card .meta { font-size: 12.5px; line-height: 1.7; color: #ccc; }
+  #info-card .meta span { color: #8ab4f8; font-weight: 600; }
+  #info-card .desc {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed rgba(255,255,255,0.12);
+    font-size: 12.5px; line-height: 1.55; color: #ddd;
+  }
+
   /* 右下角署名 */
   #credits {
     position: fixed; bottom: 10px; right: 15px;
-    color: rgba(255, 255, 255, 0.4); 
+    color: rgba(255, 255, 255, 0.45);
     font-size: 13px; pointer-events: none; z-index: 10;
     text-shadow: 0 1px 2px rgba(0,0,0,0.8); font-weight: 300;
   }
 
-  /* --- 控制面板樣式 --- */
+  /* 底部控制面板 */
   .controls {
-    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 12px; z-index: 20;
-    background: rgba(0, 0, 0, 0.6);
-    padding: 10px 20px;
-    border-radius: 40px;
-    border: 1px solid rgba(255,255,255,0.15);
-    backdrop-filter: blur(8px);
-    align-items: center; 
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; z-index: 20;
+    background: rgba(10, 14, 24, 0.75);
+    padding: 10px 18px; border-radius: 36px;
+    border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    max-width: 95vw; flex-wrap: wrap; justify-content: center;
   }
-  
-  .btn-group { display: flex; gap: 5px; align-items: center; }
-  .divider { width: 1px; height: 24px; background: rgba(255,255,255,0.3); margin: 0 5px; }
-  
+  .btn-group { display: flex; gap: 6px; align-items: center; }
+  .divider { width: 1px; height: 22px; background: rgba(255,255,255,0.25); margin: 0 4px; }
+
   button {
     background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fff; padding: 8px 16px; border-radius: 20px;
-    font-size: 14px; cursor: pointer; transition: all 0.2s ease; outline: none;
-    user-select: none; min-width: 40px; display: flex; align-items: center; justify-content: center;
-    white-space: nowrap; 
+    color: #fff; padding: 7px 14px; border-radius: 20px;
+    font-size: 13.5px; cursor: pointer; transition: all 0.2s ease; outline: none;
+    user-select: none; min-width: 38px;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap;
   }
-  button:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-2px); }
-  button:active { transform: scale(0.95) translateY(0); }
-  button.circle { border-radius: 50%; padding: 0; width: 36px; height: 36px; font-weight: bold; font-size: 18px; }
-  button.active { background: rgba(74, 163, 255, 0.6); border-color: #4aa3ff; box-shadow: 0 0 10px rgba(74, 163, 255, 0.4); }
-  #btn-reset:hover { background: rgba(255, 80, 80, 0.4); border-color: #ff5050; }
+  button:hover { background: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
+  button:active { transform: scale(0.95); }
+  button.circle { border-radius: 50%; padding: 0; width: 34px; height: 34px; font-weight: bold; font-size: 17px; }
+  button.active {
+    background: rgba(74, 163, 255, 0.6); border-color: #4aa3ff;
+    box-shadow: 0 0 10px rgba(74, 163, 255, 0.4);
+  }
+  /* 真實比例按鈕專屬琥珀金色高亮 */
+  #btn-real-scale.active {
+    background: rgba(235, 165, 45, 0.72);
+    border-color: #ffc857;
+    box-shadow: 0 0 12px rgba(255, 190, 70, 0.5);
+  }
+  #btn-reset:hover { background: rgba(255, 80, 80, 0.45); border-color: #ff5050; }
 
-  /* 滑動桿樣式 */
-  .slider-container { display: flex; align-items: center; margin: 0 8px; }
+  /* 滑桿樣式 */
+  .slider-container { display: flex; align-items: center; margin: 0 4px; }
   input[type=range] {
-    -webkit-appearance: none; appearance: none; width: 70px; height: 6px;
-    background: rgba(255, 255, 255, 0.2); border-radius: 3px; outline: none; transition: opacity .2s;
+    -webkit-appearance: none; appearance: none; width: 64px; height: 6px;
+    background: rgba(255, 255, 255, 0.22); border-radius: 3px; outline: none;
   }
   input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
-    background: #fff; cursor: pointer; border-radius: 50%; box-shadow: 0 0 5px rgba(0,0,0,0.5);
+    -webkit-appearance: none; appearance: none; width: 15px; height: 15px;
+    background: #fff; cursor: pointer; border-radius: 50%;
+    box-shadow: 0 0 5px rgba(0,0,0,0.5);
   }
   input[type=range]::-moz-range-thumb {
-    width: 16px; height: 16px; background: #fff; cursor: pointer;
-    border-radius: 50%; box-shadow: 0 0 5px rgba(0,0,0,0.5); border: none;
+    width: 15px; height: 15px; background: #fff; cursor: pointer;
+    border-radius: 50%; border: none;
   }
 
-  canvas { display: block; }
+  @media (max-width: 680px) {
+    .controls { bottom: 26px; padding: 8px 12px; border-radius: 22px; gap: 7px; }
+    .divider { display: none; }
+    button { padding: 6px 10px; font-size: 12.5px; }
+    #info-card { left: 12px; right: 12px; width: auto; top: 46px; }
+    #top-hint { font-size: 11px; max-width: 94vw; white-space: normal; }
+  }
 </style>
 </head>
 <body>
 
+<div id="top-hint" class="real-mode">📏 真實天文比例模式（1:1 物理大小與距離）‧ 對準行星光圈滾輪放大最高 120 倍觀察球體！</div>
+
+<!-- 天體百科資訊卡 -->
+<div id="info-card">
+  <div class="card-header">
+    <h3 id="info-title">地球</h3>
+    <button id="info-close" title="關閉">✕</button>
+  </div>
+  <div class="meta" id="info-meta"></div>
+  <div class="desc" id="info-desc"></div>
+</div>
+
 <div id="credits">小粘製作</div>
 
+<!-- 控制面板 -->
 <div class="controls">
   <div class="btn-group">
     <button id="btn-zoom-out" class="circle" title="縮小">－</button>
     <button id="btn-zoom-in" class="circle" title="放大">＋</button>
-    <button id="btn-reset" title="還原初始狀態">↺ 重置</button>
+    <button id="btn-reset" title="還原初始真實比例視角">↺ 重置</button>
   </div>
-  
+
   <div class="divider"></div>
 
   <div class="btn-group">
-    <button id="btn-comet" class="active" title="顯示/隱藏彗星">☄️</button>
-    <div class="slider-container" title="調整彗星大小">
+    <button id="btn-real-scale" class="active" title="點擊可切換為教學等距放大模式">📏 真實比例</button>
+    <button id="btn-comet" class="active" title="顯示/隱藏彗星">☄️ 彗星</button>
+    <div class="slider-container" title="調整彗星與雙彗尾大小">
       <input type="range" id="comet-size-slider" min="0.5" max="3.0" step="0.1" value="1">
     </div>
     <button id="btn-orbit" title="開始/暫停公轉">🪐 公轉</button>
+    <button id="btn-labels" class="active" title="顯示/隱藏天體名稱">🏷️ 名稱</button>
   </div>
 </div>
 
@@ -89,83 +179,397 @@
 
 <script>
 (function(){
+  // ==========================================
+  // 1. 集中參數設定與真實天文常數 (CONFIG)
+  // ==========================================
+  // 1 AU = 149,597,870 km，太陽半徑 = 696,340 km
+  // 設定 1 AU 為 180 世界座標單位，所有天體半徑與距離嚴格依照真實公里數換算
+  const REAL_AU_PX = 180;
+  const KM_PER_AU = 149597870;
+  const SUN_REAL_KM = 696340;
+
+  const CONFIG = {
+    SCHEMATIC_SUN_GLOW: 42,
+    SCHEMATIC_SUN_CORE: 9,
+    MIN_ORBIT_GAP: 36,
+    STAR_COUNT: 280,
+    ASTEROID_COUNT: 750,
+    ASTEROID_SPEED: 0.12,
+    SCALE_STEP: 1.4,
+    MIN_SCALE: 0.05,            // 縮小可看 30 AU 海王星完整軌道
+    MAX_SCALE: 120.0,           // 超高倍放大以近距離檢視真實比例下的微小行星
+    COMET_ECCENTRICITY: 0.88,
+    COMET_START_THETA: Math.PI * 1.8,
+    COMET_END_THETA: Math.PI * 0.2,
+    COMET_SPEED_FACTOR: 0.24
+  };
+
   const canvas = document.getElementById('cv');
   const ctx = canvas.getContext('2d');
-  
-  // DOM 元素
+  const topHint = document.getElementById('top-hint');
+
+  // UI DOM
+  const btnRealScale = document.getElementById('btn-real-scale');
   const btnComet = document.getElementById('btn-comet');
   const btnOrbit = document.getElementById('btn-orbit');
+  const btnLabels = document.getElementById('btn-labels');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnReset = document.getElementById('btn-reset');
   const cometSizeSlider = document.getElementById('comet-size-slider');
 
+  const infoCard = document.getElementById('info-card');
+  const infoTitle = document.getElementById('info-title');
+  const infoMeta = document.getElementById('info-meta');
+  const infoDesc = document.getElementById('info-desc');
+  const infoClose = document.getElementById('info-close');
+
+  // 畫布與相機狀態
   let w = 0, h = 0, cx = 0, cy = 0;
-  
-  // 視圖控制變數
-  let scale = 1.0;          
-  const SCALE_STEP = 0.2;   
-  const MIN_SCALE = 0.4;    
-  const MAX_SCALE = 2.5;    
+  let scale = 1.0, targetScale = 1.0;
+  let panX = 0, panY = 0;
+  let isAnimatingCamera = false;
+  let hasInitializedCamera = false;
 
-  // 狀態控制變數
+  // --- 核心修改：預設開啟真實比例 (isRealScale = true, realBlend = 1.0) ---
+  let isRealScale = true;
+  let realBlend = 1.0;
+
+  // 模擬開關狀態
   let isCometVisible = true;
-  let isOrbiting = false; 
+  let isOrbiting = false;
+  let showLabels = true;
   let cometScale = 1.0;
+  let selectedBody = null;
 
-  // --- 全新設計：3D 漸層行星數據 ---
-  // 不再依賴外部圖片，改用高光(light)與暗部(dark)顏色來繪製立體球體
+  // 計算真實比例預設黃金視野倍率（可同時看到內太陽系四行星 + 木星 + 土星）
+  function getDefaultRealScale() {
+    if (w === 0 || h === 0) return 0.25;
+    const fitSaturn = (Math.min(w, h) * 0.44) / (10.2 * REAL_AU_PX);
+    return Math.max(CONFIG.MIN_SCALE, Math.min(1.2, fitSaturn));
+  }
+
+  // 太陽百科資料
+  const sunInfo = {
+    name: '太陽 (Sun)',
+    type: 'G型主序星（黃矮星）',
+    auText: '0 AU（太陽系中心）',
+    diameter: '約 139.27 萬公里（地球的 109 倍）',
+    temp: '表面約 5,500°C / 核心約 1,500 萬°C',
+    desc: '太陽佔太陽系總質量約 99.86%。在目前的「真實比例」畫面下，太陽直徑僅約 0.0093 AU，能直觀體會宇宙空間有多麼空曠！'
+  };
+
+  // 八大行星資料
   const planetsData = [
-    { name: '水星', size: 2.5, speed: 0.040, angle: 0, light: '#b3b3b3', dark: '#333333' },
-    { name: '金星', size: 4.0, speed: 0.025, angle: 0, light: '#f2d08a', dark: '#8a6d2b' },
-    { name: '地球', size: 4.2, speed: 0.020, angle: 0, light: '#6bafff', dark: '#002b70' },
-    { name: '火星', size: 3.0, speed: 0.016, angle: 0, light: '#ff8966', dark: '#8a2200' },
-    { name: '木星', size: 10.0, speed: 0.008, angle: 0, light: '#e8cd97', dark: '#705930' },
-    { name: '土星', size: 8.5, speed: 0.006, angle: 0, light: '#e3d091', dark: '#6e5f30' },
-    { name: '天王星', size: 6.0, speed: 0.004, angle: 0, light: '#a8e7ff', dark: '#247399' },
-    { name: '海王星', size: 5.8, speed: 0.003, angle: 0, light: '#6b89ff', dark: '#162a7a' }
+    {
+      name: '水星', size: 2.6, au: 0.387, radiusKm: 2439.7, speed: 2.40, angle: 0,
+      light: '#cfcfcf', dark: '#3a3a3a',
+      type: '類地行星', period: '約 88 地球日', temp: '-173°C ~ 427°C',
+      desc: '距離太陽最近（0.39 AU）、體積最小的行星。因幾乎沒有大氣層保溫，日夜溫差為八大行星之冠。'
+    },
+    {
+      name: '金星', size: 4.1, au: 0.723, radiusKm: 6051.8, speed: 1.50, angle: 0,
+      light: '#f5d796', dark: '#8a6b28',
+      type: '類地行星', period: '約 225 地球日', temp: '平均約 464°C',
+      desc: '距離太陽約 0.72 AU，大小與地球最接近（半徑約地球 95%），濃厚的二氧化碳大氣層使其成為表面最熱的行星。'
+    },
+    {
+      name: '地球', size: 4.3, au: 1.000, radiusKm: 6371.0, speed: 1.20, angle: 0,
+      light: '#6bc1ff', dark: '#0b2e6b',
+      type: '類地行星', period: '約 365.25 日', temp: '平均約 15°C',
+      desc: '日地平均距離定義為「1 天文單位 (1 AU ≈ 1.5 億公里)」，直徑約為太陽的 1/109。'
+    },
+    {
+      name: '火星', size: 3.2, au: 1.524, radiusKm: 3389.5, speed: 0.96, angle: 0,
+      light: '#ff8e6b', dark: '#822204',
+      type: '類地行星', period: '約 687 地球日', temp: '平均約 -63°C',
+      desc: '距離太陽約 1.52 AU，直徑約為地球的一半，地表富含氧化鐵而呈橘紅色。'
+    },
+    {
+      name: '木星', size: 10.5, au: 5.203, radiusKm: 69911, speed: 0.48, angle: 0,
+      light: '#edd4a4', dark: '#6e552b', hasBands: true,
+      type: '氣態巨行星', period: '約 11.86 地球年', temp: '雲頂約 -110°C',
+      desc: '距離太陽高達 5.2 AU（火星的 3.4 倍遠）！直徑約為地球的 11 倍、太陽的 1/10，是太陽系最大的行星。'
+    },
+    {
+      name: '土星', size: 8.8, au: 9.537, radiusKm: 58232, speed: 0.36, angle: 0,
+      light: '#ebda9d', dark: '#6e5e2e', hasRing: true,
+      type: '氣態巨行星', period: '約 29.45 地球年', temp: '雲頂約 -140°C',
+      desc: '距離太陽約 9.54 AU，直徑約地球的 9.1 倍，擁有壯觀的冰晶星環系統，平均密度比水還低。'
+    },
+    {
+      name: '天王星', size: 6.2, au: 19.191, radiusKm: 25362, speed: 0.24, angle: 0,
+      light: '#b0ecff', dark: '#216e91',
+      type: '冰巨行星', period: '約 84 地球年', temp: '雲頂約 -195°C',
+      desc: '距離太陽拉遠至 19.2 AU（土星的兩倍遠），直徑約地球 4 倍，自轉軸傾斜約 98 度。'
+    },
+    {
+      name: '海王星', size: 6.0, au: 30.069, radiusKm: 24622, speed: 0.18, angle: 0,
+      light: '#708fff', dark: '#152978',
+      type: '冰巨行星', period: '約 164.8 地球年', temp: '雲頂約 -200°C',
+      desc: '距離太陽高達 30.07 AU（約 45 億公里），請縮小畫面即可在最外圈找到它的軌道。'
+    }
   ];
 
-  // 小行星帶數據
-  const asteroids = [];
-  const ASTEROID_COUNT = 800;
-  let asteroidAngleOffset = 0; 
-  
-  function initAsteroids() {
-    asteroids.length = 0;
-    for(let i=0; i<ASTEROID_COUNT; i++) {
-      asteroids.push({
-        angle: Math.random() * Math.PI * 2,
-        rFactor: Math.random(), 
-        size: Math.random() * 1.5 + 0.5, 
-        opacity: Math.random() * 0.5 + 0.3
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  // ==========================================
+  // 2. 離線星空背景 & 批次小行星帶初始化
+  // ==========================================
+  const stars = [];
+  function initStars() {
+    stars.length = 0;
+    for (let i = 0; i < CONFIG.STAR_COUNT; i++) {
+      stars.push({
+        xRatio: Math.random(),
+        yRatio: Math.random(),
+        r: Math.random() * 1.3 + 0.3,
+        baseAlpha: Math.random() * 0.6 + 0.25,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: Math.random() * 2 + 0.8
       });
     }
   }
+
+  const asteroidGroups = [
+    { alpha: 0.32, items: [] },
+    { alpha: 0.55, items: [] },
+    { alpha: 0.80, items: [] }
+  ];
+  let asteroidAngleOffset = 0;
+
+  function initAsteroids() {
+    asteroidGroups.forEach(g => g.items.length = 0);
+    for (let i = 0; i < CONFIG.ASTEROID_COUNT; i++) {
+      const groupIdx = i % 3;
+      asteroidGroups[groupIdx].items.push({
+        angle: Math.random() * Math.PI * 2,
+        rFactor: Math.random(),
+        size: Math.random() * 1.4 + 0.6
+      });
+    }
+  }
+
+  initStars();
   initAsteroids();
 
-  // 彗星軌道參數
-  const startTheta = Math.PI * 1.8; 
-  const endTheta = Math.PI * 0.2;   
-  let theta = startTheta; 
-  const e = 0.88; 
+  let theta = CONFIG.COMET_START_THETA;
 
-  // --- 事件綁定 ---
-  btnZoomIn.addEventListener('click', () => { scale = Math.min(scale + SCALE_STEP, MAX_SCALE); });
-  btnZoomOut.addEventListener('click', () => { scale = Math.max(scale - SCALE_STEP, MIN_SCALE); });
+  // ==========================================
+  // 3. 座標轉換與視角縮放工具
+  // ==========================================
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - cx - panX) / scale + cx,
+      y: (sy - cy - panY) / scale + cy
+    };
+  }
+
+  function zoomAt(newScale, pivotX, pivotY) {
+    isAnimatingCamera = false;
+    const clamped = Math.min(Math.max(newScale, CONFIG.MIN_SCALE), CONFIG.MAX_SCALE);
+    const worldBefore = screenToWorld(pivotX, pivotY);
+    scale = clamped;
+    targetScale = clamped;
+    panX = pivotX - cx - (worldBefore.x - cx) * scale;
+    panY = pivotY - cy - (worldBefore.y - cy) * scale;
+  }
+
+  // ==========================================
+  // 4. 互動事件：拖曳、滾輪、雙指觸控、點擊百科
+  // ==========================================
+  let isDragging = false;
+  let dragStartX = 0, dragStartY = 0;
+  let panStartX = 0, panStartY = 0;
+  let pointerMovedDist = 0;
+
+  canvas.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    isAnimatingCamera = false;
+    pointerMovedDist = 0;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    panStartX = panX;
+    panStartY = panY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    pointerMovedDist = Math.hypot(dx, dy);
+    panX = panStartX + dx;
+    panY = panStartY + dy;
+  });
+
+  window.addEventListener('mouseup', (e) => {
+    if (isDragging && pointerMovedDist < 6) {
+      handleCanvasTap(e.clientX, e.clientY);
+    }
+    isDragging = false;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const zoomFactor = e.deltaY < 0 ? 1.16 : 0.86;
+    zoomAt(scale * zoomFactor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  let lastPinchDist = 0;
+  canvas.addEventListener('touchstart', (e) => {
+    isAnimatingCamera = false;
+    if (e.touches.length === 1) {
+      isDragging = true;
+      pointerMovedDist = 0;
+      dragStartX = e.touches[0].clientX;
+      dragStartY = e.touches[0].clientY;
+      panStartX = panX;
+      panStartY = panY;
+    } else if (e.touches.length === 2) {
+      isDragging = false;
+      lastPinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1 && isDragging) {
+      const dx = e.touches[0].clientX - dragStartX;
+      const dy = e.touches[0].clientY - dragStartY;
+      pointerMovedDist = Math.hypot(dx, dy);
+      panX = panStartX + dx;
+      panY = panStartY + dy;
+    } else if (e.touches.length === 2) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      if (lastPinchDist > 0) {
+        zoomAt(scale * (dist / lastPinchDist), midX, midY);
+      }
+      lastPinchDist = dist;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', (e) => {
+    if (isDragging && pointerMovedDist < 8 && e.changedTouches.length === 1) {
+      handleCanvasTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }
+    if (e.touches.length === 0) {
+      isDragging = false;
+      lastPinchDist = 0;
+    }
+  });
+
+  function handleCanvasTap(clientX, clientY) {
+    const worldPt = screenToWorld(clientX, clientY);
+
+    for (let p of planetsData) {
+      if (p.currentX === undefined) continue;
+      const hitRadius = Math.max(p.currentRenderSize + 6 / scale, 11 / scale);
+      if (Math.hypot(worldPt.x - p.currentX, worldPt.y - p.currentY) <= hitRadius) {
+        selectedBody = p;
+        showInfoCard(p, false);
+        return;
+      }
+    }
+
+    const sunHitR = Math.max(currentSunCoreRadius + 6 / scale, 14 / scale);
+    if (Math.hypot(worldPt.x - cx, worldPt.y - cy) <= sunHitR) {
+      selectedBody = 'sun';
+      showInfoCard(sunInfo, true);
+      return;
+    }
+
+    selectedBody = null;
+    infoCard.style.display = 'none';
+  }
+
+  function showInfoCard(data, isSun) {
+    infoTitle.textContent = data.name;
+    if (isSun) {
+      infoMeta.innerHTML = `
+        <div><span>分類：</span>${data.type}</div>
+        <div><span>位置：</span>${data.auText}</div>
+        <div><span>真實直徑：</span>${data.diameter}</div>
+        <div><span>溫度：</span>${data.temp}</div>
+      `;
+    } else {
+      const diameterKm = Math.round(data.radiusKm * 2).toLocaleString();
+      infoMeta.innerHTML = `
+        <div><span>分類：</span>${data.type}</div>
+        <div><span>平均日距：</span>${data.au} AU</div>
+        <div><span>真實直徑：</span>約 ${diameterKm} 公里</div>
+        <div><span>公轉週期：</span>${data.period}</div>
+      `;
+    }
+    infoDesc.textContent = data.desc;
+    infoCard.style.display = 'block';
+  }
+
+  infoClose.addEventListener('click', () => {
+    selectedBody = null;
+    infoCard.style.display = 'none';
+  });
+
+  // ==========================================
+  // 5. 控制面板按鈕事件（預設為真實比例，重置亦回到真實比例）
+  // ==========================================
+  function updateHintBanner() {
+    if (isRealScale) {
+      topHint.textContent = '📏 真實天文比例模式（1:1 物理大小與距離）‧ 對準行星光圈滾輪放大最高 120 倍觀察球體！';
+      topHint.classList.add('real-mode');
+    } else {
+      topHint.textContent = '💡 教學等距比例模式 ‧ 行星放大且等距排列 ‧ 點擊「📏 真實比例」可切回物理尺度';
+      topHint.classList.remove('real-mode');
+    }
+  }
+
+  btnRealScale.addEventListener('click', () => {
+    isRealScale = !isRealScale;
+    btnRealScale.classList.toggle('active', isRealScale);
+    updateHintBanner();
+
+    isAnimatingCamera = true;
+    targetScale = isRealScale ? getDefaultRealScale() : 1.0;
+  });
+
+  btnZoomIn.addEventListener('click', () => zoomAt(scale * CONFIG.SCALE_STEP, cx, cy));
+  btnZoomOut.addEventListener('click', () => zoomAt(scale / CONFIG.SCALE_STEP, cx, cy));
   cometSizeSlider.addEventListener('input', (e) => { cometScale = parseFloat(e.target.value); });
 
   btnReset.addEventListener('click', () => {
-    scale = 1.0;
-    theta = startTheta;
+    // 重置回預設的「真實比例」狀態
+    isRealScale = true;
+    realBlend = 1.0;
+    btnRealScale.classList.add('active');
+    updateHintBanner();
+
+    isAnimatingCamera = false;
+    scale = getDefaultRealScale();
+    targetScale = scale;
+    panX = 0;
+    panY = 0;
+    theta = CONFIG.COMET_START_THETA;
     planetsData.forEach(p => p.angle = 0);
     asteroidAngleOffset = 0;
     isOrbiting = false;
     btnOrbit.classList.remove('active');
     isCometVisible = true;
     btnComet.classList.add('active');
+    showLabels = true;
+    btnLabels.classList.add('active');
     cometScale = 1.0;
     cometSizeSlider.value = "1";
+    selectedBody = null;
+    infoCard.style.display = 'none';
   });
 
   btnComet.addEventListener('click', () => {
@@ -176,6 +580,11 @@
   btnOrbit.addEventListener('click', () => {
     isOrbiting = !isOrbiting;
     btnOrbit.classList.toggle('active', isOrbiting);
+  });
+
+  btnLabels.addEventListener('click', () => {
+    showLabels = !showLabels;
+    btnLabels.classList.toggle('active', showLabels);
   });
 
   function resize() {
@@ -189,148 +598,359 @@
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 初次載入完成視窗尺寸計算後，直接套用真實比例黃金視野倍率
+    if (!hasInitializedCamera && w > 0 && h > 0) {
+      scale = getDefaultRealScale();
+      targetScale = scale;
+      hasInitializedCamera = true;
+    }
   }
 
-  function draw() {
-    if (w === 0 || h === 0) { requestAnimationFrame(draw); return; }
+  // ==========================================
+  // 6. 行星細節繪製函式
+  // ==========================================
+  function drawPlanetSphere(p, x, y, r) {
+    if (r * scale < 0.6) {
+      ctx.fillStyle = p.light;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(r, 0.75 / scale), 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    const angleToSun = Math.atan2(cy - y, cx - x);
+    const hx = x + Math.cos(angleToSun) * (r * 0.38);
+    const hy = y + Math.sin(angleToSun) * (r * 0.38);
+
+    const grad = ctx.createRadialGradient(hx, hy, r * 0.05, x, y, r);
+    grad.addColorStop(0, p.light);
+    grad.addColorStop(1, p.dark);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+    if (p.hasBands && r * scale > 3) {
+      const bands = [
+        { offset: -0.55, h: 0.16, color: 'rgba(130, 82, 38, 0.42)' },
+        { offset: -0.20, h: 0.20, color: 'rgba(165, 105, 55, 0.45)' },
+        { offset:  0.18, h: 0.16, color: 'rgba(120, 75, 35, 0.40)' },
+        { offset:  0.50, h: 0.14, color: 'rgba(145, 95, 50, 0.35)' }
+      ];
+      for (let b of bands) {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(x - r, y + r * b.offset, r * 2, r * b.h);
+      }
+      ctx.fillStyle = 'rgba(195, 85, 50, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(x + r * 0.28, y + r * 0.26, r * 0.22, r * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const shadowGrad = ctx.createRadialGradient(hx, hy, r * 0.2, x, y, r * 1.05);
+      shadowGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      shadowGrad.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = shadowGrad;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+
+    ctx.restore();
+  }
+
+  function drawSaturnRing(x, y, radius, half) {
+    if (radius * scale < 0.8) return;
+    const tilt = -0.35;
+    const startA = half === 'back' ? Math.PI : 0;
+    const endA = half === 'back' ? Math.PI * 2 : Math.PI;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+
+    ctx.strokeStyle = 'rgba(218, 198, 145, 0.55)';
+    ctx.lineWidth = radius * 0.22;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 2.15, radius * 0.68, 0, startA, endA);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(242, 224, 172, 0.78)';
+    ctx.lineWidth = radius * 0.30;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 1.68, radius * 0.52, 0, startA, endA);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ==========================================
+  // 7. 主繪圖迴圈
+  // ==========================================
+  let lastTime = performance.now();
+  let currentSunCoreRadius = REAL_AU_PX * (SUN_REAL_KM / KM_PER_AU);
+
+  function draw(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (w === 0 || h === 0) {
+      requestAnimationFrame(draw);
+      return;
+    }
+
+    const targetBlend = isRealScale ? 1.0 : 0.0;
+    realBlend += (targetBlend - realBlend) * Math.min(1, dt * 5.5);
+    if (Math.abs(targetBlend - realBlend) < 0.0005) realBlend = targetBlend;
+
+    if (isAnimatingCamera) {
+      scale += (targetScale - scale) * Math.min(1, dt * 5.5);
+      panX += (0 - panX) * Math.min(1, dt * 5.5);
+      panY += (0 - panY) * Math.min(1, dt * 5.5);
+      if (Math.abs(targetScale - scale) < 0.002 && Math.hypot(panX, panY) < 0.5) {
+        scale = targetScale;
+        panX = 0;
+        panY = 0;
+        isAnimatingCamera = false;
+      }
+    }
 
     ctx.clearRect(0, 0, w, h);
 
-    // 縮放矩陣
+    // --- A. 離線閃爍星空背景 ---
+    const timeSec = now * 0.001;
+    ctx.fillStyle = '#ffffff';
+    for (let s of stars) {
+      const twinkle = 0.65 + 0.35 * Math.sin(timeSec * s.twinkleSpeed + s.phase);
+      ctx.globalAlpha = s.baseAlpha * twinkle;
+      ctx.beginPath();
+      ctx.arc(s.xRatio * w, s.yRatio * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // --- B. 相機矩陣 ---
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(cx + panX, cy + panY);
     ctx.scale(scale, scale);
     ctx.translate(-cx, -cy);
 
-    const sunRadius = 45;
-    const maxRadius = Math.min(w, h) / 2;
-    const gap = Math.max(35, (maxRadius - sunRadius - 20) / planetsData.length);
+    // --- C. 太陽繪製（1:1 物理半徑 vs 教學半徑）---
+    const sunRealRadiusPx = REAL_AU_PX * (SUN_REAL_KM / KM_PER_AU); // 約 0.838 px
+    currentSunCoreRadius = lerp(CONFIG.SCHEMATIC_SUN_CORE, sunRealRadiusPx, realBlend);
+    const currentSunGlowRadius = lerp(CONFIG.SCHEMATIC_SUN_GLOW + 8, Math.max(sunRealRadiusPx * 5.5, 11 / scale), realBlend);
 
-    // 畫太陽
-    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, sunRadius + 5);
-    g.addColorStop(0, 'rgba(255, 240, 150, 1)');
-    g.addColorStop(0.2, 'rgba(255, 200, 50, 0.9)');
-    g.addColorStop(1, 'rgba(255, 100, 0, 0)');
-    ctx.fillStyle = g;
+    const sunGlow = ctx.createRadialGradient(cx, cy, currentSunCoreRadius * 0.4, cx, cy, currentSunGlowRadius);
+    sunGlow.addColorStop(0, 'rgba(255, 248, 180, 0.95)');
+    sunGlow.addColorStop(0.25, 'rgba(255, 200, 50, 0.75)');
+    sunGlow.addColorStop(1, 'rgba(255, 100, 0, 0)');
+    ctx.fillStyle = sunGlow;
     ctx.beginPath();
-    ctx.arc(cx, cy, sunRadius + 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fffab0';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+    ctx.arc(cx, cy, currentSunGlowRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // 畫軌道線 & 行星
+    ctx.fillStyle = '#fffce0';
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(currentSunCoreRadius, 1.3 / scale), 0, Math.PI * 2);
+    ctx.fill();
+
+    if (selectedBody === 'sun') {
+      ctx.strokeStyle = 'rgba(127, 214, 255, 0.85)';
+      ctx.lineWidth = 1.5 / scale;
+      ctx.setLineDash([4 / scale, 4 / scale]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, currentSunCoreRadius + 10 / scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // --- D. 行星軌道、小行星帶與八大行星 ---
+    const maxSchematicRadius = Math.min(w, h) / 2;
+    const schematicGap = Math.max(CONFIG.MIN_ORBIT_GAP, (maxSchematicRadius - CONFIG.SCHEMATIC_SUN_GLOW - 20) / planetsData.length);
+
+    const marsSchematicR = CONFIG.SCHEMATIC_SUN_GLOW + 22 + (3 * schematicGap);
+    const beltStartR = lerp(marsSchematicR + schematicGap * 0.28, 2.2 * REAL_AU_PX, realBlend);
+    const beltWidth = lerp(schematicGap * 0.44, 1.0 * REAL_AU_PX, realBlend);
+
+    ctx.fillStyle = '#9aa0a6';
+    const astDotSize = lerp(1.0, 1.25 / Math.sqrt(scale), realBlend);
+    for (let group of asteroidGroups) {
+      ctx.globalAlpha = group.alpha;
+      ctx.beginPath();
+      for (let a of group.items) {
+        const curA = a.angle + asteroidAngleOffset;
+        const r = beltStartR + a.rFactor * beltWidth;
+        const ax = cx + r * Math.cos(curA);
+        const ay = cy + r * Math.sin(curA);
+        const s = a.size * astDotSize;
+        ctx.rect(ax, ay, s, s);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+
     for (let i = 0; i < planetsData.length; i++) {
       const p = planetsData[i];
-      const orbitR = sunRadius + 20 + (i * gap);
 
-      // 畫軌道線
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 1 / scale; 
+      const schematicOrbitR = CONFIG.SCHEMATIC_SUN_GLOW + 22 + (i * schematicGap);
+      const realOrbitR = p.au * REAL_AU_PX;
+      const orbitR = lerp(schematicOrbitR, realOrbitR, realBlend);
+
+      const realPlanetRadiusPx = REAL_AU_PX * (p.radiusKm / KM_PER_AU);
+      const renderSize = lerp(p.size, realPlanetRadiusPx, realBlend);
+      p.currentRenderSize = renderSize;
+
+      // 軌道線
+      ctx.strokeStyle = (selectedBody === p)
+        ? 'rgba(127, 214, 255, 0.48)'
+        : (realBlend > 0.5 ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.09)');
+      ctx.lineWidth = 1 / scale;
       ctx.beginPath();
       ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 小行星帶
-      if (i === 3) {
-        const rStart = orbitR + gap * 0.3;
-        const rEnd = orbitR + gap * 0.7;
-        const beltWidth = rEnd - rStart;
+      const planetX = cx + orbitR * Math.cos(p.angle);
+      const planetY = cy + orbitR * Math.sin(p.angle);
+      p.currentX = planetX;
+      p.currentY = planetY;
 
-        ctx.fillStyle = '#888';
-        for (let a of asteroids) {
-          const currentA = a.angle + asteroidAngleOffset;
-          const r = rStart + a.rFactor * beltWidth;
-          const ax = cx + r * Math.cos(currentA);
-          const ay = cy + r * Math.sin(currentA);
-
-          ctx.globalAlpha = a.opacity;
-          ctx.beginPath();
-          ctx.arc(ax, ay, a.size, 0, Math.PI*2);
-          ctx.fill();
-        }
+      // 真實比例下若行星本體在螢幕上小於 3.5px，繪製微縮定位輔助光圈（放大後光圈自動淡出消失，露出真實球體）
+      if (realBlend > 0.3 && renderSize * scale < 3.5) {
+        ctx.strokeStyle = p.light;
+        ctx.globalAlpha = 0.55 * realBlend;
+        ctx.lineWidth = 1.1 / scale;
+        ctx.beginPath();
+        ctx.arc(planetX, planetY, 5.5 / scale, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.globalAlpha = 1.0;
       }
 
-      // --- 動態光影 3D 繪製行星 ---
-      const planetX = cx + orbitR * Math.cos(p.angle);
-      const planetY = cy + orbitR * Math.sin(p.angle);
+      if (p.hasRing) drawSaturnRing(planetX, planetY, renderSize, 'back');
+      drawPlanetSphere(p, planetX, planetY, renderSize);
+      if (p.hasRing) drawSaturnRing(planetX, planetY, renderSize, 'front');
 
-      // 計算從行星指向太陽的角度 (光源方向)
-      const angleToSun = Math.atan2(cy - planetY, cx - planetX);
-      
-      // 光暈高光點會往太陽的方向偏移
-      const highlightX = planetX + Math.cos(angleToSun) * (p.size * 0.4);
-      const highlightY = planetY + Math.sin(angleToSun) * (p.size * 0.4);
+      if (selectedBody === p) {
+        ctx.strokeStyle = '#7fd6ff';
+        ctx.lineWidth = 1.5 / scale;
+        ctx.beginPath();
+        ctx.arc(planetX, planetY, Math.max(renderSize, 4 / scale) + 5 / scale, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
-      // 建立 3D 徑向漸層
-      const planetGrad = ctx.createRadialGradient(
-        highlightX, highlightY, 0,           // 亮點起點
-        planetX, planetY, p.size             // 球體邊緣暗點
-      );
-      planetGrad.addColorStop(0, p.light);   // 亮面顏色
-      planetGrad.addColorStop(1, p.dark);    // 暗面顏色
+      if (showLabels) {
+        const screenOrbitR = orbitR * scale;
+        let labelAlpha = 0.80;
+        if (realBlend > 0.5 && i < 4 && screenOrbitR < 26) {
+          labelAlpha = Math.max(0, (screenOrbitR - 10) / 16) * 0.80;
+        }
 
-      ctx.fillStyle = planetGrad;
-      ctx.beginPath();
-      ctx.arc(planetX, planetY, p.size, 0, Math.PI * 2);
-      ctx.fill();
+        if (labelAlpha > 0.05) {
+          const fontSize = 11.5 / scale;
+          ctx.font = `${fontSize}px "Microsoft JhengHei", sans-serif`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${labelAlpha})`;
+          ctx.textAlign = 'center';
+          const visualR = Math.max(p.hasRing ? renderSize * 1.45 : renderSize, 5.5 / scale);
+          const labelText = realBlend > 0.5 ? `${p.name} (${p.au} AU)` : p.name;
+          ctx.fillText(labelText, planetX, planetY + visualR + fontSize + 2 / scale);
+        }
+      }
 
-      // 公轉更新
-      if (isOrbiting) p.angle -= p.speed;
+      if (isOrbiting) {
+        p.angle = (p.angle - p.speed * dt) % (Math.PI * 2);
+      }
     }
 
-    if (isOrbiting) asteroidAngleOffset -= 0.002;
+    if (isOrbiting) {
+      asteroidAngleOffset = (asteroidAngleOffset - CONFIG.ASTEROID_SPEED * dt) % (Math.PI * 2);
+    }
 
-    // 畫彗星
+    // --- E. 雙尾彗星 ---
     if (isCometVisible) {
-      const perihelionDist = sunRadius + 15;
+      const e = CONFIG.COMET_ECCENTRICITY;
+      const schematicPerihelion = CONFIG.SCHEMATIC_SUN_GLOW + 15;
+      const realPerihelion = 0.586 * REAL_AU_PX;
+      const perihelionDist = lerp(schematicPerihelion, realPerihelion, realBlend);
+
       const a = perihelionDist / (1 - e);
-      const r_comet = (a * (1 - e * e)) / (1 - e * Math.cos(theta)); 
-      
-      const x = cx + r_comet * Math.cos(theta);
-      const y = cy + r_comet * Math.sin(theta);
-      
+      const rComet = (a * (1 - e * e)) / (1 - e * Math.cos(theta));
+
+      const x = cx + rComet * Math.cos(theta);
+      const y = cy + rComet * Math.sin(theta);
+
       const dx = x - cx;
       const dy = y - cy;
-      const safeDist = Math.max(Math.sqrt(dx*dx + dy*dy), 1);
+      const safeDist = Math.max(Math.hypot(dx, dy), 1);
 
-      const baseTailWidth = 2.5;
-      const baseNucleusSize = 2.5;
-      const baseTailLen = Math.min(60, 1200 / safeDist);
-      const tailLen = baseTailLen * cometScale; 
+      const ux = dx / safeDist;
+      const uy = dy / safeDist;
+      const lagX = -uy;
+      const lagY = ux;
 
-      const tx = x + (dx / safeDist) * tailLen;
-      const ty = y + (dy / safeDist) * tailLen;
-      
-      const grad = ctx.createLinearGradient(x, y, tx, ty);
-      grad.addColorStop(0, 'rgba(200, 230, 255, 0.9)');
-      grad.addColorStop(1, 'rgba(200, 230, 255, 0)');
-      
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = (baseTailWidth * cometScale) / scale; 
+      const invScaleCompensation = lerp(1.0, 1 / Math.pow(scale, 0.55), realBlend);
+      const baseNucleusSize = 2.5 * cometScale * invScaleCompensation;
+      const tailRefDist = lerp(1300, 1800, realBlend);
+      const baseTailLen = Math.min(75, tailRefDist / safeDist) * cometScale * invScaleCompensation;
+
+      // 1. 彎曲塵埃尾
+      const dustEndX = x + (ux * 0.82 + lagX * 0.42) * (baseTailLen * 0.92);
+      const dustEndY = y + (uy * 0.82 + lagY * 0.42) * (baseTailLen * 0.92);
+      const dustCtrlX = x + (ux * 0.50 + lagX * 0.12) * (baseTailLen * 0.92);
+      const dustCtrlY = y + (uy * 0.50 + lagY * 0.12) * (baseTailLen * 0.92);
+
+      const dustGrad = ctx.createLinearGradient(x, y, dustEndX, dustEndY);
+      dustGrad.addColorStop(0, 'rgba(255, 238, 195, 0.55)');
+      dustGrad.addColorStop(1, 'rgba(255, 225, 170, 0)');
+
+      ctx.strokeStyle = dustGrad;
+      ctx.lineWidth = (4.2 * cometScale) / Math.pow(scale, 0.65);
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(tx, ty);
+      ctx.quadraticCurveTo(dustCtrlX, dustCtrlY, dustEndX, dustEndY);
       ctx.stroke();
 
-      ctx.fillStyle = '#fff';
+      // 2. 筆直離子尾
+      const ionEndX = x + ux * (baseTailLen * 1.15);
+      const ionEndY = y + uy * (baseTailLen * 1.15);
+
+      const ionGrad = ctx.createLinearGradient(x, y, ionEndX, ionEndY);
+      ionGrad.addColorStop(0, 'rgba(185, 230, 255, 0.95)');
+      ionGrad.addColorStop(1, 'rgba(140, 205, 255, 0)');
+
+      ctx.strokeStyle = ionGrad;
+      ctx.lineWidth = (2.3 * cometScale) / Math.pow(scale, 0.65);
       ctx.beginPath();
-      ctx.arc(x, y, baseNucleusSize * cometScale, 0, Math.PI * 2);
+      ctx.moveTo(x, y);
+      ctx.lineTo(ionEndX, ionEndY);
+      ctx.stroke();
+
+      // 3. 彗髮與彗核
+      const comaGrad = ctx.createRadialGradient(x, y, 0, x, y, baseNucleusSize * 2.6);
+      comaGrad.addColorStop(0, 'rgba(220, 245, 255, 0.85)');
+      comaGrad.addColorStop(1, 'rgba(180, 225, 255, 0)');
+      ctx.fillStyle = comaGrad;
+      ctx.beginPath();
+      ctx.arc(x, y, baseNucleusSize * 2.6, 0, Math.PI * 2);
       ctx.fill();
 
-      let speed = 0.004 * (a / safeDist);
-      theta -= speed; 
-      if (theta < endTheta) theta = startTheta;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, baseNucleusSize, 0, Math.PI * 2);
+      ctx.fill();
+
+      const angularSpeed = CONFIG.COMET_SPEED_FACTOR * (a / safeDist);
+      theta -= angularSpeed * dt;
+      if (theta < CONFIG.COMET_END_THETA) {
+        theta = CONFIG.COMET_START_THETA;
+      }
     }
 
     ctx.restore();
     requestAnimationFrame(draw);
   }
 
-  // 初始化執行
   window.addEventListener('resize', resize);
   resize();
   requestAnimationFrame(draw);
