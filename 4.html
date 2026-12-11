@@ -3,353 +3,984 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>電學與水力學類比互動實驗</title>
+    <title>電路 vs 水路 類比實驗</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
     <style>
+        /* 全域動態變數 */
         :root {
-            --flow-speed: 2s;      
-            --glow-opacity: 0.5;   
-            --wheel-speed: 2s;     
-            --pipe-color: #3498db; 
-            --wire-color: #f1c40f; 
-            --bg-color: #2c3e50;
-            --panel-color: #34495e;
+            --loop-height: 150px;       /* 隨電池數動態伸縮的迴路高度 */
+            --flow-duration: 2.4s;      /* 流動週期 */
+            --wheel-duration: 2.8s;     /* 水車旋轉週期 */
+            --bulb-glow-opacity: 0.45;  /* 燈泡光暈透明度 */
+            --bulb-glow-spread: 68px;   /* 燈泡光暈半徑 */
+            --wire-particle: #f59e0b;
+            --water-particle: #38bdf8;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: white;
+        html, body {
+            height: 100vh;
+            width: 100vw;
             margin: 0;
             padding: 0;
-            height: 100vh;
-            display: flex;
-            overflow: hidden; /* 防止捲動 */
+            overflow: hidden; /* 嚴格鎖定單一畫面不產生捲軸 */
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
         }
 
-        /* --- 屬名水印 --- */
-        .watermark {
-            position: fixed;
-            top: 20px;
-            right: 25px;
-            font-size: 1.2em;
-            color: rgba(255, 255, 255, 0.4);
-            font-family: 'KaiTi', '楷體', serif; /* 手寫感字體 */
-            z-index: 1000;
-            pointer-events: none; /* 讓滑鼠點擊穿透 */
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 5px 15px;
-            border-radius: 20px;
+        .watermark-font {
+            font-family: 'Noto Serif TC', 'KaiTi', '楷體', serif;
         }
 
-        /* --- 左側控制欄 --- */
-        .sidebar {
-            width: 120px;
-            background: #202d3a;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px 10px;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.3);
-            z-index: 10;
+        /* 雙欄並排嚴格佈局（同一畫面左右對照不換行） */
+        .dual-stage-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
         }
 
-        .slider-container {
-            height: 300px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 20px 0;
-        }
-
-        /* 垂直滑桿樣式 */
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 250px; /* 這裡的寬度其實是垂直時的高度 */
-            height: 15px;
-            background: #4a6278;
-            border-radius: 10px;
-            outline: none;
-            /* 旋轉使其垂直 */
-            transform: rotate(-90deg);
-            cursor: pointer;
-        }
-
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: #f39c12;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
-        }
-
-        .control-label {
-            text-align: center;
-            font-size: 0.9em;
-            color: #bdc3c7;
-            margin-bottom: 10px;
-        }
-        
-        .val-display {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #f1c40f;
-            margin-top: 10px;
-        }
-
-        /* --- 主內容區 --- */
-        .main-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        /* 固定底部基準線的動態高度迴路框 */
+        .dynamic-loop-frame {
+            width: min(100%, 260px, 34vw);
+            height: var(--loop-height);
             position: relative;
+            transition: height 0.48s cubic-bezier(0.34, 1.25, 0.64, 1);
         }
 
-        h1 { margin: 0 0 40px 0; font-size: 2.2em; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
-
-        .container {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            flex-wrap: wrap;
+        /* 高度標尺雙向箭頭同步伸縮 */
+        .dynamic-ruler {
+            height: var(--loop-height);
+            transition: height 0.48s cubic-bezier(0.34, 1.25, 0.64, 1);
         }
 
-        /* --- 模擬面板 (維持原樣) --- */
-        .simulation-card {
-            background: var(--panel-color);
-            padding: 20px;
-            border-radius: 15px;
-            width: 320px;
-            height: 420px;
-            position: relative;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        /* =========================================
+           順時針閉合流動與水車旋轉關鍵影格
+           ========================================= */
+        @keyframes flowRight {
+            from { background-position: 0 0; }
+            to { background-position: 32px 0; }
+        }
+        @keyframes flowDown {
+            from { background-position: 0 0; }
+            to { background-position: 0 32px; }
+        }
+        @keyframes flowLeft {
+            from { background-position: 0 0; }
+            to { background-position: -32px 0; }
+        }
+        @keyframes flowUp {
+            from { background-position: 0 0; }
+            to { background-position: 0 -32px; }
+        }
+        @keyframes spinClockwise {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pumpPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        @keyframes waveShimmer {
+            0%, 100% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
         }
 
-        .label {
-            font-size: 1.2em;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-align: center;
-            border-bottom: 2px solid #555;
-            padding-bottom: 5px;
-            width: 100%;
+        /* 導線軌道 */
+        .wire-track {
+            position: absolute;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            overflow: hidden;
+            border-radius: 6px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
         }
 
-        .system-box {
-            position: relative;
-            width: 220px;
-            height: 220px;
-            margin: 20px 0;
+        /* 電流琥珀金粒子層 */
+        .wire-flow {
+            position: absolute;
+            inset: 0;
+            opacity: 0.96;
+            transition: opacity 0.25s ease;
         }
 
-        /* --- 動畫與材質 (維持修正後的正確邏輯) --- */
-        .flow-h { background: repeating-linear-gradient(90deg, transparent, transparent 10px, var(--color) 10px, var(--color) 20px); background-size: 40px 100%; }
-        .flow-v { background: repeating-linear-gradient(180deg, transparent, transparent 10px, var(--color) 10px, var(--color) 20px); background-size: 100% 40px; }
+        .wire-flow-h {
+            background-image: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 10px,
+                var(--wire-particle) 10px,
+                #fef08a 16px,
+                var(--wire-particle) 22px,
+                transparent 22px,
+                transparent 32px
+            );
+            background-size: 32px 100%;
+        }
 
-        @keyframes flow-forward { from { background-position: 0 0; } to { background-position: 40px 0; } }
-        @keyframes flow-reverse { from { background-position: 0 0; } to { background-position: -40px 0; } }
-        @keyframes flow-down { from { background-position: 0 0; } to { background-position: 0 40px; } }
-        @keyframes flow-up { from { background-position: 0 0; } to { background-position: 0 -40px; } }
+        .wire-flow-v {
+            background-image: repeating-linear-gradient(
+                180deg,
+                transparent 0px,
+                transparent 10px,
+                var(--wire-particle) 10px,
+                #fef08a 16px,
+                var(--wire-particle) 22px,
+                transparent 22px,
+                transparent 32px
+            );
+            background-size: 100% 32px;
+        }
 
-        .path { position: absolute; background-color: #444; overflow: hidden; }
-        
-        .path-top { top: 0; left: 0; width: 100%; height: 12px; }
-        .path-top::after { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; animation: flow-forward var(--flow-speed) linear infinite; }
+        /* 透明水管軌道 */
+        .pipe-track {
+            position: absolute;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.88));
+            border: 2px solid #64748b;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 12px rgba(56, 189, 248, 0.12);
+        }
 
-        .path-right { top: 0; right: 0; width: 12px; height: 100%; }
-        .path-right::after { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; animation: flow-down var(--flow-speed) linear infinite; }
+        .pipe-water-base {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(14, 165, 233, 0.26);
+        }
 
-        .path-bottom { bottom: 0; left: 0; width: 100%; height: 12px; }
-        .path-bottom::after { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; animation: flow-reverse var(--flow-speed) linear infinite; }
+        .pipe-flow {
+            position: absolute;
+            inset: 0;
+            opacity: 0.94;
+            transition: opacity 0.25s ease;
+        }
 
-        .path-left { top: 0; left: 0; width: 12px; height: 100%; }
-        .path-left::after { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; animation: flow-up var(--flow-speed) linear infinite; }
+        .pipe-flow-h {
+            background-image: repeating-linear-gradient(
+                90deg,
+                rgba(56, 189, 248, 0.15) 0px,
+                rgba(56, 189, 248, 0.15) 8px,
+                var(--water-particle) 8px,
+                #e0f2fe 15px,
+                var(--water-particle) 22px,
+                rgba(56, 189, 248, 0.15) 22px,
+                rgba(56, 189, 248, 0.15) 32px
+            );
+            background-size: 32px 100%;
+        }
 
-        .circuit .path::after { --color: var(--wire-color); }
-        .circuit .path-top::after, .circuit .path-bottom::after { @extend .flow-h; background: repeating-linear-gradient(90deg, transparent, transparent 10px, var(--wire-color) 10px, var(--wire-color) 20px); }
-        .circuit .path-right::after, .circuit .path-left::after { @extend .flow-v; background: repeating-linear-gradient(180deg, transparent, transparent 10px, var(--wire-color) 10px, var(--wire-color) 20px); }
+        .pipe-flow-v {
+            background-image: repeating-linear-gradient(
+                180deg,
+                rgba(56, 189, 248, 0.15) 0px,
+                rgba(56, 189, 248, 0.15) 8px,
+                var(--water-particle) 8px,
+                #e0f2fe 15px,
+                var(--water-particle) 22px,
+                rgba(56, 189, 248, 0.15) 22px,
+                rgba(56, 189, 248, 0.15) 32px
+            );
+            background-size: 100% 32px;
+        }
 
-        .water .path { border: 2px solid #5d6d7e; height: 20px; width: 20px; border-radius: 2px; }
-        .water .path-top { width: 100%; } .water .path-bottom { width: 100%; }
-        .water .path-right { height: 100%; } .water .path-left { height: 100%; }
-        
-        .water .path::after { --color: var(--pipe-color); opacity: 0.7; }
-        .water .path-top::after, .water .path-bottom::after { background: repeating-linear-gradient(90deg, transparent, transparent 10px, var(--pipe-color) 10px, var(--pipe-color) 20px); }
-        .water .path-right::after, .water .path-left::after { background: repeating-linear-gradient(180deg, transparent, transparent 10px, var(--pipe-color) 10px, var(--pipe-color) 20px); }
+        /* 順時針四邊動畫綁定 */
+        .anim-top { animation: flowRight var(--flow-duration) linear infinite; }
+        .anim-right { animation: flowDown var(--flow-duration) linear infinite; }
+        .anim-bottom { animation: flowLeft var(--flow-duration) linear infinite; }
+        .anim-left { animation: flowUp var(--flow-duration) linear infinite; }
 
-        /* 元件樣式 */
-        .battery { position: absolute; left: -15px; top: 50%; transform: translateY(-50%); width: 40px; height: 70px; background: #2c3e50; border: 2px solid #95a5a6; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .battery-symbol { position: relative; width: 30px; height: 40px; }
-        .battery-pos { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #e74c3c; box-shadow: 0 0 5px red;} 
-        .battery-neg { position: absolute; bottom: 0; left: 5px; width: calc(100% - 10px); height: 4px; background: #3498db; } 
-        .plus-sign { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-weight: bold; color: #e74c3c; font-size: 14px;}
+        /* 水車順時針旋轉 */
+        .water-wheel-rotor {
+            animation: spinClockwise var(--wheel-duration) linear infinite;
+            transform-origin: center center;
+        }
 
-        .pump { position: absolute; left: -20px; top: 50%; transform: translateY(-50%); width: 60px; height: 60px; background: #e67e22; border-radius: 50%; border: 4px solid #d35400; z-index: 5; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
-        .pump::after { content: '泵'; font-size: 16px; }
-        .pump-arrow { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); color: #f39c12; font-size: 20px; font-weight: bold; }
+        /* 水泵運轉律動與水面微幅波動 */
+        .pump-running {
+            animation: pumpPulse calc(var(--flow-duration) * 0.45) ease-in-out infinite;
+        }
+        .water-surface-wave {
+            animation: waveShimmer 2.2s ease-in-out infinite;
+        }
 
-        .bulb-container { position: absolute; right: -20px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; }
-        .bulb { width: 40px; height: 40px; background: #95a5a6; border-radius: 50%; transition: background 0.1s; }
-        .bulb.active { background: #f1c40f; box-shadow: 0 0 30px calc(30px * var(--glow-opacity)) #f1c40f; }
-        .resistor-symbol { font-size: 10px; color: #aaa; margin-top: 5px; }
+        /* =========================================
+           .is-paused 精準原地暫停控制（不跳動閃爍）
+           ========================================= */
+        .is-paused .anim-top,
+        .is-paused .anim-right,
+        .is-paused .anim-bottom,
+        .is-paused .anim-left,
+        .is-paused .water-wheel-rotor,
+        .is-paused .pump-running,
+        .is-paused .water-surface-wave {
+            animation-play-state: paused !important;
+        }
 
-        .wheel-container { position: absolute; right: -25px; top: 50%; transform: translateY(-50%); z-index: 5; }
-        .water-wheel { width: 70px; height: 70px; animation: spin var(--wheel-speed) linear infinite; }
-        .wheel-rim { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #8e44ad; position: relative; background: rgba(142, 68, 173, 0.2); overflow: hidden; }
-        .blade { position: absolute; top: 50%; left: 50%; width: 100%; height: 4px; background: #8e44ad; }
-        .blade:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg); }
-        .blade:nth-child(2) { transform: translate(-50%, -50%) rotate(90deg); }
-        
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .is-paused .wire-flow {
+            opacity: 0;
+        }
+        .is-paused .pipe-flow {
+            opacity: 0.18;
+        }
 
-        .arrow { position: absolute; color: rgba(255,255,255,0.8); font-size: 14px; font-weight: bold; }
-        .arrow-top { top: -20px; left: 50%; transform: translateX(-50%); }
-        .arrow-bottom { bottom: -20px; left: 50%; transform: translateX(-50%); }
-
-        .status-text { text-align: left; padding-left: 10px; }
+        /* 燈泡多層暖黃光暈 */
+        .bulb-glass {
+            transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+        .bulb-halo {
+            position: absolute;
+            border-radius: 9999px;
+            pointer-events: none;
+            background: radial-gradient(
+                circle,
+                rgba(254, 240, 138, 0.95) 0%,
+                rgba(245, 158, 11, 0.5) 42%,
+                rgba(245, 158, 11, 0) 72%
+            );
+            opacity: var(--bulb-glow-opacity);
+            width: var(--bulb-glow-spread);
+            height: var(--bulb-glow-spread);
+            transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+            transform: translate(-50%, -50%);
+            left: 50%;
+            top: 40%;
+            z-index: 1;
+        }
     </style>
 </head>
-<body>
+<body class="h-screen w-screen overflow-hidden flex flex-row select-none">
 
-    <div class="watermark">小粘製作</div>
+    <!-- 右上角固定質感浮水印署名 -->
+    <div class="fixed top-2.5 right-4 z-50 pointer-events-none">
+        <div class="watermark-font px-3.5 py-1 rounded-full bg-slate-800/75 backdrop-blur-md border border-slate-500/35 text-slate-200/85 text-xs tracking-widest shadow-lg flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span>小粘製作</span>
+        </div>
+    </div>
 
-    <aside class="sidebar">
-        <div class="control-label">能量源強度<br>(電壓 / 水壓)</div>
-        <div class="val-display" id="val-display">5</div>
+    <!-- =========================================
+         左側直立式控制欄 (寬度約 185px)
+         ========================================= -->
+    <aside class="w-[185px] h-full bg-slate-900/95 border-r border-slate-700/80 px-3 py-3 flex flex-col justify-between shrink-0 shadow-2xl z-20">
         
-        <div class="slider-container">
-            <input type="range" id="controlRange" min="0" max="10" value="5" step="1">
+        <!-- 頂部標題 -->
+        <div class="text-center border-b border-slate-800 pb-2">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-bold mb-0.5">
+                電位差 ↔ 水位差
+            </div>
+            <h2 class="text-sm font-black text-slate-100 tracking-wide">能量源控制</h2>
         </div>
 
-        <div class="control-label" style="margin-top:0;">Max</div>
-        <div style="flex-grow: 1;"></div>
-        <div class="control-label">Off</div>
+        <!-- 中段：增加電池 + 直向階梯指示器 (4~0) + 減少電池 -->
+        <div class="flex flex-col gap-2 my-auto py-1">
+            <!-- ＋ 增加電池按鈕 -->
+            <button id="btnAddBattery" type="button"
+                class="w-full py-2 px-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-95 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-black text-xs shadow-md shadow-amber-500/15 transition-all flex items-center justify-center gap-1">
+                <svg class="w-4 h-4 stroke-[2.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+                <span>增加電池</span>
+            </button>
+
+            <!-- 即時數值顯示 + 4~0 階梯點選器 -->
+            <div class="w-full bg-slate-950/90 border border-slate-800 rounded-xl p-2 flex flex-col items-center gap-1.5 shadow-inner">
+                <div class="w-full text-center bg-slate-900/90 border border-slate-800 rounded-lg py-1.5 px-1">
+                    <div id="sidebarSummaryCount" class="text-xs font-black text-white leading-tight">1 顆電池</div>
+                    <div id="sidebarSummaryValue" class="text-[11px] font-bold text-amber-400 leading-tight mt-0.5">
+                        1.5V / 水位差 1.5m
+                    </div>
+                </div>
+
+                <!-- 直向階梯 4 排到 0 -->
+                <div class="w-full flex flex-col gap-1">
+                    <button type="button" data-level="4" class="ladder-step w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-bold">
+                        <span>4 顆</span>
+                        <span>6.0V / 6.0m</span>
+                    </button>
+                    <button type="button" data-level="3" class="ladder-step w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-bold">
+                        <span>3 顆</span>
+                        <span>4.5V / 4.5m</span>
+                    </button>
+                    <button type="button" data-level="2" class="ladder-step w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-bold">
+                        <span>2 顆</span>
+                        <span>3.0V / 3.0m</span>
+                    </button>
+                    <button type="button" data-level="1" class="ladder-step w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-bold">
+                        <span>1 顆</span>
+                        <span>1.5V / 1.5m</span>
+                    </button>
+                    <button type="button" data-level="0" class="ladder-zero w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-bold">
+                        <span>0 顆</span>
+                        <span>0.0V / 0.0m</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- － 減少電池按鈕 -->
+            <button id="btnRemoveBattery" type="button"
+                class="w-full py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 disabled:bg-slate-900 disabled:text-slate-600 disabled:border-slate-800 disabled:cursor-not-allowed text-slate-100 border border-slate-600/80 font-bold text-xs shadow transition-all flex items-center justify-center gap-1">
+                <svg class="w-4 h-4 stroke-[2.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15"/>
+                </svg>
+                <span>減少電池</span>
+            </button>
+        </div>
+
+        <!-- 底部：迴路開關／水閥切換按鈕 -->
+        <div class="border-t border-slate-800 pt-2.5">
+            <div class="text-[10px] text-slate-400 mb-1 text-center font-medium">迴路開關 / 水閥</div>
+            <button id="btnCircuitToggle" type="button"
+                class="w-full py-2 px-2 rounded-xl font-bold text-xs transition-all shadow-md flex items-center justify-center gap-1.5 border">
+                <span id="switchDot" class="w-2 h-2 rounded-full"></span>
+                <span id="switchLabel">導通 (ON)</span>
+            </button>
+        </div>
     </aside>
 
-    <main class="main-content">
-        <h1>電路 vs 水路 類比實驗</h1>
+    <!-- =========================================
+         右側主舞台區 (左右雙欄並排對照，底部基準線嚴格對齊)
+         ========================================= -->
+    <main id="simulationRoot" class="flex-1 h-full min-w-0 flex flex-col justify-between px-4 py-2.5 lg:px-5 lg:py-3 overflow-hidden">
+        
+        <!-- 頂部標題列 -->
+        <header class="flex items-center justify-between shrink-0 pr-24 pb-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-6 rounded-full bg-gradient-to-b from-amber-400 to-sky-400 shrink-0"></span>
+                <h1 class="text-lg lg:text-xl font-black tracking-tight text-white truncate">
+                    電學與水力學類比互動實驗
+                </h1>
+                <span class="hidden md:inline-block text-xs text-slate-400 border-l border-slate-700 pl-2.5 truncate">
+                    串聯電池越多 &rarr; 電位差 (ΔV) 拉高 ↔ 抽水越高、水位差 (Δh) 越大 &rarr; 流速與作功越強
+                </span>
+            </div>
+        </header>
 
-        <div class="container">
-            <div class="simulation-card circuit">
-                <div class="label">電路 (Electricity)</div>
-                <div class="system-box">
-                    <div class="path path-top"></div>
-                    <div class="path path-right"></div>
-                    <div class="path path-bottom"></div>
-                    <div class="path path-left"></div>
-
-                    <div class="battery">
-                        <div class="plus-sign">+</div>
-                        <div class="battery-symbol">
-                            <div class="battery-pos"></div>
-                            <div class="battery-neg"></div>
+        <!-- 左右雙欄並排主舞台 -->
+        <section class="dual-stage-grid flex-1 min-h-0 items-stretch">
+            
+            <!-- =====================================
+                 左欄：電路系統 (Electricity)
+                 ===================================== -->
+            <div class="h-full min-h-0 min-w-0 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3 lg:p-4 shadow-xl flex flex-col justify-between overflow-hidden">
+                
+                <!-- 卡片標題列 -->
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div class="truncate">
+                            <h2 class="text-sm lg:text-base font-bold text-white leading-tight truncate">電路系統 (Electricity)</h2>
+                            <p class="text-[11px] text-slate-400 truncate">電池串聯拉高電位差 (ΔV)，驅動電流向下流經燈泡</p>
                         </div>
                     </div>
+                    <span id="elecBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0">
+                        導通 (1顆)
+                    </span>
+                </div>
 
-                    <div class="bulb-container">
-                        <div class="bulb active" id="bulb"></div>
-                        <div class="resistor-symbol">負載 (Load)</div>
+                <!-- 電路動態高度舞台（底部固定於 0V 低電位基準線，向上動態拉高） -->
+                <div class="flex-1 min-h-0 relative flex items-end justify-center pb-9 pt-8 px-4">
+                    
+                    <!-- 底部 0V 低電位水平基準虛線 -->
+                    <div class="absolute bottom-9 left-3 right-3 border-b border-dashed border-amber-500/30 pointer-events-none flex justify-end">
+                        <span class="text-[9px] text-amber-300/60 bg-slate-900/90 px-1 -mb-2">0V 低電位基準線</span>
                     </div>
 
-                    <div class="arrow arrow-top">電流 (I) &rarr;</div>
-                    <div class="arrow arrow-bottom">&larr; 迴路</div>
-                </div>
-                <div class="status-text">
-                    <p>電壓 (V): <span id="volts-display">5</span>V</p>
-                    <p>狀態: <span id="elec-status">正常運作</span></p>
-                </div>
-            </div>
-
-            <div class="simulation-card water">
-                <div class="label">水路 (Hydraulics)</div>
-                <div class="system-box">
-                    <div class="path path-top"></div>
-                    <div class="path path-right"></div>
-                    <div class="path path-bottom"></div>
-                    <div class="path path-left"></div>
-
-                    <div class="pump">
-                        <div class="pump-arrow">&uarr;</div>
-                    </div>
-
-                    <div class="wheel-container">
-                        <div class="water-wheel" id="wheel">
-                            <div class="wheel-rim">
-                                <div class="blade"></div>
-                                <div class="blade"></div>
+                    <!-- 標尺 + 動態高度電路迴路並列容器（底部對齊） -->
+                    <div class="flex items-end justify-center gap-4 lg:gap-6 w-full">
+                        
+                        <!-- 左側動態伸縮：電位差 ΔV 雙向箭頭標尺 -->
+                        <div class="dynamic-ruler flex flex-col items-center justify-between py-0.5 shrink-0 w-14">
+                            <span class="text-[10px] font-black text-amber-300 leading-none">▲ 高電位</span>
+                            <div class="flex-1 w-0.5 bg-gradient-to-b from-amber-300 via-amber-500 to-slate-500 my-0.5 relative flex items-center justify-center">
+                                <div id="deltaVTag" class="whitespace-nowrap px-1.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/60 text-[10px] font-black text-amber-300 shadow">
+                                    ΔV = 1.5V
+                                </div>
                             </div>
+                            <span class="text-[10px] font-bold text-slate-400 leading-none">▼ 0V</span>
+                        </div>
+
+                        <!-- 動態拉高矩形電路迴路 (底部貼齊基準線) -->
+                        <div class="dynamic-loop-frame mr-4">
+                            
+                            <!-- 上方高電位流向標示 -->
+                            <div class="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap flex items-center gap-1 text-[11px] font-bold text-amber-300">
+                                <span>高電位電流</span>
+                                <span id="topCurrentTag" class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-200 font-mono">0.5A</span>
+                                <span>&rarr;</span>
+                            </div>
+
+                            <!-- 下方低電位回流標示 -->
+                            <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-slate-300">
+                                &larr; 0V 低電位回流導線
+                            </div>
+
+                            <!-- 閉合矩形導線四邊（隨外框高度自動向上延伸） -->
+                            <div class="wire-track top-0 left-0 w-full h-3">
+                                <div class="wire-flow wire-flow-h anim-top"></div>
+                            </div>
+                            <div class="wire-track top-0 right-0 w-3 h-full">
+                                <div class="wire-flow wire-flow-v anim-right"></div>
+                            </div>
+                            <div class="wire-track bottom-0 left-0 w-full h-3">
+                                <div class="wire-flow wire-flow-h anim-bottom"></div>
+                            </div>
+                            <div class="wire-track top-0 left-0 w-3 h-full">
+                                <div class="wire-flow wire-flow-v anim-left"></div>
+                            </div>
+
+                            <!-- 上方閘刀開關（可點擊切換） -->
+                            <div id="visualSwitchBox" title="點擊切換開關"
+                                class="cursor-pointer absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-7 bg-slate-900 border border-slate-600 rounded-lg z-20 flex items-center justify-center px-1.5 shadow-md hover:border-amber-400 transition-colors">
+                                <div class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></div>
+                                <div class="flex-1 h-full flex items-center">
+                                    <div id="switchBlade" class="w-full h-1 bg-amber-400 rounded origin-left transition-transform duration-300"></div>
+                                </div>
+                                <div class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></div>
+                            </div>
+
+                            <!-- 左側垂直段：動態堆疊串聯電池組 (0~4 顆，填滿升壓高度) -->
+                            <div class="absolute left-[6px] inset-y-2 -translate-x-1/2 z-10 flex flex-col items-center justify-between py-0.5">
+                                <span class="px-1 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[8px] font-black leading-tight shadow">
+                                    ＋正極
+                                </span>
+                                <div id="batteryStackContainer" class="w-10 flex-1 my-0.5 py-1 px-1 rounded-xl bg-slate-950/90 border-2 border-slate-600 shadow-xl flex flex-col-reverse items-center justify-evenly gap-0.5 transition-all overflow-hidden">
+                                    <!-- JS 依電池數由下而上堆疊串聯電池 -->
+                                </div>
+                                <span class="px-1 rounded bg-sky-500/25 border border-sky-400/50 text-sky-200 text-[8px] font-black leading-tight shadow">
+                                    －負極
+                                </span>
+                            </div>
+
+                            <!-- 右側垂直段中央：SVG 鎢絲燈泡 -->
+                            <div class="absolute right-[6px] top-1/2 translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                                <div class="relative w-14 h-16 flex flex-col items-center justify-center">
+                                    <div id="bulbHalo" class="bulb-halo"></div>
+                                    <svg class="w-12 h-14 relative z-10 overflow-visible" viewBox="0 0 64 84">
+                                        <path id="bulbGlassPath" class="bulb-glass"
+                                            d="M32 6 C16.5 6 6 17.2 6 31 C6 40.5 11.8 46.8 16.5 53.2 C18.5 56 19.5 58.5 20 61 L44 61 C44.5 58.5 45.5 56 47.5 53.2 C52.2 46.8 58 40.5 58 31 C58 17.2 47.5 6 32 6 Z"
+                                            fill="rgba(148, 163, 184, 0.2)" stroke="#94a3b8" stroke-width="2.4" />
+                                        <path d="M15 26 C15 17 21 12 28 11" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>
+                                        <line x1="25" y1="61" x2="23" y2="39" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+                                        <line x1="39" y1="61" x2="41" y2="39" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+                                        <path id="bulbFilament"
+                                            d="M23 39 L26 33 L29 40 L32 32 L35 40 L38 33 L41 39"
+                                            fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <rect x="20" y="61" width="24" height="5" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+                                        <rect x="21" y="66" width="22" height="5" rx="2" fill="#64748b" stroke="#334155" stroke-width="1"/>
+                                        <path d="M25 71 L39 71 L36 76 L28 76 Z" fill="#334155"/>
+                                    </svg>
+                                </div>
+                                <span class="text-[9px] font-bold text-slate-300 bg-slate-950/90 px-1.5 py-0.5 rounded border border-slate-700 -mt-1 whitespace-nowrap">
+                                    燈泡 (3Ω)
+                                </span>
+                            </div>
+
                         </div>
                     </div>
-                     <div class="arrow arrow-top">高壓水流 &rarr;</div>
-                     <div class="arrow arrow-bottom">&larr; 低壓回流</div>
                 </div>
-                <div class="status-text">
-                    <p>水壓 (P): <span id="pressure-display">5</span> Bar</p>
-                    <p>狀態: <span id="water-status">正常運作</span></p>
+
+                <!-- 電路卡片底部即時狀態列 -->
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 shrink-0">
+                    <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 border border-slate-800 text-center">
+                        <div class="text-[10px] text-slate-400">電位差 / 電壓</div>
+                        <div id="cardVoltage" class="text-sm lg:text-base font-black text-amber-400">1.5 V</div>
+                    </div>
+                    <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 border border-slate-800 text-center">
+                        <div class="text-[10px] text-slate-400">電流強度 (I)</div>
+                        <div id="cardCurrent" class="text-sm lg:text-base font-black text-amber-300">0.5 A</div>
+                    </div>
+                    <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 border border-slate-800 text-center">
+                        <div class="text-[10px] text-slate-400">燈泡亮度</div>
+                        <div id="cardBulbState" class="text-xs lg:text-sm font-bold text-amber-200 mt-0.5">微弱發光</div>
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <!-- =====================================
+                 右欄：水路系統 (Hydraulics)
+                 ===================================== -->
+            <div class="h-full min-h-0 min-w-0 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3 lg:p-4 shadow-xl flex flex-col justify-between overflow-hidden">
+                
+                <!-- 卡片標題列 -->
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-lg bg-sky-400/15 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 5.39-7 8.76-7 11.5a7 7 0 1014 0C19 11.76 16.97 8.39 12 3z"/>
+                            </svg>
+                        </div>
+                        <div class="truncate">
+                            <h2 class="text-sm lg:text-base font-bold text-white leading-tight truncate">水路系統 (Hydraulics)</h2>
+                            <p class="text-[11px] text-slate-400 truncate">水泵抽高拉大水位差 (Δh)，高處水流往下衝擊水車</p>
+                        </div>
+                    </div>
+                    <span id="waterBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/30 shrink-0">
+                        流動 (1階)
+                    </span>
+                </div>
+
+                <!-- 水路動態高度舞台（底部對齊低水位基準線，與左側電路完全同步向上拉高） -->
+                <div class="flex-1 min-h-0 relative flex items-end justify-center pb-9 pt-8 px-4">
+                    
+                    <!-- 底部 0m 低水位水平基準虛線 -->
+                    <div class="absolute bottom-9 left-3 right-3 border-b border-dashed border-sky-400/35 pointer-events-none flex justify-end">
+                        <span class="text-[9px] text-sky-300/65 bg-slate-900/90 px-1 -mb-2">0m 低水位基準線</span>
+                    </div>
+
+                    <!-- 標尺 + 動態高度水路迴路並列容器（底部對齊） -->
+                    <div class="flex items-end justify-center gap-4 lg:gap-6 w-full">
+                        
+                        <!-- 左側動態伸縮：水位差 Δh 雙向箭頭標尺 -->
+                        <div class="dynamic-ruler flex flex-col items-center justify-between py-0.5 shrink-0 w-14">
+                            <span class="text-[10px] font-black text-sky-300 leading-none">▲ 高水位</span>
+                            <div class="flex-1 w-0.5 bg-gradient-to-b from-sky-300 via-sky-500 to-slate-500 my-0.5 relative flex items-center justify-center">
+                                <div id="deltaHTag" class="whitespace-nowrap px-1.5 py-0.5 rounded bg-slate-950/95 border border-sky-400/60 text-[10px] font-black text-sky-300 shadow">
+                                    Δh = 1.5m
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-400 leading-none">▼ 0m</span>
+                        </div>
+
+                        <!-- 動態拉高矩形水路迴路 (底部貼齊低水位基準線) -->
+                        <div class="dynamic-loop-frame mr-4">
+                            
+                            <!-- 上方高水位流向標示 -->
+                            <div class="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap flex items-center gap-1 text-[11px] font-bold text-sky-300">
+                                <span>高處水流</span>
+                                <span id="topFlowTag" class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-200 font-mono">5 L/m</span>
+                                <span>&rarr;</span>
+                            </div>
+
+                            <!-- 下方低水位水池與回流標示 -->
+                            <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-slate-300">
+                                &larr; 低水位水池回流
+                            </div>
+
+                            <!-- 頂部左上方：透明「高水位水箱」視覺（隨迴路頂部同步升高！） -->
+                            <div class="absolute -top-3.5 -left-4 w-14 h-8 rounded-lg bg-slate-900/85 border-2 border-sky-300/70 overflow-hidden z-20 shadow-lg backdrop-blur-sm flex flex-col justify-end">
+                                <div class="text-[7px] font-black text-sky-100 text-center leading-none z-10 pb-0.5 drop-shadow">
+                                    高水位水箱
+                                </div>
+                                <div id="highTankWater" class="w-full h-5 bg-gradient-to-t from-sky-500/85 to-cyan-300/85 border-t border-white/60 transition-all duration-300 water-surface-wave"></div>
+                            </div>
+
+                            <!-- 底部左下方：透明「低水位水池」視覺（固定於底部基準線） -->
+                            <div class="absolute -bottom-2.5 -left-4 right-8 h-6 rounded-b-xl rounded-t-sm bg-slate-900/75 border-2 border-slate-500/80 overflow-hidden z-0 pointer-events-none flex items-end">
+                                <div class="w-full h-3 bg-sky-600/40 border-t border-sky-300/40"></div>
+                            </div>
+
+                            <!-- 閉合透明水管四邊 -->
+                            <div class="pipe-track top-0 left-0 w-full h-4">
+                                <div class="pipe-water-base"></div>
+                                <div class="pipe-flow pipe-flow-h anim-top"></div>
+                            </div>
+                            <div class="pipe-track top-0 right-0 w-4 h-full">
+                                <div class="pipe-water-base"></div>
+                                <div class="pipe-flow pipe-flow-v anim-right"></div>
+                            </div>
+                            <div class="pipe-track bottom-0 left-0 w-full h-4">
+                                <div class="pipe-water-base"></div>
+                                <div class="pipe-flow pipe-flow-h anim-bottom"></div>
+                            </div>
+                            <div class="pipe-track top-0 left-0 w-4 h-full">
+                                <div class="pipe-water-base"></div>
+                                <div class="pipe-flow pipe-flow-v anim-left"></div>
+                            </div>
+
+                            <!-- 上方水閥門（可點擊切換） -->
+                            <div id="visualValveBox" title="點擊切換水閥"
+                                class="cursor-pointer absolute -top-2 left-1/2 -translate-x-1/2 w-11 h-8 bg-slate-900 border border-slate-600 rounded-lg z-20 flex flex-col items-center justify-center shadow-md hover:border-sky-400 transition-colors">
+                                <div id="valveHandle" class="w-6 h-1.5 rounded-full bg-sky-400 transition-all duration-300"></div>
+                                <div class="w-1 h-1.5 bg-slate-400"></div>
+                                <div id="valveGateText" class="text-[8px] font-black text-sky-300 leading-none">閥開</div>
+                            </div>
+
+                            <!-- 左側垂直段：串聯抽水泵組（將水從底部低水位抽送至頂部高水位水箱） -->
+                            <div class="absolute left-[8px] top-5 bottom-3 -translate-x-1/2 z-10 flex flex-col items-center justify-center">
+                                <div id="pumpStackContainer" class="w-11 h-full py-1 px-1 rounded-xl bg-slate-950/90 border-2 border-slate-600 shadow-xl flex flex-col-reverse items-center justify-evenly gap-0.5 transition-all overflow-hidden">
+                                    <!-- JS 動態渲染 0~4 台串聯抽水泵 -->
+                                </div>
+                            </div>
+
+                            <!-- 右側垂直段中央：多葉片 SVG 水車（受高處落下水流衝擊旋轉） -->
+                            <div class="absolute right-[8px] top-1/2 translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                                <div class="relative w-16 h-16 flex items-center justify-center">
+                                    <div class="absolute inset-0.5 rounded-full bg-slate-950/85 border-2 border-slate-600/80 shadow-inner"></div>
+                                    <svg class="w-14 h-14 relative z-10 water-wheel-rotor" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="38" fill="rgba(56, 189, 248, 0.1)" stroke="#38bdf8" stroke-width="3.5"/>
+                                        <circle cx="50" cy="50" r="26" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                                        <g stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" fill="#0ea5e9">
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(0 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(45 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(90 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(135 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(180 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(225 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(270 50 50)"/>
+                                            <path d="M50 50 L50 7 L58 14 L53 50 Z" transform="rotate(315 50 50)"/>
+                                        </g>
+                                        <circle cx="50" cy="50" r="11" fill="#1e293b" stroke="#f8fafc" stroke-width="3"/>
+                                        <circle cx="50" cy="50" r="4" fill="#38bdf8"/>
+                                    </svg>
+                                </div>
+                                <span class="text-[9px] font-bold text-slate-300 bg-slate-950/90 px-1.5 py-0.5 rounded border border-slate-700 mt-0.5 whitespace-nowrap">
+                                    水車作功
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 水路卡片底部即時狀態列 -->
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 shrink-0">
+                    <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 border border-slate-800 text-center">
+                        <div class="text-[10px] text-slate-400">水位差 / 水壓</div>
+                        <div id="cardPressure" class="text-sm lg:text-base font-black text-sky-400">1.5 m</div>
+                    </div>
+                    <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 border border-slate-800 text-center">
+                        <div class="text-[10px] text-slate-400">水流強度 (Q)</div>
+                        <div id="cardFlowRate" class="text-sm lg:text-base font-black text-sky-300">5.0 L/m</div>
+                    </div>
+                    <div class="bg-slate-950/80 rounded-xl px-2.5 py-1.5 border border-slate-800 text-center">
+                        <div class="text-[10px] text-slate-400">水車轉速</div>
+                        <div id="cardWheelState" class="text-xs lg:text-sm font-bold text-sky-200 mt-0.5">慢速轉動</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
     </main>
 
+    <!-- =========================================
+         同步互動與動態高度計算腳本
+         ========================================= -->
     <script>
-        const slider = document.getElementById('controlRange');
-        const valDisplay = document.getElementById('val-display');
-        const root = document.documentElement;
-        
-        const vDisplay = document.getElementById('volts-display');
-        const pDisplay = document.getElementById('pressure-display');
-        const eStatus = document.getElementById('elec-status');
-        const wStatus = document.getElementById('water-status');
+        (function () {
+            const MAX_BATTERIES = 4;
+            const MIN_BATTERIES = 0;
+            const VOLT_PER_CELL = 1.5;   // 每顆電池 1.5V
+            const HEIGHT_PER_PUMP = 1.5; // 每階水泵抽高水位差 1.5m
+            const RESISTANCE_OHM = 3.0;  // 燈泡電阻 3.0 Ω
+            const FLOW_PER_METER = 10 / 3; // 1.5m 對應 5.0 L/m
 
-        function updateSystem(val) {
-            let numericVal = parseInt(val);
-            
-            // 更新顯示數值
-            valDisplay.innerText = numericVal;
-            vDisplay.innerText = numericVal;
-            pDisplay.innerText = numericVal;
+            // 預設狀態：1 顆電池（1.5V / 水位差 1.5m），開關導通運作中
+            let state = {
+                batteryCount: 1,
+                isCircuitClosed: true
+            };
 
-            if (numericVal === 0) {
-                // 停止狀態
-                document.querySelectorAll('.path, .water-wheel').forEach(el => {
-                    el.style.animationPlayState = 'paused';
-                });
-                root.style.setProperty('--glow-opacity', '0');
-                eStatus.innerText = "斷路 (無電流)";
-                wStatus.innerText = "泵浦關閉";
-                return;
-            } else {
-                 document.querySelectorAll('.path, .water-wheel').forEach(el => {
-                    el.style.animationPlayState = 'running';
-                });
+            const rootEl = document.documentElement;
+            const simulationRoot = document.getElementById('simulationRoot');
+
+            // 左側控制欄 DOM
+            const btnAddBattery = document.getElementById('btnAddBattery');
+            const btnRemoveBattery = document.getElementById('btnRemoveBattery');
+            const btnCircuitToggle = document.getElementById('btnCircuitToggle');
+            const switchDot = document.getElementById('switchDot');
+            const switchLabel = document.getElementById('switchLabel');
+            const sidebarSummaryCount = document.getElementById('sidebarSummaryCount');
+            const sidebarSummaryValue = document.getElementById('sidebarSummaryValue');
+            const ladderSteps = document.querySelectorAll('.ladder-step');
+            const ladderZero = document.querySelector('.ladder-zero');
+
+            // 電路面板 DOM
+            const batteryStackContainer = document.getElementById('batteryStackContainer');
+            const visualSwitchBox = document.getElementById('visualSwitchBox');
+            const switchBlade = document.getElementById('switchBlade');
+            const bulbGlassPath = document.getElementById('bulbGlassPath');
+            const bulbFilament = document.getElementById('bulbFilament');
+            const elecBadge = document.getElementById('elecBadge');
+            const deltaVTag = document.getElementById('deltaVTag');
+            const topCurrentTag = document.getElementById('topCurrentTag');
+            const cardVoltage = document.getElementById('cardVoltage');
+            const cardCurrent = document.getElementById('cardCurrent');
+            const cardBulbState = document.getElementById('cardBulbState');
+
+            // 水路面板 DOM
+            const pumpStackContainer = document.getElementById('pumpStackContainer');
+            const highTankWater = document.getElementById('highTankWater');
+            const visualValveBox = document.getElementById('visualValveBox');
+            const valveHandle = document.getElementById('valveHandle');
+            const valveGateText = document.getElementById('valveGateText');
+            const waterBadge = document.getElementById('waterBadge');
+            const deltaHTag = document.getElementById('deltaHTag');
+            const topFlowTag = document.getElementById('topFlowTag');
+            const cardPressure = document.getElementById('cardPressure');
+            const cardFlowRate = document.getElementById('cardFlowRate');
+            const cardWheelState = document.getElementById('cardWheelState');
+
+            /**
+             * 依螢幕可用高度與電池顆數 (0~4) 計算迴路垂直高度，體現電位差/水位差拉長
+             */
+            function computeDynamicLoopHeight(count) {
+                const vh = window.innerHeight;
+                const minH = Math.max(106, Math.min(126, vh * 0.16)); // 0 顆時最低平緩迴路高度
+                const maxH = Math.max(220, Math.min(340, vh * 0.45)); // 4 顆時最高拉長迴路高度
+                const step = (maxH - minH) / MAX_BATTERIES;
+                return Math.round(minH + count * step);
             }
 
-            // 計算動畫速度
-            const speed = (3 / numericVal) + 's';
-            const brightness = numericVal / 10;
+            /**
+             * 動態繪製直立串聯電池組 (0~4 顆)
+             */
+            function renderBatteryStack(count) {
+                batteryStackContainer.innerHTML = '';
 
-            root.style.setProperty('--flow-speed', speed);
-            root.style.setProperty('--wheel-speed', speed);
-            root.style.setProperty('--glow-opacity', brightness);
+                if (count === 0) {
+                    batteryStackContainer.classList.add('border-dashed', 'border-slate-600');
+                    batteryStackContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center text-center text-slate-500 px-0.5">
+                            <span class="text-[8px] font-bold leading-tight">無電池<br>0V</span>
+                        </div>
+                    `;
+                    return;
+                }
 
-            eStatus.innerText = "導通";
-            wStatus.innerText = "流動中";
-        }
+                batteryStackContainer.classList.remove('border-dashed');
 
-        slider.addEventListener('input', (e) => {
-            updateSystem(e.target.value);
-        });
+                for (let i = 0; i < count; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'w-7 flex-1 max-h-14 min-h-[26px] flex flex-col items-center';
+                    cell.innerHTML = `
+                        <div class="w-3 h-1 rounded-t-sm bg-rose-500 border-x border-t border-rose-300 shrink-0"></div>
+                        <div class="w-full flex-1 rounded-sm bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 border border-amber-200/70 flex flex-col items-center justify-between py-0.5 shadow-inner overflow-hidden">
+                            <span class="text-[8px] font-black text-slate-950 leading-none">+</span>
+                            <span class="w-full bg-slate-900/85 text-amber-300 text-[7px] font-bold text-center leading-none py-0.5">1.5V</span>
+                            <span class="text-[8px] font-black text-slate-950 leading-none">−</span>
+                        </div>
+                        <div class="w-5 h-1 rounded-b-sm bg-sky-400 border-x border-b border-sky-200 shrink-0"></div>
+                    `;
+                    batteryStackContainer.appendChild(cell);
+                }
+            }
 
-        // 初始化
-        updateSystem(5);
+            /**
+             * 動態繪製直立串聯抽水泵組 (0~4 台)
+             */
+            function renderPumpStack(count, isFlowing) {
+                pumpStackContainer.innerHTML = '';
+
+                if (count === 0) {
+                    pumpStackContainer.classList.add('border-dashed', 'border-slate-600');
+                    pumpStackContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center text-center text-slate-500 px-0.5">
+                            <span class="text-[8px] font-bold leading-tight">無水泵<br>0m</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                pumpStackContainer.classList.remove('border-dashed');
+
+                for (let i = 0; i < count; i++) {
+                    const pump = document.createElement('div');
+                    pump.className = `w-8 flex-1 max-h-12 min-h-[22px] rounded-md bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 border border-orange-300/70 shadow flex items-center justify-between px-1 ${isFlowing ? 'pump-running' : ''}`;
+                    const ledClass = isFlowing
+                        ? 'bg-emerald-400 shadow-[0_0_5px_#34d399]'
+                        : 'bg-amber-300/50';
+
+                    pump.innerHTML = `
+                        <span class="w-1.5 h-1.5 rounded-full ${ledClass} shrink-0"></span>
+                        <span class="text-[9px] font-black text-white leading-none">&uarr;</span>
+                        <span class="text-[7px] font-black text-white/95 leading-none">泵</span>
+                    `;
+                    pumpStackContainer.appendChild(pump);
+                }
+            }
+
+            /**
+             * 更新左側控制欄階梯指示器與開關按鈕樣式
+             */
+            function updateSidebarUI(count, totalV, totalH) {
+                btnAddBattery.disabled = count >= MAX_BATTERIES;
+                btnRemoveBattery.disabled = count <= MIN_BATTERIES;
+
+                sidebarSummaryCount.textContent = count === 0 ? '0 顆 (無高度差)' : `${count} 顆串聯電池`;
+                sidebarSummaryValue.textContent = `${totalV.toFixed(1)}V / 水位差 ${totalH.toFixed(1)}m`;
+
+                ladderSteps.forEach(btn => {
+                    const level = parseInt(btn.getAttribute('data-level'), 10);
+                    if (level === count) {
+                        btn.className = 'ladder-step w-full h-7 rounded-lg border-2 transition-all flex items-center justify-between px-2 text-[11px] font-black bg-gradient-to-r from-amber-500/35 to-sky-500/35 border-amber-300 text-white shadow';
+                    } else if (level < count) {
+                        btn.className = 'ladder-step w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-bold bg-amber-500/15 border-amber-500/40 text-amber-200/90';
+                    } else {
+                        btn.className = 'ladder-step w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-medium bg-slate-900/70 border-slate-800 text-slate-500 hover:border-slate-700 hover:text-slate-300';
+                    }
+                });
+
+                if (count === 0) {
+                    ladderZero.className = 'ladder-zero w-full h-7 rounded-lg border-2 transition-all flex items-center justify-between px-2 text-[11px] font-black bg-rose-500/25 border-rose-400 text-rose-200 shadow';
+                } else {
+                    ladderZero.className = 'ladder-zero w-full h-7 rounded-lg border transition-all flex items-center justify-between px-2 text-[11px] font-medium bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700';
+                }
+
+                if (state.isCircuitClosed) {
+                    btnCircuitToggle.className = 'w-full py-2 px-2 rounded-xl font-bold text-xs transition-all shadow-md flex items-center justify-center gap-1.5 border bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400/60 text-emerald-300';
+                    switchDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]';
+                    switchLabel.textContent = '導通 (ON)';
+                } else {
+                    btnCircuitToggle.className = 'w-full py-2 px-2 rounded-xl font-bold text-xs transition-all shadow-md flex items-center justify-center gap-1.5 border bg-rose-500/20 hover:bg-rose-500/30 border-rose-400/60 text-rose-300';
+                    switchDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                    switchLabel.textContent = '斷路 (OFF)';
+                }
+            }
+
+            /**
+             * 核心同步更新：更新迴路高度、標尺、電池/水泵堆疊與流動速率
+             */
+            function updateSimulation() {
+                const count = state.batteryCount;
+                const totalVoltage = count * VOLT_PER_CELL;
+                const totalHeightDiff = count * HEIGHT_PER_PUMP;
+                const isFlowing = count > 0 && state.isCircuitClosed;
+
+                const currentAmp = isFlowing ? (totalVoltage / RESISTANCE_OHM) : 0;
+                const waterFlowRate = isFlowing ? (totalHeightDiff * FLOW_PER_METER) : 0;
+
+                // 1. 動態更新電路與水路垂直高度（代表電位差 / 水位差拉大）
+                const targetHeightPx = computeDynamicLoopHeight(count);
+                rootEl.style.setProperty('--loop-height', `${targetHeightPx}px`);
+
+                // 更新標尺數值與高水位水箱儲水高度
+                deltaVTag.textContent = count === 0 ? '無電位差 (0V)' : `ΔV = ${totalVoltage.toFixed(1)}V`;
+                deltaHTag.textContent = count === 0 ? '無水位差 (0m)' : `Δh = ${totalHeightDiff.toFixed(1)}m`;
+                highTankWater.style.height = count === 0 ? '4px' : `${12 + count * 3}px`;
+                highTankWater.style.opacity = count === 0 ? '0.3' : '0.95';
+
+                // 2. 更新左側控制欄
+                updateSidebarUI(count, totalVoltage, totalHeightDiff);
+
+                // 3. 更新閘刀開關與水閥視覺
+                if (state.isCircuitClosed) {
+                    switchBlade.style.transform = 'rotate(0deg)';
+                    switchBlade.className = 'w-full h-1 bg-amber-400 rounded origin-left transition-transform duration-300';
+                    valveHandle.className = 'w-6 h-1.5 rounded-full bg-sky-400 transition-all duration-300 rotate-0';
+                    valveGateText.textContent = '閥開';
+                    valveGateText.className = 'text-[8px] font-black text-sky-300 leading-none';
+                } else {
+                    switchBlade.style.transform = 'rotate(-35deg)';
+                    switchBlade.className = 'w-full h-1 bg-rose-400 rounded origin-left transition-transform duration-300';
+                    valveHandle.className = 'w-6 h-1.5 rounded-full bg-rose-400 transition-all duration-300 rotate-90';
+                    valveGateText.textContent = '閥關';
+                    valveGateText.className = 'text-[8px] font-black text-rose-300 leading-none';
+                }
+
+                // 4. 繪製串聯電池與串聯水泵
+                renderBatteryStack(count);
+                renderPumpStack(count, isFlowing);
+
+                // 5. 控制動畫平滑暫停或依高度差加速
+                if (!isFlowing) {
+                    simulationRoot.classList.add('is-paused');
+                } else {
+                    simulationRoot.classList.remove('is-paused');
+                    const flowDuration = (2.4 / count).toFixed(2) + 's';
+                    const wheelDuration = (2.8 / count).toFixed(2) + 's';
+                    rootEl.style.setProperty('--flow-duration', flowDuration);
+                    rootEl.style.setProperty('--wheel-duration', wheelDuration);
+                }
+
+                // 6. 更新燈泡燈絲與多層光暈強度
+                if (!isFlowing) {
+                    rootEl.style.setProperty('--bulb-glow-opacity', '0');
+                    rootEl.style.setProperty('--bulb-glow-spread', '16px');
+                    bulbGlassPath.setAttribute('fill', 'rgba(148, 163, 184, 0.16)');
+                    bulbGlassPath.setAttribute('stroke', '#94a3b8');
+                    bulbFilament.setAttribute('stroke', '#64748b');
+                } else {
+                    const ratio = count / MAX_BATTERIES;
+                    const glowOpacity = (0.35 + ratio * 0.65).toFixed(2);
+                    const glowSpread = Math.round(52 + ratio * 76) + 'px';
+                    rootEl.style.setProperty('--bulb-glow-opacity', glowOpacity);
+                    rootEl.style.setProperty('--bulb-glow-spread', glowSpread);
+
+                    bulbGlassPath.setAttribute('fill', `rgba(245, 158, 11, ${0.4 + ratio * 0.55})`);
+                    bulbGlassPath.setAttribute('stroke', '#fef08a');
+                    bulbFilament.setAttribute('stroke', count >= 3 ? '#ffffff' : '#fef08a');
+                }
+
+                // 7. 更新底部狀態列與右上角狀態標籤
+                const bulbStates = ['完全熄滅', '微弱發光', '適中明亮', '非常明亮', '極致耀眼'];
+                const wheelStates = ['完全靜止', '慢速轉動', '中速運轉', '高速運轉', '全速飛轉'];
+
+                cardVoltage.textContent = `${totalVoltage.toFixed(1)} V`;
+                cardCurrent.textContent = `${currentAmp.toFixed(1)} A`;
+                topCurrentTag.textContent = `${currentAmp.toFixed(1)}A`;
+                cardBulbState.textContent = isFlowing ? bulbStates[count] : '完全熄滅';
+
+                cardPressure.textContent = `${totalHeightDiff.toFixed(1)} m (${totalHeightDiff.toFixed(1)}Bar)`;
+                cardFlowRate.textContent = `${waterFlowRate.toFixed(1)} L/m`;
+                topFlowTag.textContent = `${waterFlowRate.toFixed(1)} L/m`;
+                cardWheelState.textContent = isFlowing ? wheelStates[count] : '完全靜止';
+
+                if (!state.isCircuitClosed) {
+                    elecBadge.textContent = '開關斷路';
+                    elecBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0';
+                    waterBadge.textContent = '水閥關閉';
+                    waterBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0';
+                } else if (count === 0) {
+                    elecBadge.textContent = '無電池 (0V)';
+                    elecBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700/70 text-slate-300 border border-slate-600 shrink-0';
+                    waterBadge.textContent = '無水位差 (0m)';
+                    waterBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700/70 text-slate-300 border border-slate-600 shrink-0';
+                } else {
+                    elecBadge.textContent = `導通 (${count}顆串聯)`;
+                    elecBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0';
+                    waterBadge.textContent = `抽高 ${totalHeightDiff.toFixed(1)}m (${count}階)`;
+                    waterBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/30 shrink-0';
+                }
+            }
+
+            // 互動事件綁定
+            btnAddBattery.addEventListener('click', () => {
+                if (state.batteryCount < MAX_BATTERIES) {
+                    state.batteryCount += 1;
+                    updateSimulation();
+                }
+            });
+
+            btnRemoveBattery.addEventListener('click', () => {
+                if (state.batteryCount > MIN_BATTERIES) {
+                    state.batteryCount -= 1;
+                    updateSimulation();
+                }
+            });
+
+            ladderSteps.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.batteryCount = parseInt(btn.getAttribute('data-level'), 10);
+                    updateSimulation();
+                });
+            });
+
+            ladderZero.addEventListener('click', () => {
+                state.batteryCount = 0;
+                updateSimulation();
+            });
+
+            function toggleSwitch() {
+                state.isCircuitClosed = !state.isCircuitClosed;
+                updateSimulation();
+            }
+
+            btnCircuitToggle.addEventListener('click', toggleSwitch);
+            visualSwitchBox.addEventListener('click', toggleSwitch);
+            visualValveBox.addEventListener('click', toggleSwitch);
+
+            // 視窗尺寸改變時重新計算最佳高度比例，維持單一畫面不溢出
+            window.addEventListener('resize', updateSimulation);
+
+            // 初始化渲染（預設 1 顆電池）
+            updateSimulation();
+        })();
     </script>
 </body>
 </html>
