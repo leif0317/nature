@@ -110,7 +110,7 @@
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-6">
 
         <!-- 上半部：左控制面板 + 右動態電路觀察區 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- 左側：電路控制面板 (佔 4 欄) -->
             <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
@@ -278,8 +278,8 @@
                     </div>
                 </div>
 
-                <!-- Canvas 容器 -->
-                <div id="canvas-wrapper" class="relative flex-1 min-h-[460px] sm:min-h-[520px] w-full select-none">
+                <!-- Canvas 容器：固定 3:2 畫面比例 -->
+                <div id="canvas-wrapper" class="relative w-full aspect-[3/2] select-none" style="aspect-ratio: 3 / 2;">
                     <canvas id="circuitCanvas" class="block w-full h-full cursor-pointer"></canvas>
                 </div>
             </section>
@@ -434,8 +434,11 @@
 
         const canvas = document.getElementById('circuitCanvas');
         const ctx = canvas.getContext('2d');
-        let canvasW = 800;
-        let canvasH = 480;
+        // 固定 3:2 邏輯畫布座標系 (810 : 540 = 3 : 2)
+        const LOGICAL_W = 810;
+        const LOGICAL_H = 540;
+        let canvasW = LOGICAL_W;
+        let canvasH = LOGICAL_H;
 
         // ==========================================
         // 物理計算引擎：歐姆定律、電池串並聯與燈泡串並聯計算
@@ -871,20 +874,31 @@
             const wrapper = document.getElementById('canvas-wrapper');
             const rect = wrapper.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            canvasW = Math.max(320, rect.width);
-            canvasH = Math.max(380, rect.height);
-            canvas.width = canvasW * dpr;
-            canvas.height = canvasH * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const cssW = Math.max(240, rect.width);
+            const cssH = cssW * (2 / 3); // 嚴格維持 3:2 畫面比例
+
+            canvasW = LOGICAL_W;
+            canvasH = LOGICAL_H;
+            canvas.width = Math.round(cssW * dpr);
+            canvas.height = Math.round(cssH * dpr);
+
+            const scaleX = (cssW * dpr) / LOGICAL_W;
+            const scaleY = (cssH * dpr) / LOGICAL_H;
+            ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+
+            // 縮放後立即重繪畫面
+            renderCircuitScene(calculatePhysics());
         }
 
         window.addEventListener('resize', resizeCanvas);
 
-        // 點擊畫布上的燈泡（模擬拆下/裝回）或點擊總開關
+        // 點擊畫布上的燈泡（模擬拆下/裝回）或點擊總開關（自動換算至 3:2 邏輯座標）
         canvas.addEventListener('click', (e) => {
             const rect = canvas.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
-            const clickY = e.clientY - rect.top;
+            const scaleX = canvasW / rect.width;
+            const scaleY = canvasH / rect.height;
+            const clickX = (e.clientX - rect.left) * scaleX;
+            const clickY = (e.clientY - rect.top) * scaleY;
 
             // 檢查是否點擊到任一顆燈泡
             for (const b of state.hitBoxes.bulbs) {
@@ -1397,12 +1411,12 @@
             state.hitBoxes.switchBox = null;
 
             const isNarrow = canvasW < 560;
-            const padL = isNarrow ? 22 : 38;
-            const padR = isNarrow ? 22 : 38;
+            const padL = 42;
+            const padR = 42;
 
-            // 上正極主幹道 Y 與 下負極主幹道 Y
-            const topY = state.mode === 'series' ? 98 : 80;
-            const bottomY = canvasH - 54;
+            // 上正極主幹道 Y 與 下負極主幹道 Y（適配 3:2 畫面垂直置中留白）
+            const topY = state.mode === 'series' ? 106 : 88;
+            const bottomY = canvasH - 60;
             const midY = (topY + bottomY) / 2;
 
             // ---------------- 第一區：左側電池組佈局 (支援電池串聯 & 電池並聯) ----------------
