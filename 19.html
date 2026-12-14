@@ -2,466 +2,2337 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>國中生物：呼吸運動模型 (位置修正版)</title>
-    <style>
-        body { margin: 0; overflow: hidden; background-color: #2c3e50; font-family: 'Segoe UI', sans-serif; }
-        
-        /* --- 左側邊欄樣式 --- */
-        #sidebar {
-            position: absolute;
-            left: 20px;
-            top: 20px;
-            width: 280px;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 25px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            z-index: 100;
-            user-select: none;
-        }
-
-        h1 { margin: 0 0 10px 0; font-size: 1.5rem; color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        p.desc { margin: 10px 0; font-size: 0.95rem; color: #555; line-height: 1.5; }
-        .highlight { color: #e74c3c; font-weight: bold; }
-        
-        .signature {
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 2px solid #eee;
-            font-weight: bold;
-            color: #2980b9;
-            text-align: right;
-            font-size: 1.1rem;
-        }
-        .signature span { font-size: 0.8rem; color: #999; font-weight: normal;}
-
-        .control-group { margin-top: 25px; }
-
-        button#hiccupBtn {
-            width: 100%;
-            padding: 12px; background: #e74c3c; color: white;
-            border: none; border-radius: 10px; font-size: 1.1rem;
-            cursor: pointer; box-shadow: 0 4px 0 #c0392b;
-            transition: all 0.1s; font-weight: bold; outline: none;
-        }
-        button#hiccupBtn:active { transform: translateY(4px); box-shadow: 0 0 0 #c0392b; }
-        button#hiccupBtn:disabled { background: #95a5a6; box-shadow: none; cursor: not-allowed; transform: translateY(4px); }
-
-        .toggle-container {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 15px; background: #f0f2f5; padding: 10px; border-radius: 10px;
-        }
-        .toggle-label { font-weight: bold; color: #34495e; font-size: 0.9rem;}
-        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ccc; transition: .4s; border-radius: 24px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
-            background-color: white; transition: .4s; border-radius: 50%;
-        }
-        input:checked + .slider { background-color: #2980b9; }
-        input:checked + .slider:before { transform: translateX(26px); }
-
-        #indicators-overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 50;
-            display: none;
-            transition: opacity 0.3s;
-        }
-
-        #airflow-arrow {
-            position: absolute;
-            top: 15%; left: 50%; /* 這裡會動態調整 */
-            transform: translateX(-50%);
-            font-size: 4rem; font-weight: bold;
-            text-shadow: 0 0 10px rgba(255,255,255,0.8);
-            transition: all 0.2s;
-        }
-
-        .pressure-label {
-            position: absolute;
-            padding: 8px 15px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            transition: all 0.3s;
-        }
-        #pressure-ext {
-            top: 15%; right: 20%;
-            background: rgba(236, 240, 241, 0.9); color: #7f8c8d;
-        }
-        #pressure-int {
-            top: 50%; left: 50%; /* 這裡會動態調整 */
-            transform: translate(-50%, -50%);
-            background: rgba(255, 255, 255, 0.9);
-        }
-
-        #cursor-hint {
-            position: absolute; pointer-events: none; display: none;
-            background: rgba(0,0,0,0.8); color: white; padding: 6px 12px;
-            border-radius: 6px; font-size: 12px; white-space: nowrap;
-            z-index: 200; transform: translate(15px, 15px);
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🫁 3D 呼吸運動實驗室：鐘罩模型 vs 真實人體肋骨與橫膈</title>
+    <!-- 引入 Tailwind CSS 與字體 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Three.js r128 與 OrbitControls -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 左側面板自訂細緻捲軸 */
+        #control-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        #control-panel::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        #control-panel::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+
+        /* 右側 3D 舞台背景 */
+        #stage-container {
+            background: radial-gradient(circle at 50% 46%, #1e3a5f 0%, #0b1221 78%);
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        /* 自訂呼吸滑桿外觀 */
+        input[type=range].breath-range {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #94a3b8 40%, #34d399 100%);
+            outline: none;
+        }
+        input[type=range].breath-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 3px solid #10b981;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        input[type=range].breath-range::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* 打嗝角落彈出字效 (置於舞台角落，絕不遮擋模型) */
+        @keyframes hiccupPop {
+            0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+            20% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+            70% { transform: scale(1.0) rotate(-2deg); opacity: 1; }
+            100% { transform: scale(0.88) rotate(0deg); opacity: 0; }
+        }
+        .hiccup-pop-active {
+            animation: hiccupPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 氣胸警示脈動邊框 */
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+        }
+        .pneumo-alert-glow {
+            animation: pulseAlert 1.6s infinite;
+        }
+    </style>
 </head>
-<body>
+<body class="flex flex-col md:flex-row w-screen h-screen overflow-hidden text-slate-100">
 
-    <div id="sidebar">
-        <h1>🫁 呼吸運動實驗室</h1>
-        <p class="desc">請用滑鼠 <span class="highlight">按住拉環上下拖曳</span>，觀察胸腔體積變化如何帶動肺部呼吸。</p>
-        
-        <div class="control-group">
-            <div class="toggle-container">
-                <span class="toggle-label">顯示氣流與壓力指標</span>
-                <label class="switch">
-                    <input type="checkbox" id="indicatorToggle">
-                    <span class="slider"></span>
+    <!-- ========================================================== -->
+    <!-- 左側獨立控制與教學面板 (寬度 380px，獨立捲動，絕不遮擋右側 3D 模型) -->
+    <!-- ========================================================== -->
+    <aside id="control-panel" class="w-full md:w-[375px] lg:w-[385px] h-[45vh] md:h-screen shrink-0 bg-slate-900/95 border-b md:border-b-0 md:border-r border-slate-700/80 flex flex-col overflow-y-auto z-20 shadow-2xl">
+        <div class="p-4 sm:p-5 flex flex-col gap-3 flex-1">
+
+            <!-- 頂部：明顯「✨ 小粘製作」專屬徽章與即時狀態膠囊 -->
+            <header class="flex flex-col gap-2.5 border-b border-slate-700/80 pb-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 text-slate-950 px-3.5 py-1 rounded-full shadow-[0_0_16px_rgba(251,191,36,0.45)] border border-amber-200 font-black text-xs sm:text-sm tracking-wide">
+                        <span>✨ 小粘製作</span>
+                    </div>
+                    <span id="status-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-600">
+                        ⚖️ 壓力平衡
+                    </span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
+                        <span>🫁</span>
+                        <span>3D 呼吸運動實驗室</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">鐘罩實驗模型 vs 真實人體肋骨與橫膈協同運動</p>
+                </div>
+
+                <!-- 雙模式一鍵無縫切換頁籤 (左側主切換器) -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800 mt-0.5">
+                    <button id="tab-btn-jar" type="button" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md cursor-pointer">
+                        <span>🧪</span>
+                        <span>鐘罩呼吸模型</span>
+                    </button>
+                    <button id="tab-btn-human" type="button" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer">
+                        <span>🦴</span>
+                        <span>人體肋骨與橫膈</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 即時生理與物理數據儀表板 -->
+            <section class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5 shadow-inner">
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                        <div class="text-[11px] text-slate-400 font-semibold">🌍 外界大氣壓</div>
+                        <div class="text-sm font-mono font-extrabold text-slate-200 mt-0.5">760.0 <span class="text-[10px] font-normal text-slate-400">mmHg</span></div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                        <div id="label-chamber-pressure" class="text-[11px] text-slate-400 font-semibold">🫙 鐘罩(胸腔)內壓</div>
+                        <div id="meter-internal-pressure" class="text-sm font-mono font-extrabold text-sky-300 mt-0.5">760.0 <span class="text-[10px] font-normal">mmHg</span></div>
+                    </div>
+                </div>
+
+                <!-- 雙向內外壓差動態條 -->
+                <div class="flex flex-col gap-1">
+                    <div class="flex justify-between text-[11px] font-semibold">
+                        <span class="text-emerald-400">⬅ 負壓 (吸氣)</span>
+                        <span id="meter-pressure-state" class="text-slate-300">內外壓差：0.0 mmHg</span>
+                        <span class="text-sky-400">正壓 (吐氣) ➡</span>
+                    </div>
+                    <div class="relative w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white/80 z-10"></div>
+                        <div id="bar-pressure-neg" class="absolute right-1/2 h-full bg-emerald-400 rounded-l-full transition-all duration-75" style="width: 0%;"></div>
+                        <div id="bar-pressure-pos" class="absolute left-1/2 h-full bg-sky-400 rounded-r-full transition-all duration-75" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- 左肺 / 右肺 獨立充氣量進度條 (在人體單側氣胸時可一目了然左右肺差異！) -->
+                <div class="pt-1.5 border-t border-slate-800/80 flex flex-col gap-1.5">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <!-- 左肺 (畫面右側或解剖左側，此處標明模型左/右方便學生直觀對照畫面) -->
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span id="label-left-lung" class="text-slate-400 font-semibold">🎈 左側氣球(肺)</span>
+                                <span id="meter-left-vol" class="font-mono font-extrabold text-rose-400">42%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                <div id="bar-left-vol" class="bg-gradient-to-r from-rose-500 to-pink-400 h-full rounded-full transition-all duration-75" style="width: 42%;"></div>
+                            </div>
+                        </div>
+                        <!-- 右側 (氣胸破口側) -->
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span id="label-right-lung" class="text-slate-400 font-semibold">🎈 右側氣球(肺)</span>
+                                <span id="meter-right-vol" class="font-mono font-extrabold text-rose-400">42%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                <div id="bar-right-vol" class="bg-gradient-to-r from-rose-500 to-pink-400 h-full rounded-full transition-all duration-75" style="width: 42%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] mt-0.5">
+                        <span class="text-slate-400 font-semibold">📌 目前運作機制</span>
+                        <span id="meter-current-state" class="font-bold text-slate-200">內外壓平衡，無氣流</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 手動呼吸深度滑桿 (與 3D 底部拉環即時雙向同步！) -->
+            <section class="bg-slate-800/70 border border-slate-700/80 rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">🎚️ 手動呼吸深度控制 <span class="text-[10px] font-normal text-slate-400">(與3D拉環同步)</span></span>
+                    <span id="slider-pct-label" class="font-mono font-bold text-emerald-400">35%</span>
+                </div>
+                <input id="breathRangeSlider" type="range" min="0" max="100" value="35" class="breath-range w-full my-0.5">
+                <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                    <span class="text-sky-300">☁️ 完全吐氣 (橫膈上升/肋骨下降)</span>
+                    <span class="text-emerald-300">🌬️ 飽滿吸氣 (橫膈下降/肋骨上舉)</span>
+                </div>
+            </section>
+
+            <!-- 互動控制開關與打嗝按鈕 -->
+            <section class="flex flex-col gap-2">
+                <!-- 1. 模擬「氣胸」(破洞漏氣) 開關 -->
+                <label id="pneumo-card" for="pneumoToggle" class="flex items-center justify-between bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition-all px-3.5 py-2 rounded-xl cursor-pointer">
+                    <div class="flex flex-col pr-2">
+                        <span id="pneumo-title-text" class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                            ⚠️ 模擬「氣胸」(右側破洞漏氣)
+                        </span>
+                        <span id="pneumo-subtext" class="text-[11px] text-slate-400">比較「鐘罩雙肺塌陷」與「人體單側塌陷」</span>
+                    </div>
+                    <div class="relative inline-block w-11 shrink-0 align-middle">
+                        <input type="checkbox" id="pneumoToggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-600 rounded-full peer peer-checked:bg-amber-500 transition-colors"></div>
+                        <div class="absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                    </div>
                 </label>
+
+                <!-- 2. 自動規律呼吸 開關 -->
+                <label for="autoBreathToggle" class="flex items-center justify-between bg-slate-800/75 hover:bg-slate-800 border border-slate-700/70 transition px-3.5 py-2 rounded-xl cursor-pointer">
+                    <div class="flex flex-col">
+                        <span class="text-xs sm:text-sm font-bold text-slate-100">🔄 自動規律呼吸示範</span>
+                        <span class="text-[11px] text-slate-400">自動連續吸吐（拖曳拉環或滑桿即接手）</span>
+                    </div>
+                    <div class="relative inline-block w-11 shrink-0 align-middle">
+                        <input type="checkbox" id="autoBreathToggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
+                        <div class="absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                    </div>
+                </label>
+
+                <!-- 3. 顯示氣流與壓力/解剖指標 開關 -->
+                <label for="indicatorToggle" class="flex items-center justify-between bg-slate-800/75 hover:bg-slate-800 border border-slate-700/70 transition px-3.5 py-2 rounded-xl cursor-pointer">
+                    <div class="flex flex-col">
+                        <span class="text-xs sm:text-sm font-bold text-slate-100">📊 顯示氣流、壓力與構造動態指標</span>
+                        <span class="text-[11px] text-slate-400">3D 氣流粒子、立體箭頭與外側解剖提示</span>
+                    </div>
+                    <div class="relative inline-block w-11 shrink-0 align-middle">
+                        <input type="checkbox" id="indicatorToggle" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-600 rounded-full peer peer-checked:bg-sky-500 transition-colors"></div>
+                        <div class="absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                    </div>
+                </label>
+
+                <!-- 4. 觸發橫膈膜痙攣 (打嗝) 按鈕 -->
+                <button id="hiccupBtn" type="button" class="mt-0.5 w-full py-2.5 px-4 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 active:translate-y-0.5 text-white font-extrabold text-sm rounded-xl shadow-[0_4px_0_#881337] active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span>💥</span>
+                    <span>觸發「打嗝」橫膈膜痙攣</span>
+                </button>
+            </section>
+
+            <!-- 動態「👨‍🏫 老師觀察筆記」教學解說卡 -->
+            <section id="teacher-note-card" class="bg-sky-950/75 border border-sky-700/60 rounded-2xl p-3.5 flex flex-col gap-2 transition-colors duration-300">
+                <h2 id="teacher-note-title" class="text-xs sm:text-sm font-extrabold text-sky-300 flex items-center gap-1.5">
+                    <span>👨‍🏫 老師觀察筆記：鐘罩模型 vs 真實人體</span>
+                </h2>
+                <div id="teacher-note-body" class="text-xs text-slate-200 leading-relaxed">
+                    玻璃鐘罩是硬的，只能模擬<strong class="text-rose-300">橫膈膜</strong>上下運動，無法模擬<strong class="text-amber-300">肋骨</strong>運動！點擊上方「🦴 人體肋骨與橫膈」即可觀察肋間肌與橫膈如何協同擴大胸腔。
+                </div>
+                <!-- 必考快速對照小表格 -->
+                <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2 text-[11px] text-slate-300 grid grid-cols-3 gap-1 text-center">
+                    <div class="font-bold text-slate-400">構造 / 狀態</div>
+                    <div class="font-bold text-emerald-400">🌬️ 吸氣</div>
+                    <div class="font-bold text-sky-400">☁️ 吐氣</div>
+                    <div class="text-slate-300 font-semibold">肋骨(肋間肌)</div>
+                    <div class="text-emerald-300">收縮 ➔ 上舉外擴</div>
+                    <div class="text-sky-300">舒張 ➔ 下降內縮</div>
+                    <div class="text-slate-300 font-semibold">橫膈(肌肉)</div>
+                    <div class="text-emerald-300">收縮 ➔ 下降變平</div>
+                    <div class="text-sky-300">舒張 ➔ 上升拱起</div>
+                </div>
+            </section>
+
+            <!-- 底部署名列 -->
+            <footer class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                <span>💡 拖曳空白處可 360° 旋轉觀察</span>
+                <span class="font-black text-amber-400">✨ 小粘製作</span>
+            </footer>
+        </div>
+    </aside>
+
+    <!-- ========================================================== -->
+    <!-- 右側專屬 3D 實驗舞台 (所有標籤嚴格排列於舞台四角與模型外側邊緣！) -->
+    <!-- ========================================================== -->
+    <main id="stage-container" class="relative flex-1 h-[55vh] md:h-screen overflow-hidden">
+        <!-- Three.js Canvas 掛載容器 -->
+        <div id="canvas-mount" class="w-full h-full"></div>
+
+        <!-- 舞台最上方中央與左右兩角控制列 (緊貼頂部邊緣 top-3，完全不遮擋中央 3D 模型) -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
+            <!-- 左上角：圖例說明 -->
+            <div id="stage-legend-hud" class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 px-3 py-1.5 rounded-xl hidden lg:flex items-center gap-3 text-xs shadow-lg transition-opacity duration-200">
+                <span class="flex items-center gap-1.5 font-semibold text-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>吸氣氣流
+                </span>
+                <span class="flex items-center gap-1.5 font-semibold text-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>吐氣氣流
+                </span>
+                <span class="flex items-center gap-1.5 font-semibold text-amber-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>氣胸破口漏氣
+                </span>
             </div>
-            <button id="hiccupBtn" onclick="triggerHiccup()">💥 觸發橫膈膜痙攣 (打嗝)</button>
+
+            <!-- 頂部正中央：舞台快速雙模式切換膠囊按鈕 (可點擊) -->
+            <div class="pointer-events-auto mx-auto lg:mx-0 bg-slate-950/90 backdrop-blur-md border border-slate-700 p-1 rounded-full shadow-xl flex items-center gap-1">
+                <button id="stage-tab-jar" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold transition-all bg-sky-500 text-white shadow cursor-pointer">
+                    🧪 鐘罩呼吸模型
+                </button>
+                <button id="stage-tab-human" type="button" class="px-3.5 py-1 rounded-full text-xs font-extrabold transition-all text-slate-300 hover:text-white cursor-pointer">
+                    🦴 人體肋骨與橫膈
+                </button>
+            </div>
+
+            <!-- 右上角：大氣壓 vs 胸腔內壓即時公式 -->
+            <div id="stage-formula-hud" class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 shadow-lg transition-opacity duration-200">
+                大氣壓 <span class="font-mono text-white">760</span> <span id="hud-compare-sign" class="mx-1 text-sky-400 font-black">=</span> 胸腔內壓 <span id="hud-int-mmhg" class="font-mono text-sky-300">760.0</span> <span class="text-[10px] text-slate-400">mmHg</span>
+            </div>
         </div>
 
-        <div class="signature">
-            <span>Designer:</span> 小粘製作
+        <!-- 舞台四角與模型外側邊緣動態指標層 (嚴格固定於舞台邊緣，絕不壓在 3D 模型上！) -->
+        <div id="outer-edge-indicators" class="absolute inset-0 pointer-events-none z-10 overflow-hidden transition-opacity duration-200">
+            <!-- 左側邊緣中上：氣管氣流狀態徽章 -->
+            <div id="edge-badge-airflow" class="absolute left-3 top-16 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-slate-300 border-slate-700 transition-all duration-200">
+                ⚖️ 氣管氣流：靜止平衡
+            </div>
+
+            <!-- 左側邊緣中下 (僅在「🦴 人體肋骨與橫膈」模式顯示)：肋骨與肋間肌運動指標 -->
+            <div id="edge-badge-ribs" class="hidden absolute left-3 bottom-24 px-3 py-2 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-amber-200 border-amber-500/40 transition-all duration-200">
+                🦴 肋骨與胸骨：平靜位置<br>
+                <span class="text-[11px] font-semibold text-slate-300">肋間肌：放鬆狀態</span>
+            </div>
+
+            <!-- 左側邊緣偏下 (僅在「🦴 人體肋骨與橫膈」模式顯示)：橫膈膜運動指標 -->
+            <div id="edge-badge-diaphragm" class="hidden absolute left-3 bottom-11 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-rose-200 border-rose-500/40 transition-all duration-200">
+                🥩 橫膈膜：圓頂舒張狀態
+            </div>
+
+            <!-- 右側邊緣中部：氣胸漏氣警示徽章 (開啟氣胸時於舞台最右緣顯示，不遮模型) -->
+            <div id="edge-badge-pneumo" class="opacity-0 absolute right-3 top-1/2 -translate-y-1/2 max-w-[210px] px-3 py-2 rounded-xl text-xs font-extrabold shadow-xl border backdrop-blur-md bg-amber-950/95 text-amber-300 border-amber-400 transition-opacity duration-200">
+                <div id="edge-pneumo-title">⚠️ 右側破洞漏氣中</div>
+                <div id="edge-pneumo-desc" class="text-[11px] font-semibold text-amber-100 mt-0.5 leading-snug">
+                    空氣由側孔直接進出
+                </div>
+            </div>
+
+            <!-- 右上角下方角落：打嗝「呃！(Hic!)」動態徽章 (完全不擋模型) -->
+            <div id="hiccup-corner-badge" class="opacity-0 absolute right-4 top-16 flex items-center gap-2">
+                <span class="bg-rose-600 text-white font-black text-base px-3.5 py-1 rounded-xl shadow-xl border-2 border-amber-300">
+                    💥 呃！(Hic!)
+                </span>
+                <span class="bg-amber-300 text-slate-950 text-xs font-black px-2.5 py-1 rounded-full shadow-lg">
+                    ⚡聲門瞬間關閉
+                </span>
+            </div>
         </div>
-    </div>
 
-    <div id="indicators-overlay">
-        <div id="airflow-arrow" style="opacity: 0;">⬇️</div>
-        <div id="pressure-ext" class="pressure-label">外界壓力: 大氣壓</div>
-        <div id="pressure-int" class="pressure-label">胸腔內壓: 平衡</div>
-    </div>
+        <!-- 舞台底部正中央極簡操作提示與快速視角切換鈕 -->
+        <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 pointer-events-auto">
+            <div class="bg-slate-900/80 backdrop-blur-sm border border-slate-700/80 px-3.5 py-1 rounded-full text-[11px] text-slate-300 font-medium whitespace-nowrap shadow pointer-events-none hidden sm:block">
+                👇 上下拉動底部銀色拉環體驗呼吸
+            </div>
+            <button id="btn-front-view" type="button" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold px-2.5 py-1 rounded-full shadow transition cursor-pointer">
+                正面視角
+            </button>
+            <button id="btn-side-view" type="button" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-sky-300 text-[11px] font-bold px-2.5 py-1 rounded-full shadow transition cursor-pointer" title="側面觀察胸骨前後徑抬升與橫膈升降最清楚！">
+                側面觀察胸廓
+            </button>
+        </div>
 
-    <div id="cursor-hint">✋ 按住我上下拖曳</div>
+        <!-- 懸停拉環時的游標跟隨小提示 -->
+        <div id="cursor-hint" class="fixed pointer-events-none hidden bg-slate-950/90 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow-xl border border-sky-400/50 z-50 whitespace-nowrap" style="transform: translate(16px, 16px);">
+            ✋ 按住上下拖曳拉環 (已自動鎖定旋轉)
+        </div>
+    </main>
 
     <script>
-        // --- 1. 場景初始化 ---
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x34495e);
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(3, 1.5, 17);
+        window.onload = function () {
+            // ==========================================================
+            // 1. 初始化右側 3D 舞台場景、相機、燈光與 OrbitControls
+            // ==========================================================
+            const stageContainer = document.getElementById('stage-container');
+            const canvasMount = document.getElementById('canvas-mount');
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true;
-        document.body.appendChild(renderer.domElement);
+            const scene = new THREE.Scene();
 
-        const orbitControls = new THREE.OrbitControls(camera, renderer.domElement);
-        orbitControls.enablePan = false;
-        orbitControls.minPolarAngle = Math.PI / 2.5; 
-        orbitControls.maxPolarAngle = Math.PI / 1.8; 
-        orbitControls.enableZoom = true;
-        orbitControls.target.set(2, 0, 0);
-        orbitControls.update();
+            const getStageSize = () => ({
+                width: Math.max(1, stageContainer.clientWidth),
+                height: Math.max(1, stageContainer.clientHeight)
+            });
 
-        // 燈光
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-        scene.add(ambientLight);
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-        dirLight.position.set(5, 10, 8);
-        dirLight.castShadow = true;
-        scene.add(dirLight);
-        const bottomLight = new THREE.DirectionalLight(0xffeedd, 0.3);
-        bottomLight.position.set(0, -10, 5);
-        scene.add(bottomLight);
+            const initSize = getStageSize();
+            const camera = new THREE.PerspectiveCamera(42, initSize.width / initSize.height, 0.1, 1000);
+            camera.position.set(0, 0.9, 19.2);
 
-        // --- 2. 建立模型 (位置修正重點) ---
-        const lungGroup = new THREE.Group();
-        // ★★★ 關鍵：整個模型往右移，所有零件都要加到 lungGroup 裡 ★★★
-        lungGroup.position.x = 2; 
-        scene.add(lungGroup);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(initSize.width, initSize.height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            canvasMount.appendChild(renderer.domElement);
 
-        const jarHeight = 8;
-        const jarRadius = 3.5;
-        const jarBottomY = -jarHeight / 2;
+            const orbitControls = new THREE.OrbitControls(camera, renderer.domElement);
+            orbitControls.enableDamping = true;
+            orbitControls.dampingFactor = 0.08;
+            orbitControls.enablePan = false;
+            orbitControls.minDistance = 11.5;
+            orbitControls.maxDistance = 28;
+            orbitControls.minPolarAngle = Math.PI / 4.3;
+            orbitControls.maxPolarAngle = Math.PI / 1.42;
+            orbitControls.target.set(0, 0.2, 0);
+            orbitControls.update();
 
-        const jar = new THREE.Mesh(
-            new THREE.CylinderGeometry(jarRadius, jarRadius, jarHeight, 32, 1, true),
-            new THREE.MeshPhysicalMaterial({ color: 0xaaccff, transmission: 0.6, opacity: 0.3, roughness: 0.1, transparent: true, side: THREE.DoubleSide })
-        );
-        lungGroup.add(jar);
+            // 燈光配置
+            scene.add(new THREE.AmbientLight(0xe0f2fe, 0.72));
 
-        const cork = new THREE.Mesh(
-            new THREE.CylinderGeometry(jarRadius -0.1, jarRadius -0.1, 0.5, 32),
-            new THREE.MeshLambertMaterial({ color: 0x555555 })
-        );
-        cork.position.y = jarHeight / 2 - 0.25;
-        lungGroup.add(cork);
+            const mainDirLight = new THREE.DirectionalLight(0xffffff, 0.98);
+            mainDirLight.position.set(8, 14, 12);
+            scene.add(mainDirLight);
 
-        const strawMat = new THREE.MeshPhongMaterial({ color: 0xecf0f1, shininess: 60 });
-        const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 3.0, 16), strawMat);
-        trachea.position.y = 2.25; 
-        lungGroup.add(trachea);
+            const rimDirLight = new THREE.DirectionalLight(0x38bdf8, 0.48);
+            rimDirLight.position.set(-11, 6, -9);
+            scene.add(rimDirLight);
 
-        const leftBronchus = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.6, 16), strawMat);
-        leftBronchus.position.set(-0.7, -0.2, 0); 
-        leftBronchus.rotation.z = -Math.PI / 5.5; 
-        lungGroup.add(leftBronchus);
+            const bottomWarmLight = new THREE.PointLight(0xffedd5, 0.65, 26);
+            bottomWarmLight.position.set(0, -8.5, 6);
+            scene.add(bottomWarmLight);
 
-        const rightBronchus = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.6, 16), strawMat);
-        rightBronchus.position.set(0.7, -0.2, 0);
-        rightBronchus.rotation.z = Math.PI / 5.5; 
-        lungGroup.add(rightBronchus);
+            // 底部科技極座標參考圓盤
+            const floorGrid = new THREE.PolarGridHelper(8.5, 16, 8, 64, 0x334155, 0x1e293b);
+            floorGrid.position.set(0, -7.6, 0);
+            scene.add(floorGrid);
 
-        const balloonGeo = new THREE.SphereGeometry(1.1, 64, 64);
-        balloonGeo.translate(0, -1.1, 0); 
-        const balloonMat = new THREE.MeshPhongMaterial({ color: 0xe74c3c, shininess: 90, specular: 0x222222 });
-        const balloonTopY = -1.2;
+            // 共用工具函式：建立極座標圓盤/圓頂可變形網格
+            function createPolarMembraneGeometry(radius, radialSegs, angularSegs) {
+                const geo = new THREE.BufferGeometry();
+                const vertices = [0, 0, 0];
+                const indices = [];
 
-        const leftBalloon = new THREE.Mesh(balloonGeo, balloonMat);
-        leftBalloon.position.set(-1.4, balloonTopY, 0);
-        lungGroup.add(leftBalloon);
-
-        const rightBalloon = new THREE.Mesh(balloonGeo, balloonMat);
-        rightBalloon.position.set(1.4, balloonTopY, 0);
-        lungGroup.add(rightBalloon);
-
-        const diaphragmGeo = new THREE.CircleGeometry(jarRadius - 0.05, 128);
-        const diaphragm = new THREE.Mesh(diaphragmGeo, new THREE.MeshPhongMaterial({ color: 0xc0392b, side: THREE.DoubleSide, shininess: 30 }));
-        diaphragm.rotation.x = -Math.PI / 2; 
-        diaphragm.position.y = jarBottomY;
-        lungGroup.add(diaphragm);
-
-        // --- 修正區域：拉環群組 ---
-        const handleGroup = new THREE.Group();
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.12, 16, 32), new THREE.MeshStandardMaterial({ color: 0xbdc3c7 }));
-        ring.rotation.x = Math.PI / 2; 
-        ring.position.y = -0.8;
-        const connector = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.8), new THREE.MeshStandardMaterial({ color: 0x7f8c8d }));
-        connector.position.y = -0.4;
-        handleGroup.add(ring);
-        handleGroup.add(connector);
-
-        const hitGeo = new THREE.CylinderGeometry(1.2, 1.2, 2.0, 16);
-        const hitMat = new THREE.MeshBasicMaterial({ color: 0xff0000, visible: false, side: THREE.DoubleSide });
-        const hitBox = new THREE.Mesh(hitGeo, hitMat);
-        hitBox.position.y = -0.6; 
-        handleGroup.add(hitBox);
-
-        const neutralDisplacement = 0.5; 
-        handleGroup.position.y = jarBottomY + neutralDisplacement;
-
-        // ★★★ 修正點：將 handleGroup 加入 lungGroup，而不是 scene ★★★
-        // 這樣它才會跟著 lungGroup 的 x=2 一起移動
-        lungGroup.add(handleGroup); 
-
-        // --- 3. 互動邏輯 ---
-        const maxUpDisp = 1.5;    
-        const maxDownDisp = -3.0;
-        let currentDisplacement = neutralDisplacement;
-        let lastDisplacement = neutralDisplacement; 
-
-        let isDragging = false;
-        let isHiccuping = false;
-        
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-        const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); 
-        let dragOffset = new THREE.Vector3();
-
-        const hintBox = document.getElementById('cursor-hint');
-        const hiccupBtn = document.getElementById('hiccupBtn');
-        const indicatorToggle = document.getElementById('indicatorToggle');
-        const indicatorsOverlay = document.getElementById('indicators-overlay');
-        const airflowArrow = document.getElementById('airflow-arrow');
-        const pressureIntLabel = document.getElementById('pressure-int');
-        
-        window.addEventListener('mousedown', onMouseDown);
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            updateLabelPositions(); // 視窗縮放時更新標籤位置
-        });
-
-        indicatorToggle.addEventListener('change', (e) => {
-            indicatorsOverlay.style.display = e.target.checked ? 'block' : 'none';
-            if(e.target.checked) updateLabelPositions();
-        });
-
-        // 輔助函式：將 3D 座標轉為螢幕 2D 座標 (讓 HTML 標籤跟隨模型)
-        function toScreenPosition(obj, camera) {
-            var vector = new THREE.Vector3();
-            // 抓取模型的世界座標
-            obj.getWorldPosition(vector); 
-            vector.project(camera);
-            vector.x = (vector.x + 1) / 2 * window.innerWidth;
-            vector.y = -(vector.y - 1) / 2 * window.innerHeight;
-            return vector;
-        }
-
-        function updateLabelPositions() {
-            if (!indicatorToggle.checked) return;
-            
-            // 更新箭頭位置 (在氣管上方)
-            const arrowPos = toScreenPosition(trachea, camera);
-            airflowArrow.style.left = arrowPos.x + 'px';
-            airflowArrow.style.top = (arrowPos.y - 100) + 'px';
-
-            // 更新胸腔內壓標籤位置 (在瓶身中間)
-            const jarPos = toScreenPosition(jar, camera);
-            pressureIntLabel.style.left = jarPos.x + 'px';
-            pressureIntLabel.style.top = jarPos.y + 'px';
-        }
-
-        function updateMouseCoords(event) {
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-        }
-
-        function onMouseDown(event) {
-            if(isHiccuping) return;
-            updateMouseCoords(event);
-            raycaster.setFromCamera(mouse, camera);
-            const intersects = raycaster.intersectObjects(handleGroup.children);
-            if (intersects.length > 0) {
-                isDragging = true;
-                orbitControls.enabled = false;
-                document.body.style.cursor = 'grabbing';
-                const planeIntersect = new THREE.Vector3();
-                dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), intersects[0].point);
-                raycaster.ray.intersectPlane(dragPlane, planeIntersect);
-                dragOffset.subVectors(handleGroup.position, planeIntersect); // 注意：這裡計算會有位移差，但因為互動是相對的，拖曳體驗仍是好的
-            }
-        }
-
-        function onMouseMove(event) {
-            updateMouseCoords(event);
-            hintBox.style.left = event.clientX + 'px';
-            hintBox.style.top = event.clientY + 'px';
-
-            if (isDragging) {
-                raycaster.setFromCamera(mouse, camera);
-                const planeIntersect = new THREE.Vector3();
-                raycaster.ray.intersectPlane(dragPlane, planeIntersect);
-                if(planeIntersect) {
-                    // 修正拖曳邏輯：因為 handleGroup 在 Group 裡 (有 X 偏移)，
-                    // 但 dragPlane 是世界座標。這會造成 Y 軸計算沒問題，但我們需要確保不影響 X/Z
-                    let newY = planeIntersect.y + dragOffset.y;
-                    let proposedDisplacement = newY - jarBottomY;
-                    proposedDisplacement = Math.max(maxDownDisp, Math.min(maxUpDisp, proposedDisplacement));
-                    currentDisplacement = proposedDisplacement;
+                for (let r = 1; r <= radialSegs; r++) {
+                    const currR = (r / radialSegs) * radius;
+                    for (let a = 0; a < angularSegs; a++) {
+                        const theta = (a / angularSegs) * Math.PI * 2;
+                        vertices.push(Math.cos(theta) * currR, Math.sin(theta) * currR, 0);
+                    }
                 }
-                orbitControls.enabled = false; 
-            } else if (!isHiccuping) {
-                raycaster.setFromCamera(mouse, camera);
-                const intersects = raycaster.intersectObjects(handleGroup.children);
-                if (intersects.length > 0) {
+                for (let a = 0; a < angularSegs; a++) {
+                    indices.push(0, 1 + a, 1 + ((a + 1) % angularSegs));
+                }
+                for (let r = 1; r < radialSegs; r++) {
+                    const r0 = 1 + (r - 1) * angularSegs;
+                    const r1 = 1 + r * angularSegs;
+                    for (let a = 0; a < angularSegs; a++) {
+                        const nextA = (a + 1) % angularSegs;
+                        indices.push(r0 + a, r1 + a, r0 + nextA);
+                        indices.push(r0 + nextA, r1 + a, r1 + nextA);
+                    }
+                }
+                geo.setIndex(indices);
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+                geo.computeVertexNormals();
+                return geo;
+            }
+
+            // 共用工具函式：建立 3D 立體方向箭頭
+            function create3DFlowArrow(hexColor) {
+                const arrowGrp = new THREE.Group();
+                const mat = new THREE.MeshStandardMaterial({
+                    color: hexColor,
+                    emissive: hexColor,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.3,
+                    transparent: true,
+                    opacity: 0.94
+                });
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.62, 16), mat);
+                shaft.position.y = -0.14;
+                const head = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.50, 18), mat);
+                head.position.y = 0.40;
+                arrowGrp.add(shaft, head);
+                return { group: arrowGrp, mat };
+            }
+
+            // 共用工具函式：建立互動拉環組 (附加大隱形 Hit Box)
+            function createInteractiveHandle() {
+                const grp = new THREE.Group();
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.44, 0.34, 0.16, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 })
+                );
+                cap.position.y = -0.05;
+                grp.add(cap);
+
+                const stem = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.10, 0.10, 0.82, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.55, roughness: 0.3 })
+                );
+                stem.position.y = -0.46;
+                grp.add(stem);
+
+                const ringMat = new THREE.MeshStandardMaterial({
+                    color: 0xf8fafc,
+                    metalness: 0.45,
+                    roughness: 0.25,
+                    emissive: 0x38bdf8,
+                    emissiveIntensity: 0.0
+                });
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.14, 20, 36), ringMat);
+                ring.position.y = -1.02;
+                grp.add(ring);
+
+                const hitBox = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.45, 1.45, 2.4, 16),
+                    new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+                );
+                hitBox.position.y = -0.8;
+                grp.add(hitBox);
+
+                return { group: grp, ringMat };
+            }
+
+            // 共用根節點 (用於打嗝時整體微幅震動與氣流粒子掛載)
+            const masterStageGroup = new THREE.Group();
+            masterStageGroup.position.set(0, 0.15, 0);
+            scene.add(masterStageGroup);
+
+            // ==========================================================
+            // 2. 建立【模式一：🧪 鐘罩呼吸模型 (jarModelGroup)】
+            // ==========================================================
+            const jarModelGroup = new THREE.Group();
+            masterStageGroup.add(jarModelGroup);
+
+            const jarHeight = 7.6;
+            const jarRadius = 3.35;
+            const jarTopY = jarHeight / 2;     // +3.8
+            const jarBottomY = -jarHeight / 2; // -3.8
+            const tubeTopY = jarTopY + 2.05;   // +5.85
+            const splitY = 1.05;
+            const jarLeftNeckPos = new THREE.Vector3(-1.35, -0.82, 0);
+            const jarRightNeckPos = new THREE.Vector3(1.35, -0.82, 0);
+
+            // 玻璃鐘罩
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xdbeafe,
+                transmission: 0.80,
+                opacity: 0.28,
+                transparent: true,
+                roughness: 0.07,
+                metalness: 0.04,
+                reflectivity: 0.9,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const jarProfile = [
+                new THREE.Vector2(jarRadius + 0.1, jarBottomY),
+                new THREE.Vector2(jarRadius, jarBottomY + 0.15),
+                new THREE.Vector2(jarRadius, jarTopY - 1.35),
+                new THREE.Vector2(jarRadius * 0.88, jarTopY - 0.58),
+                new THREE.Vector2(jarRadius * 0.56, jarTopY - 0.14),
+                new THREE.Vector2(1.12, jarTopY + 0.1),
+                new THREE.Vector2(1.12, jarTopY + 0.85),
+                new THREE.Vector2(1.24, jarTopY + 0.9)
+            ];
+            const jarMesh = new THREE.Mesh(new THREE.LatheGeometry(jarProfile, 52), glassMat);
+            jarMesh.renderOrder = 4;
+            jarModelGroup.add(jarMesh);
+
+            // 底部黑色束環
+            const sealBand = new THREE.Mesh(
+                new THREE.CylinderGeometry(jarRadius + 0.12, jarRadius + 0.12, 0.34, 48, 1, true),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, side: THREE.DoubleSide })
+            );
+            sealBand.position.y = jarBottomY + 0.15;
+            jarModelGroup.add(sealBand);
+
+            // 頂部橡皮塞
+            const stopperShape = new THREE.Shape();
+            stopperShape.absarc(0, 0, 1.10, 0, Math.PI * 2, false);
+            const stopperHole = new THREE.Path();
+            stopperHole.absarc(0, 0, 0.35, 0, Math.PI * 2, true);
+            stopperShape.holes.push(stopperHole);
+            const stopperGeo = new THREE.ExtrudeGeometry(stopperShape, {
+                depth: 0.72, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04, curveSegments: 32
+            });
+            stopperGeo.rotateX(Math.PI / 2);
+            const stopperMesh = new THREE.Mesh(stopperGeo, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 }));
+            stopperMesh.position.y = jarTopY + 0.9;
+            jarModelGroup.add(stopperMesh);
+
+            // 中空透明倒 Y 型管
+            const outerStrawMat = new THREE.MeshPhysicalMaterial({
+                color: 0xf8fafc, transparent: true, opacity: 0.45, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false
+            });
+            const innerStrawMat = new THREE.MeshPhongMaterial({
+                color: 0xbae6fd, transparent: true, opacity: 0.20, side: THREE.BackSide, depthWrite: false
+            });
+
+            function createHollowTube(p1, p2, outerR, innerR) {
+                const grp = new THREE.Group();
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const len = dir.length();
+                const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+                const outerMesh = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, len, 24, 1, true), outerStrawMat);
+                outerMesh.renderOrder = 3;
+                const innerMesh = new THREE.Mesh(new THREE.CylinderGeometry(innerR, innerR, len, 24, 1, true), innerStrawMat);
+                innerMesh.renderOrder = 2;
+                grp.add(outerMesh, innerMesh);
+                grp.position.copy(mid);
+                grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                return grp;
+            }
+
+            const pTracheaTop = new THREE.Vector3(0, tubeTopY, 0);
+            const pSplit = new THREE.Vector3(0, splitY, 0);
+            jarModelGroup.add(createHollowTube(pTracheaTop, pSplit, 0.34, 0.26));
+            jarModelGroup.add(createHollowTube(pSplit, jarLeftNeckPos, 0.26, 0.19));
+            jarModelGroup.add(createHollowTube(pSplit, jarRightNeckPos, 0.26, 0.19));
+
+            const topMouthRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.30, 0.045, 12, 28),
+                new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.85, roughness: 0.2 })
+            );
+            topMouthRing.rotation.x = Math.PI / 2;
+            topMouthRing.position.copy(pTracheaTop);
+            jarModelGroup.add(topMouthRing);
+
+            const splitJoint = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), outerStrawMat);
+            splitJoint.position.copy(pSplit);
+            splitJoint.renderOrder = 3;
+            jarModelGroup.add(splitJoint);
+
+            // 左右兩顆獨立材質氣球
+            function createJarBalloonGeo() {
+                const geo = new THREE.SphereGeometry(1.04, 44, 44);
+                const pos = geo.attributes.position;
+                const v = new THREE.Vector3();
+                for (let i = 0; i < pos.count; i++) {
+                    v.fromBufferAttribute(pos, i);
+                    const t = (1.04 - v.y) / 2.08;
+                    const wf = 0.56 + 0.58 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.78);
+                    v.x *= wf;
+                    v.z *= wf;
+                    v.y = -t * 2.22;
+                    pos.setXYZ(i, v.x, v.y, v.z);
+                }
+                geo.computeVertexNormals();
+                return geo;
+            }
+
+            const collarMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.4 });
+            function createJarBalloonUnit(neckPos, tiltZ) {
+                const holder = new THREE.Group();
+                holder.position.copy(neckPos);
+                const collar = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.06, 12, 24), collarMat);
+                collar.rotation.x = Math.PI / 2;
+                collar.rotation.y = tiltZ;
+                holder.add(collar);
+
+                const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.26, 24), collarMat);
+                sleeve.position.y = 0.07;
+                sleeve.rotation.z = tiltZ;
+                holder.add(sleeve);
+
+                const mat = new THREE.MeshPhysicalMaterial({
+                    color: 0xf43f5e, roughness: 0.24, metalness: 0.02, clearcoat: 0.6, clearcoatRoughness: 0.2
+                });
+                const mesh = new THREE.Mesh(createJarBalloonGeo(), mat);
+                mesh.renderOrder = 1;
+                holder.add(mesh);
+                return { holder, mesh, mat };
+            }
+
+            const jarLeftBalloon = createJarBalloonUnit(jarLeftNeckPos, -0.56);
+            const jarRightBalloon = createJarBalloonUnit(jarRightNeckPos, 0.56);
+            jarModelGroup.add(jarLeftBalloon.holder, jarRightBalloon.holder);
+
+            // 鐘罩右側氣胸破洞與修補貼片
+            const jarHolePos = new THREE.Vector3(jarRadius, 0.25, 0);
+            function createBreachVisual(radiusScale) {
+                const grp = new THREE.Group();
+                const darkDisc = new THREE.Mesh(
+                    new THREE.CircleGeometry(0.50 * radiusScale, 24),
+                    new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.DoubleSide })
+                );
+                grp.add(darkDisc);
+
+                const glowRingMat = new THREE.MeshBasicMaterial({
+                    color: 0xf59e0b, transparent: true, opacity: 0.95, side: THREE.DoubleSide
+                });
+                const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.52 * radiusScale, 0.065 * radiusScale, 12, 28), glowRingMat);
+                grp.add(glowRing);
+
+                const crackPts = [];
+                [0.2, 0.9, 1.5, 2.2, 2.9, 3.7, 4.4, 5.2, 5.8].forEach((ang, idx) => {
+                    const r0 = 0.52 * radiusScale;
+                    const r1 = (0.85 + (idx % 3) * 0.15) * radiusScale;
+                    const r2 = (1.15 + (idx % 2) * 0.25) * radiusScale;
+                    const jit = idx % 2 === 0 ? 0.12 : -0.12;
+                    const p0 = new THREE.Vector3(Math.cos(ang) * r0, Math.sin(ang) * r0, 0.02);
+                    const p1 = new THREE.Vector3(Math.cos(ang + jit) * r1, Math.sin(ang + jit) * r1, 0.01);
+                    const p2 = new THREE.Vector3(Math.cos(ang + jit * 0.5) * r2, Math.sin(ang + jit * 0.5) * r2, -0.01);
+                    crackPts.push(p0, p1, p1, p2);
+                });
+                const crackLines = new THREE.LineSegments(
+                    new THREE.BufferGeometry().setFromPoints(crackPts),
+                    new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.9 })
+                );
+                grp.add(crackLines);
+
+                return { group: grp, glowRingMat };
+            }
+
+            function createPatchVisual(radiusScale) {
+                const grp = new THREE.Group();
+                const pad = new THREE.Mesh(
+                    new THREE.CircleGeometry(0.70 * radiusScale, 28),
+                    new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, roughness: 0.2, side: THREE.DoubleSide })
+                );
+                pad.position.z = 0.03;
+                const border = new THREE.Mesh(
+                    new THREE.RingGeometry(0.62 * radiusScale, 0.72 * radiusScale, 28),
+                    new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+                );
+                border.position.z = 0.035;
+                grp.add(pad, border);
+                return grp;
+            }
+
+            const jarBreach = createBreachVisual(1.0);
+            jarBreach.group.position.copy(jarHolePos);
+            jarBreach.group.rotation.y = Math.PI / 2;
+            jarBreach.group.visible = false;
+            jarModelGroup.add(jarBreach.group);
+
+            const jarPatch = createPatchVisual(1.0);
+            jarPatch.position.copy(jarHolePos);
+            jarPatch.rotation.y = Math.PI / 2;
+            jarPatch.visible = false;
+            jarModelGroup.add(jarPatch);
+
+            // 鐘罩底部紅色橡膠膜
+            const jarDiaphragmRadius = jarRadius + 0.02;
+            const jarDiaphragmGeo = createPolarMembraneGeometry(jarDiaphragmRadius, 28, 64);
+            const jarDiaphragmMesh = new THREE.Mesh(
+                jarDiaphragmGeo,
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xdc2626, roughness: 0.42, metalness: 0.05, clearcoat: 0.25, side: THREE.DoubleSide
+                })
+            );
+            jarDiaphragmMesh.rotation.x = -Math.PI / 2;
+            jarDiaphragmMesh.position.y = jarBottomY;
+            jarModelGroup.add(jarDiaphragmMesh);
+
+            // 鐘罩底部拉環
+            const jarHandle = createInteractiveHandle();
+            jarModelGroup.add(jarHandle.group);
+
+
+            // ==========================================================
+            // 3. 建立【模式二：🦴 人體肋骨與橫膈 (humanModelGroup)】
+            //    包含：立體脊柱、胸骨(柄/體/劍突)、9對弧形肋骨與肋軟骨、
+            //          半透明肋間肌纖維、環狀軟骨氣管、左右解剖肺葉、縱膈胸膜分隔、圓頂橫膈膜與拉環
+            // ==========================================================
+            const humanModelGroup = new THREE.Group();
+            humanModelGroup.visible = false; // 預設顯示鐘罩模式，點擊頁籤無縫切換
+            masterStageGroup.add(humanModelGroup);
+
+            const boneMat = new THREE.MeshStandardMaterial({
+                color: 0xf1f5f9,
+                roughness: 0.36,
+                metalness: 0.06
+            });
+            const cartilageMat = new THREE.MeshPhysicalMaterial({
+                color: 0xbae6fd,
+                roughness: 0.28,
+                metalness: 0.02,
+                transparent: true,
+                opacity: 0.82
+            });
+
+            // --- A. 後方脊柱 (Thoracic Spine: 12 節立體胸椎與椎間盤) ---
+            const spineGroup = new THREE.Group();
+            const spineZ = -2.15;
+            for (let v = 0; v < 12; v++) {
+                const vy = 3.55 - v * 0.62;
+                const vScale = 0.88 + v * 0.022;
+                // 椎體
+                const centrum = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * vScale, 0.44 * vScale, 0.44, 20), boneMat);
+                centrum.position.set(0, vy, spineZ);
+                spineGroup.add(centrum);
+
+                // 後方棘突
+                const spinous = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.65), boneMat);
+                spinous.position.set(0, vy - 0.08, spineZ - 0.45);
+                spinous.rotation.x = 0.38;
+                spineGroup.add(spinous);
+
+                // 左右橫突
+                const transverse = new THREE.Mesh(new THREE.BoxGeometry(1.05 * vScale, 0.16, 0.2), boneMat);
+                transverse.position.set(0, vy + 0.04, spineZ - 0.16);
+                spineGroup.add(transverse);
+
+                // 椎間盤
+                if (v < 11) {
+                    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.40 * vScale, 0.40 * vScale, 0.17, 20), cartilageMat);
+                    disc.position.set(0, vy - 0.31, spineZ);
+                    spineGroup.add(disc);
+                }
+            }
+            humanModelGroup.add(spineGroup);
+
+            // --- B. 半透明雙側胸膜腔包膜與中央縱膈腔分隔 (清楚呈現左右胸腔獨立分隔！) ---
+            const pleuraMat = new THREE.MeshPhysicalMaterial({
+                color: 0x93c5fd,
+                transparent: true,
+                opacity: 0.11,
+                roughness: 0.15,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            // 中央縱膈腔透明分隔壁
+            const mediastinumWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(3.8, 6.2),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0x7dd3fc,
+                    transparent: true,
+                    opacity: 0.14,
+                    roughness: 0.2,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            mediastinumWall.rotation.y = Math.PI / 2;
+            mediastinumWall.position.set(0, 0.05, 0.1);
+            mediastinumWall.renderOrder = 2;
+            humanModelGroup.add(mediastinumWall);
+
+            // --- C. 氣管與支氣管 (含環狀 C 型軟骨紋理) ---
+            const humanTracheaGroup = new THREE.Group();
+            const humanTubeTopY = 5.45;
+            const humanSplitY = 1.45;
+            const humanLeftNeck = new THREE.Vector3(-1.32, -0.15, 0.05);
+            const humanRightNeck = new THREE.Vector3(1.32, -0.15, 0.05);
+
+            const airwayWallMat = new THREE.MeshPhysicalMaterial({
+                color: 0xfda4af,
+                transparent: true,
+                opacity: 0.48,
+                roughness: 0.25,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+
+            function createAnatomicalAirway(p1, p2, radius, ringCount) {
+                const grp = new THREE.Group();
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const len = dir.length();
+                const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+
+                const tube = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 22, 1, true), airwayWallMat);
+                tube.renderOrder = 2;
+                grp.add(tube);
+
+                // 環狀軟骨節
+                for (let k = 0; k < ringCount; k++) {
+                    const ty = -len * 0.44 + (k / Math.max(1, ringCount - 1)) * (len * 0.88);
+                    const cRing = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.025, 0.042, 10, 24), cartilageMat);
+                    cRing.rotation.x = Math.PI / 2;
+                    cRing.position.y = ty;
+                    cRing.renderOrder = 3;
+                    grp.add(cRing);
+                }
+
+                grp.position.copy(mid);
+                grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                return grp;
+            }
+
+            const hpTop = new THREE.Vector3(0, humanTubeTopY, 0.05);
+            const hpSplit = new THREE.Vector3(0, humanSplitY, 0.05);
+            humanTracheaGroup.add(createAnatomicalAirway(hpTop, hpSplit, 0.35, 10));
+            humanTracheaGroup.add(createAnatomicalAirway(hpSplit, humanLeftNeck, 0.24, 5));
+            humanTracheaGroup.add(createAnatomicalAirway(hpSplit, humanRightNeck, 0.24, 5));
+
+            // 喉部甲狀軟骨造型護環
+            const larynxMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.46, 0.39, 0.55, 20, 1, true),
+                cartilageMat
+            );
+            larynxMesh.position.set(0, humanTubeTopY - 0.2, 0.05);
+            humanTracheaGroup.add(larynxMesh);
+            humanModelGroup.add(humanTracheaGroup);
+
+            // --- D. 左右兩葉真實解剖造型粉紅立體肺臟 ---
+            function createAnatomicalLungGeo(sideSign) {
+                // sideSign: -1 (畫面左側肺) / +1 (畫面右側肺)
+                const geo = new THREE.SphereGeometry(1.38, 48, 48);
+                const pos = geo.attributes.position;
+                const v = new THREE.Vector3();
+                for (let i = 0; i < pos.count; i++) {
+                    v.fromBufferAttribute(pos, i);
+                    // 正規化高度 u: 0 (肺尖頂端) -> 1 (肺底橫膈面)
+                    const u = (1.38 - v.y) / 2.76;
+
+                    // 上窄圓錐肺尖、下寬飽滿肺底輪廓
+                    const taperXZ = 0.42 + 0.86 * Math.pow(Math.sin(Math.min(1, u * 1.04) * Math.PI * 0.68), 0.75);
+                    v.x *= taperXZ * 0.92;
+                    v.z *= taperXZ * 1.08;
+
+                    // 內側縱膈面微凹陷，外側肋骨面圓弧飽滿
+                    if (v.x * sideSign < 0) {
+                        v.x *= 0.45;
+                    } else {
+                        v.x *= 1.16;
+                    }
+
+                    // 底部配合圓頂橫膈膜呈微凹弧面 (Costodiaphragmatic recess)
+                    let bottomConcave = 0;
+                    if (u > 0.82) {
+                        const rHoriz = Math.sqrt(v.x * v.x + v.z * v.z);
+                        bottomConcave = Math.max(0, 0.32 - rHoriz * 0.18) * ((u - 0.82) / 0.18);
+                    }
+
+                    // 將肺門支氣管接入點對齊局部原點附近，方便全方位呼吸擴張
+                    v.y = 1.45 - u * 4.05 + bottomConcave;
+                    v.x += sideSign * 0.48;
+                    pos.setXYZ(i, v.x, v.y, v.z);
+                }
+                geo.computeVertexNormals();
+                return geo;
+            }
+
+            const humanLeftLungMat = new THREE.MeshPhysicalMaterial({
+                color: 0xfb7185,
+                roughness: 0.34,
+                metalness: 0.02,
+                clearcoat: 0.45,
+                clearcoatRoughness: 0.25
+            });
+            const humanRightLungMat = humanLeftLungMat.clone();
+
+            const humanLeftLungMesh = new THREE.Mesh(createAnatomicalLungGeo(-1), humanLeftLungMat);
+            humanLeftLungMesh.position.set(-0.72, 0.15, 0.02);
+            humanLeftLungMesh.renderOrder = 1;
+
+            const humanRightLungMesh = new THREE.Mesh(createAnatomicalLungGeo(1), humanRightLungMat);
+            humanRightLungMesh.position.set(0.72, 0.15, 0.02);
+            humanRightLungMesh.renderOrder = 1;
+
+            humanModelGroup.add(humanLeftLungMesh, humanRightLungMesh);
+
+            // --- E. 前方胸骨 (Sternum: 胸骨柄、胸骨體、劍突) ---
+            const sternumGroup = new THREE.Group();
+            // 胸骨柄 (Manubrium)
+            const manubrium = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.24), boneMat);
+            manubrium.position.set(0, 2.75, 0);
+            manubrium.rotation.x = -0.18;
+            sternumGroup.add(manubrium);
+
+            // 胸骨體 (Body of sternum)
+            const sternumBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.35, 0.22), boneMat);
+            sternumBody.position.set(0, 1.15, 0.12);
+            sternumBody.rotation.x = -0.04;
+            sternumGroup.add(sternumBody);
+
+            // 劍突 (Xiphoid process)
+            const xiphoid = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 4), cartilageMat);
+            xiphoid.position.set(0, -0.25, 0.14);
+            xiphoid.rotation.z = Math.PI;
+            xiphoid.scale.set(1, 1, 0.45);
+            sternumGroup.add(xiphoid);
+
+            const baseSternumY = 0.0;
+            const baseSternumZ = 2.45;
+            sternumGroup.position.set(0, baseSternumY, baseSternumZ);
+            humanModelGroup.add(sternumGroup);
+
+            // --- F. 左右各 9 對立體弧形肋骨、肋軟骨與半透明紅色肋間肌纖維 ---
+            // 每一根肋骨以脊柱端為旋轉樞紐，吸氣時同步執行：
+            // 1. Pump-handle motion (繞 X 軸向上抬舉，使胸骨與前後徑擴大)
+            // 2. Bucket-handle motion (繞 Z 軸向外翻轉擴張，使胸廓左右橫徑擴大)
+            const ribPairs = [];
+            const ribBoneTransMat = new THREE.MeshPhysicalMaterial({
+                color: 0xf8fafc,
+                roughness: 0.32,
+                metalness: 0.05,
+                transparent: true,
+                opacity: 0.84,
+                depthWrite: true
+            });
+
+            const ribConfigs = [
+                { y: 3.15, width: 2.15, depth: 3.95, drop: 0.65, frontAttach: true },
+                { y: 2.58, width: 2.72, depth: 4.35, drop: 0.82, frontAttach: true },
+                { y: 2.00, width: 3.18, depth: 4.62, drop: 0.96, frontAttach: true },
+                { y: 1.40, width: 3.52, depth: 4.78, drop: 1.08, frontAttach: true },
+                { y: 0.78, width: 3.74, depth: 4.86, drop: 1.18, frontAttach: true },
+                { y: 0.16, width: 3.86, depth: 4.82, drop: 1.28, frontAttach: true },
+                { y: -0.46, width: 3.82, depth: 4.66, drop: 1.38, frontAttach: true },
+                { y: -1.08, width: 3.62, depth: 4.25, drop: 1.36, frontAttach: false }, // 假肋收攏於肋弓
+                { y: -1.68, width: 3.28, depth: 3.65, drop: 1.25, frontAttach: false }
+            ];
+
+            function buildSingleRibHalf(sideSign, cfg, index) {
+                // 樞紐設於後方脊柱關節處 (0, cfg.y, spineZ)
+                const pivot = new THREE.Group();
+                pivot.position.set(0, cfg.y, spineZ);
+
+                // 後段骨質肋骨曲線 (從脊柱向外後方延伸再環繞至前外側)
+                const w = cfg.width * sideSign;
+                const d = cfg.depth;
+                const dr = cfg.drop;
+
+                const boneCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0.28 * sideSign, 0, 0),
+                    new THREE.Vector3(w * 0.58, -dr * 0.18, d * 0.16),
+                    new THREE.Vector3(w * 1.02, -dr * 0.55, d * 0.52),
+                    new THREE.Vector3(w * 0.84, -dr * 0.88, d * 0.84)
+                ]);
+
+                const boneTubeGeo = new THREE.TubeGeometry(boneCurve, 24, 0.115, 10, false);
+                // 壓扁成真實扁平肋骨截面
+                boneTubeGeo.scale(1, 1.25, 0.88);
+                const boneMesh = new THREE.Mesh(boneTubeGeo, ribBoneTransMat);
+                boneMesh.renderOrder = 4;
+                pivot.add(boneMesh);
+
+                // 前段淡藍色肋軟骨 (連接肋骨前端至胸骨或肋弓)
+                const targetFrontX = cfg.frontAttach ? 0.34 * sideSign : (1.15 + (index - 7) * 0.55) * sideSign;
+                const targetFrontY = cfg.frontAttach ? -dr * 0.95 + (index >= 5 ? (index - 4) * 0.24 : 0) : -dr * 0.62 + 0.48;
+                const targetFrontZ = cfg.frontAttach ? d * 0.98 : d * 0.96;
+
+                const cartCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(w * 0.84, -dr * 0.88, d * 0.84),
+                    new THREE.Vector3((w * 0.84 + targetFrontX) * 0.52, ( -dr * 0.88 + targetFrontY) * 0.52 - 0.08, d * 0.94),
+                    new THREE.Vector3(targetFrontX, targetFrontY, targetFrontZ)
+                ]);
+                const cartGeo = new THREE.TubeGeometry(cartCurve, 12, 0.095, 8, false);
+                const cartMesh = new THREE.Mesh(cartGeo, cartilageMat);
+                cartMesh.renderOrder = 4;
+                pivot.add(cartMesh);
+
+                // 擷取肋骨中外側數個採樣點供「肋間肌纖維線」動態連接
+                const sampleTs = [0.22, 0.36, 0.50, 0.64, 0.78, 0.92];
+                const localSamples = sampleTs.map(t => boneCurve.getPoint(t));
+
+                return { pivot, sideSign, cfg, index, localSamples };
+            }
+
+            const leftRibs = [];
+            const rightRibs = [];
+            ribConfigs.forEach((cfg, idx) => {
+                const lRib = buildSingleRibHalf(-1, cfg, idx);
+                const rRib = buildSingleRibHalf(1, cfg, idx);
+                humanModelGroup.add(lRib.pivot, rRib.pivot);
+                leftRibs.push(lRib);
+                rightRibs.push(rRib);
+                ribPairs.push(lRib, rRib);
+            });
+
+            // 半透明紅色「肋間肌 (Intercostal Muscles)」動態斜向肌纖維線條與薄肌膜
+            // 吸氣收縮時顏色轉為鮮亮緋紅、透明度提高；吐氣舒張時柔和暗紅
+            const intercostalFiberCount = (ribConfigs.length - 1) * 6 * 2 * 2; // 左右各8個肋間隙，每間隙斜向交叉肌纖維
+            const intercostalPositions = new Float32Array(intercostalFiberCount * 3);
+            const intercostalGeo = new THREE.BufferGeometry();
+            intercostalGeo.setAttribute('position', new THREE.BufferAttribute(intercostalPositions, 3));
+
+            const intercostalLineMat = new THREE.LineBasicMaterial({
+                color: 0xf43f5e,
+                transparent: true,
+                opacity: 0.45
+            });
+            const intercostalLines = new THREE.LineSegments(intercostalGeo, intercostalLineMat);
+            intercostalLines.renderOrder = 3;
+            humanModelGroup.add(intercostalLines);
+
+            // --- G. 人體右側胸壁「單側氣胸破口」與氣密修補貼片 ---
+            const humanHolePos = new THREE.Vector3(3.75, 0.35, 0.35);
+            const humanBreach = createBreachVisual(0.92);
+            humanBreach.group.position.copy(humanHolePos);
+            humanBreach.group.rotation.y = Math.PI / 2;
+            humanBreach.group.visible = false;
+            humanModelGroup.add(humanBreach.group);
+
+            const humanPatch = createPatchVisual(0.92);
+            humanPatch.position.copy(humanHolePos);
+            humanPatch.rotation.y = Math.PI / 2;
+            humanPatch.visible = false;
+            humanModelGroup.add(humanPatch);
+
+            // --- H. 人體圓頂狀橫膈膜 (Muscular Diaphragm + 中央腱中心光澤) 與互動拉環 ---
+            const humanDiaphragmY = -2.85;
+            const humanDiaphragmBaseRadius = 3.55;
+            const humanDiaphragmGeo = createPolarMembraneGeometry(1.0, 28, 64); // 單位半徑1，於頂點迴圈中動態套用橢圓胸廓橫截面與圓頂高度
+
+            const humanDiaphragmMat = new THREE.MeshPhysicalMaterial({
+                color: 0xdc2626,
+                roughness: 0.38,
+                metalness: 0.06,
+                clearcoat: 0.35,
+                side: THREE.DoubleSide
+            });
+            const humanDiaphragmMesh = new THREE.Mesh(humanDiaphragmGeo, humanDiaphragmMat);
+            humanDiaphragmMesh.rotation.x = -Math.PI / 2;
+            humanDiaphragmMesh.position.set(0, humanDiaphragmY, 0.18);
+            humanModelGroup.add(humanDiaphragmMesh);
+
+            // 橫膈中央腱中心微亮纖維環
+            const centralTendonMesh = new THREE.Mesh(
+                new THREE.CircleGeometry(1.15, 32),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xfecdd3,
+                    transparent: true,
+                    opacity: 0.35,
+                    roughness: 0.25,
+                    side: THREE.DoubleSide
+                })
+            );
+            centralTendonMesh.rotation.x = -Math.PI / 2;
+            humanModelGroup.add(centralTendonMesh);
+
+            // 人體橫膈底部互動拉環
+            const humanHandle = createInteractiveHandle();
+            humanModelGroup.add(humanHandle.group);
+
+
+            // ==========================================================
+            // 4. 跨模式共用特效：聲門關閉閃光環、3D 氣流粒子與 3D 立體方向箭頭
+            // ==========================================================
+            const glottisRingMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0 });
+            const glottisRing = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.09, 16, 32), glottisRingMat);
+            glottisRing.rotation.x = Math.PI / 2;
+            glottisRing.position.set(0, tubeTopY - 0.15, 0);
+            masterStageGroup.add(glottisRing);
+
+            // 管口 3D 立體氣流箭頭
+            const tracheaArrow3D = create3DFlowArrow(0x34d399);
+            tracheaArrow3D.group.position.set(-0.78, tubeTopY + 0.25, 0);
+            tracheaArrow3D.group.visible = false;
+            masterStageGroup.add(tracheaArrow3D.group);
+
+            // 氣胸側壁破口 3D 立體漏氣箭頭
+            const holeArrow3D = create3DFlowArrow(0xf59e0b);
+            holeArrow3D.group.position.set(jarRadius + 1.15, 0.25, 0);
+            holeArrow3D.group.visible = false;
+            masterStageGroup.add(holeArrow3D.group);
+
+            // 人體模式專屬：胸骨與兩側肋骨外側 3D 擴張/收縮立體箭頭 (置於胸廓外側，不擋肺臟)
+            const leftRibArrow3D = create3DFlowArrow(0xfbbf24);
+            const rightRibArrow3D = create3DFlowArrow(0xfbbf24);
+            leftRibArrow3D.group.visible = false;
+            rightRibArrow3D.group.visible = false;
+            humanModelGroup.add(leftRibArrow3D.group, rightRibArrow3D.group);
+
+            // (A) 氣管與左右支氣管 3D 氣流粒子群 (支援人體單側氣胸時，右側支氣管停止氣流、左側正常呼吸！)
+            const tracheaParticlesGroup = new THREE.Group();
+            tracheaParticlesGroup.renderOrder = 6;
+            masterStageGroup.add(tracheaParticlesGroup);
+
+            const particleSphereGeo = new THREE.SphereGeometry(0.085, 10, 10);
+            const tracheaParticles = [];
+            for (let i = 0; i < 56; i++) {
+                const mat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.0 });
+                const mesh = new THREE.Mesh(particleSphereGeo, mat);
+                tracheaParticlesGroup.add(mesh);
+                tracheaParticles.push({
+                    mesh,
+                    s: i / 56,
+                    branch: i % 2 === 0 ? -1 : 1, // -1: 左支氣管, +1: 右支氣管
+                    jx: (Math.random() - 0.5) * 0.14,
+                    jz: (Math.random() - 0.5) * 0.14
+                });
+            }
+
+            // (B) 氣胸側壁破口 3D 漏氣粒子群
+            const leakParticlesGroup = new THREE.Group();
+            leakParticlesGroup.renderOrder = 6;
+            masterStageGroup.add(leakParticlesGroup);
+
+            const leakParticleGeo = new THREE.SphereGeometry(0.10, 10, 10);
+            const leakParticles = [];
+            for (let i = 0; i < 44; i++) {
+                const mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0 });
+                const mesh = new THREE.Mesh(leakParticleGeo, mat);
+                leakParticlesGroup.add(mesh);
+                leakParticles.push({
+                    mesh,
+                    s: i / 44,
+                    angle: (Math.random() - 0.5) * Math.PI * 1.35,
+                    radiusSpread: 0.12 + Math.random() * 0.72,
+                    downDrift: -0.25 - Math.random() * 1.65
+                });
+            }
+
+
+            // ==========================================================
+            // 5. UI 元素綁定、模式切換與雙向互動控制邏輯
+            // ==========================================================
+            const tabBtnJar = document.getElementById('tab-btn-jar');
+            const tabBtnHuman = document.getElementById('tab-btn-human');
+            const stageTabJar = document.getElementById('stage-tab-jar');
+            const stageTabHuman = document.getElementById('stage-tab-human');
+
+            const breathRangeSlider = document.getElementById('breathRangeSlider');
+            const sliderPctLabel = document.getElementById('slider-pct-label');
+            const pneumoToggle = document.getElementById('pneumoToggle');
+            const pneumoCard = document.getElementById('pneumo-card');
+            const pneumoTitleText = document.getElementById('pneumo-title-text');
+            const pneumoSubtext = document.getElementById('pneumo-subtext');
+            const autoBreathToggle = document.getElementById('autoBreathToggle');
+            const indicatorToggle = document.getElementById('indicatorToggle');
+            const hiccupBtn = document.getElementById('hiccupBtn');
+
+            const statusPill = document.getElementById('status-pill');
+            const labelChamberPressure = document.getElementById('label-chamber-pressure');
+            const meterIntPressure = document.getElementById('meter-internal-pressure');
+            const meterPressureState = document.getElementById('meter-pressure-state');
+            const barPressureNeg = document.getElementById('bar-pressure-neg');
+            const barPressurePos = document.getElementById('bar-pressure-pos');
+
+            const labelLeftLung = document.getElementById('label-left-lung');
+            const labelRightLung = document.getElementById('label-right-lung');
+            const meterLeftVol = document.getElementById('meter-left-vol');
+            const meterRightVol = document.getElementById('meter-right-vol');
+            const barLeftVol = document.getElementById('bar-left-vol');
+            const barRightVol = document.getElementById('bar-right-vol');
+            const meterCurrentState = document.getElementById('meter-current-state');
+
+            const teacherNoteCard = document.getElementById('teacher-note-card');
+            const teacherNoteTitle = document.getElementById('teacher-note-title');
+            const teacherNoteBody = document.getElementById('teacher-note-body');
+
+            const stageLegendHud = document.getElementById('stage-legend-hud');
+            const stageFormulaHud = document.getElementById('stage-formula-hud');
+            const hudCompareSign = document.getElementById('hud-compare-sign');
+            const hudIntMmhg = document.getElementById('hud-int-mmhg');
+
+            const outerEdgeIndicators = document.getElementById('outer-edge-indicators');
+            const edgeBadgeAirflow = document.getElementById('edge-badge-airflow');
+            const edgeBadgeRibs = document.getElementById('edge-badge-ribs');
+            const edgeBadgeDiaphragm = document.getElementById('edge-badge-diaphragm');
+            const edgeBadgePneumo = document.getElementById('edge-badge-pneumo');
+            const edgePneumoTitle = document.getElementById('edge-pneumo-title');
+            const edgePneumoDesc = document.getElementById('edge-pneumo-desc');
+            const hiccupCornerBadge = document.getElementById('hiccup-corner-badge');
+
+            const btnFrontView = document.getElementById('btn-front-view');
+            const btnSideView = document.getElementById('btn-side-view');
+            const cursorHint = document.getElementById('cursor-hint');
+
+            // 狀態參數
+            let activeMode = 'jar'; // 'jar' | 'human'
+            const maxUpDisp = 1.50;    // 0% 完全吐氣 (橫膈高聳拱起 / 肋骨下降內縮)
+            const maxDownDisp = -2.65; // 100% 飽滿吸氣 (橫膈收縮下降變平 / 肋骨上舉外擴)
+            const neutralDisplacement = 0.05;
+
+            let targetDisplacement = neutralDisplacement;
+            let currentDisplacement = neutralDisplacement;
+            let prevDisplacement = neutralDisplacement;
+
+            // 左右兩側肺/氣球獨立充氣量 (讓單一鐘罩雙側塌陷 vs 人體單側氣胸對比完全真實呈現！)
+            let leftLungAir = 0.36;
+            let rightLungAir = 0.36;
+            let leftWobbleVel = 0, leftWobbleExtra = 0;
+            let rightWobbleVel = 0, rightWobbleExtra = 0;
+
+            let isPneumothorax = false;
+            let hasOpenedPneumoJar = false;
+            let hasOpenedPneumoHuman = false;
+
+            let isDragging = false;
+            let isHoveringHandle = false;
+            let isHiccuping = false;
+            let stageShakeIntensity = 0;
+
+            // 換算位移與百分比 (0% 吐氣頂 maxUpDisp <-> 100% 吸氣底 maxDownDisp)
+            function dispToPercent(disp) {
+                return Math.round(((maxUpDisp - disp) / (maxUpDisp - maxDownDisp)) * 100);
+            }
+            function percentToDisp(pct) {
+                const t = THREE.MathUtils.clamp(pct / 100, 0, 1);
+                return THREE.MathUtils.lerp(maxUpDisp, maxDownDisp, t);
+            }
+
+            // 同步滑桿顯示
+            function syncSliderFromDisp(disp) {
+                const pct = dispToPercent(disp);
+                breathRangeSlider.value = pct;
+                sliderPctLabel.textContent = `${pct}%`;
+            }
+            syncSliderFromDisp(targetDisplacement);
+
+            // 滑桿手動輸入
+            breathRangeSlider.addEventListener('input', (e) => {
+                if (isHiccuping) return;
+                if (autoBreathToggle.checked) autoBreathToggle.checked = false;
+                const pct = parseFloat(e.target.value);
+                sliderPctLabel.textContent = `${Math.round(pct)}%`;
+                targetDisplacement = percentToDisp(pct);
+            });
+
+            // 取得當前模式對應的拉環物件
+            function getActiveHandle() {
+                return activeMode === 'jar' ? jarHandle : humanHandle;
+            }
+
+            // 切換模式函式 ('jar' | 'human')
+            function switchLabMode(newMode) {
+                if (activeMode === newMode) return;
+                activeMode = newMode;
+
+                const isJar = activeMode === 'jar';
+                jarModelGroup.visible = isJar;
+                humanModelGroup.visible = !isJar;
+
+                // 更新左側與舞台上方雙頁籤按鈕視覺樣式
+                if (isJar) {
+                    tabBtnJar.className = 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md cursor-pointer';
+                    tabBtnHuman.className = 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer';
+                    stageTabJar.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition-all bg-sky-500 text-white shadow cursor-pointer';
+                    stageTabHuman.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition-all text-slate-300 hover:text-white cursor-pointer';
+
+                    labelChamberPressure.textContent = '🫙 鐘罩(胸腔)內壓';
+                    labelLeftLung.textContent = '🎈 左側氣球(肺)';
+                    labelRightLung.textContent = '🎈 右側氣球(肺)';
+                    pneumoTitleText.textContent = '⚠️ 模擬「氣胸」(鐘罩破洞漏氣)';
+                    edgeBadgeRibs.classList.add('hidden');
+                    edgeBadgeDiaphragm.classList.add('hidden');
+                } else {
+                    tabBtnHuman.className = 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md cursor-pointer';
+                    tabBtnJar.className = 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer';
+                    stageTabHuman.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition-all bg-emerald-500 text-white shadow cursor-pointer';
+                    stageTabJar.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold transition-all text-slate-300 hover:text-white cursor-pointer';
+
+                    labelChamberPressure.textContent = '🦴 左側正常胸膜腔壓';
+                    labelLeftLung.textContent = '🫁 左側肺臟';
+                    labelRightLung.textContent = '🫁 右側肺臟(破口側)';
+                    pneumoTitleText.textContent = '⚠️ 模擬「單側氣胸」(右胸壁破口)';
+                    edgeBadgeRibs.classList.remove('hidden');
+                    edgeBadgeDiaphragm.classList.remove('hidden');
+                }
+
+                // 同步氣胸破口與修補貼片狀態
+                refreshPneumoVisuals();
+                lastNoteKey = ''; // 強制刷新老師觀察筆記
+                updateTeacherNote('mode_switch');
+            }
+
+            tabBtnJar.addEventListener('click', () => switchLabMode('jar'));
+            stageTabJar.addEventListener('click', () => switchLabMode('jar'));
+            tabBtnHuman.addEventListener('click', () => switchLabMode('human'));
+            stageTabHuman.addEventListener('click', () => switchLabMode('human'));
+
+            // 快速視角切換 (正面視角 vs 側面觀察胸骨上舉與橫膈升降)
+            btnFrontView.addEventListener('click', () => {
+                camera.position.set(0, 0.9, 19.2);
+                orbitControls.target.set(0, 0.2, 0);
+                orbitControls.update();
+            });
+            btnSideView.addEventListener('click', () => {
+                camera.position.set(-17.8, 1.2, 6.2);
+                orbitControls.target.set(0, 0.2, 0);
+                orbitControls.update();
+            });
+
+            // 刷新氣胸視覺與說明狀態
+            function refreshPneumoVisuals() {
+                if (isPneumothorax) {
+                    if (activeMode === 'jar') hasOpenedPneumoJar = true;
+                    else hasOpenedPneumoHuman = true;
+
+                    jarBreach.group.visible = true;
+                    jarPatch.visible = false;
+                    humanBreach.group.visible = true;
+                    humanPatch.visible = false;
+
+                    pneumoCard.className = 'pneumo-alert-glow flex items-center justify-between bg-amber-950/85 border-2 border-amber-400 transition-all px-3.5 py-2 rounded-xl cursor-pointer';
+                    pneumoSubtext.className = 'text-[11px] text-amber-200 font-semibold';
+                    pneumoSubtext.textContent = activeMode === 'jar'
+                        ? '⚡ 單一鐘罩破洞：內外連通，左右兩顆氣球同時塌陷！'
+                        : '⚡ 右胸膜腔破口：右肺塌陷，但左肺獨立分隔仍正常呼吸！';
+                } else {
+                    jarBreach.group.visible = false;
+                    jarPatch.visible = hasOpenedPneumoJar;
+                    humanBreach.group.visible = false;
+                    humanPatch.visible = hasOpenedPneumoHuman;
+
+                    pneumoCard.className = 'flex items-center justify-between bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition-all px-3.5 py-2 rounded-xl cursor-pointer';
+                    const patchedHere = activeMode === 'jar' ? hasOpenedPneumoJar : hasOpenedPneumoHuman;
+                    pneumoSubtext.className = patchedHere ? 'text-[11px] text-emerald-300' : 'text-[11px] text-slate-400';
+                    pneumoSubtext.textContent = patchedHere
+                        ? '✅ 已貼上藍色氣密修補貼片！恢復密閉負壓呼吸機制'
+                        : '比較「鐘罩雙肺塌陷」與「人體單側塌陷」';
+                }
+            }
+
+            pneumoToggle.addEventListener('change', (e) => {
+                isPneumothorax = e.target.checked;
+                if (isPneumothorax) {
+                    if (activeMode === 'jar') leftWobbleVel -= 0.08;
+                    rightWobbleVel -= 0.08;
+                } else {
+                    leftWobbleVel += 0.08;
+                    rightWobbleVel += 0.08;
+                }
+                refreshPneumoVisuals();
+                lastNoteKey = '';
+                updateTeacherNote('pneumo_switch');
+            });
+
+            // 切換氣流、壓力與解剖動態指標
+            indicatorToggle.addEventListener('change', (e) => {
+                const show = e.target.checked;
+                stageLegendHud.style.opacity = show ? '1' : '0';
+                stageFormulaHud.style.opacity = show ? '1' : '0';
+                outerEdgeIndicators.style.opacity = show ? '1' : '0';
+                tracheaParticlesGroup.visible = show;
+                leakParticlesGroup.visible = show;
+                if (!show) {
+                    tracheaArrow3D.group.visible = false;
+                    holeArrow3D.group.visible = false;
+                    leftRibArrow3D.group.visible = false;
+                    rightRibArrow3D.group.visible = false;
+                }
+            });
+
+            // 動態更新「👨‍🏫 老師觀察筆記」
+            let lastNoteKey = '';
+            function updateTeacherNote(stateKey) {
+                const compositeKey = `${activeMode}_${isPneumothorax ? 'pneumo' : stateKey}`;
+                if (compositeKey === lastNoteKey) return;
+                lastNoteKey = compositeKey;
+
+                if (isPneumothorax) {
+                    teacherNoteCard.className = 'bg-amber-950/85 border border-amber-500/70 rounded-2xl p-3.5 flex flex-col gap-2 transition-colors duration-300';
+                    teacherNoteTitle.className = 'text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5';
+
+                    if (activeMode === 'jar') {
+                        teacherNoteTitle.innerHTML = '<span>⚠️ 鐘罩氣胸：為什麼兩顆氣球同時塌陷？</span>';
+                        teacherNoteBody.innerHTML =
+                            '玻璃鐘罩內部是<strong class="text-amber-300">單一相通的腔室</strong>！右側破洞後，下拉橡膠膜時空氣直接從側孔灌入，無法建立負壓，<strong class="text-rose-300">左右兩顆氣球會一起扁塌</strong>。<br>' +
+                            '<span class="text-emerald-300 font-bold">👉 快點擊上方切換至「🦴 人體肋骨與橫膈」看看真實人體有什麼不同！</span>';
+                    } else {
+                        teacherNoteTitle.innerHTML = '<span>⚠️ 人體單側氣胸：為什麼左肺還能正常呼吸？</span>';
+                        teacherNoteBody.innerHTML =
+                            '真實人體胸腔中央有<strong class="text-sky-300">縱膈腔</strong>將左、右胸膜腔<strong class="text-emerald-300">完全獨立分隔</strong>！因此右胸壁破洞漏氣時，只有<strong class="text-amber-300">右肺嚴重塌陷</strong>，左側胸膜腔依然密閉，左肺仍能隨肋骨上舉與橫膈下降正常擴張換氣！';
+                    }
+                    return;
+                }
+
+                teacherNoteCard.className = 'bg-sky-950/75 border border-sky-700/60 rounded-2xl p-3.5 flex flex-col gap-2 transition-colors duration-300';
+                teacherNoteTitle.className = 'text-xs sm:text-sm font-extrabold text-sky-300 flex items-center gap-1.5';
+
+                if (stateKey === 'hiccup') {
+                    teacherNoteTitle.innerHTML = '<span>💥 老師觀察筆記：打嗝（橫膈膜痙攣）</span>';
+                    teacherNoteBody.innerHTML =
+                        '打嗝是<strong class="text-rose-300">橫膈膜突然不受控制地劇烈收縮下拉</strong>（肋間肌也伴隨微幅抽動），空氣急速衝入氣管時，喉頭<strong class="text-amber-300">聲門瞬間關閉</strong>發出「呃！」聲！';
+                } else if (activeMode === 'jar') {
+                    if (stateKey === 'inhale') {
+                        teacherNoteTitle.innerHTML = '<span>🧪 鐘罩吸氣模擬（注意模型的限制！）</span>';
+                        teacherNoteBody.innerHTML =
+                            '下拉底部橡膠膜（模擬<strong class="text-emerald-300">橫膈收縮下降</strong>）➔ 鐘罩體積變大、內壓小於 760 mmHg ➔ 空氣壓入氣球膨脹。<span class="text-amber-300">但硬質玻璃鐘罩無法模擬真實肋骨的上舉擴張喔！</span>';
+                    } else if (stateKey === 'exhale') {
+                        teacherNoteTitle.innerHTML = '<span>🧪 鐘罩吐氣模擬</span>';
+                        teacherNoteBody.innerHTML =
+                            '上推橡膠膜（模擬<strong class="text-sky-300">橫膈舒張上升拱起</strong>）➔ 鐘罩體積縮小、內壓大於 760 mmHg ➔ 氣球內氣體排出而縮小。';
+                    } else {
+                        teacherNoteTitle.innerHTML = '<span>👨‍🏫 必考重點：鐘罩模型 vs 真實人體</span>';
+                        teacherNoteBody.innerHTML =
+                            '鐘罩模型中：玻璃管＝氣管、氣球＝肺、橡膠膜＝橫膈、鐘罩＝胸腔壁。但它<strong class="text-amber-300">缺少肋骨與肋間肌</strong>，快切換至「🦴 人體肋骨與橫膈」觀察雙重協同機制！';
+                    }
+                } else {
+                    // 人體肋骨與橫膈模式
+                    if (stateKey === 'inhale') {
+                        teacherNoteTitle.innerHTML = '<span>🦴 真實人體吸氣：肋骨與橫膈雙重協同！</span>';
+                        teacherNoteBody.innerHTML =
+                            '1️⃣ <strong class="text-amber-300">肋間肌收縮</strong> ➔ 肋骨<strong class="text-emerald-300">上舉且外擴</strong>、胸骨向前上抬升（前後徑與左右徑變大）<br>' +
+                            '2️⃣ <strong class="text-rose-300">橫膈肌收縮</strong> ➔ 圓頂<strong class="text-emerald-300">下降變平</strong>（上下徑變大）<br>' +
+                            '➔ 胸腔三維體積全面擴大、壓力驟降，肺臟全方位充氣！';
+                    } else if (stateKey === 'exhale') {
+                        teacherNoteTitle.innerHTML = '<span>🦴 真實人體吐氣：肌肉舒張回彈</span>';
+                        teacherNoteBody.innerHTML =
+                            '1️⃣ <strong class="text-amber-300">肋間肌舒張</strong> ➔ 肋骨<strong class="text-sky-300">下降且向內收縮</strong>、胸骨回落<br>' +
+                            '2️⃣ <strong class="text-rose-300">橫膈肌舒張</strong> ➔ 上升恢復<strong class="text-sky-300">高聳圓頂狀</strong><br>' +
+                            '➔ 胸腔體積縮小、內壓高於大氣壓，將肺內廢氣排出。';
+                    } else {
+                        teacherNoteTitle.innerHTML = '<span>🦴 人體胸廓解剖觀察指南</span>';
+                        teacherNoteBody.innerHTML =
+                            '試著點擊舞台底部<strong class="text-sky-300">「側面觀察胸廓」</strong>按鈕並拉動拉環，能清楚看見吸氣時<strong class="text-amber-300">胸骨向前上方抬起、肋骨外擴</strong>與<strong class="text-rose-300">圓頂橫膈下降變平</strong>的立體連動！';
+                    }
+                }
+            }
+
+
+            // ==========================================================
+            // 6. 3D 拉環精準拖曳與「懸停即鎖定 OrbitControls」互動系統
+            // ==========================================================
+            const raycaster = new THREE.Raycaster();
+            const pointerNDC = new THREE.Vector2();
+            const dragPlane = new THREE.Plane();
+            const dragHitVec = new THREE.Vector3();
+            let dragStartWorldY = 0;
+            let dragStartDisp = 0;
+
+            function updateStagePointerNDC(clientX, clientY) {
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+            }
+
+            function alignVerticalDragPlane(worldAnchor) {
+                const camDir = new THREE.Vector3();
+                camera.getWorldDirection(camDir);
+                camDir.y = 0;
+                if (camDir.lengthSq() < 1e-4) camDir.set(0, 0, 1);
+                camDir.normalize();
+                dragPlane.setFromNormalAndCoplanarPoint(camDir, worldAnchor);
+            }
+
+            function setHandleEmissive(intensity) {
+                jarHandle.ringMat.emissiveIntensity = intensity;
+                humanHandle.ringMat.emissiveIntensity = intensity;
+            }
+
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                if (isHiccuping) return;
+                updateStagePointerNDC(e.clientX, e.clientY);
+                raycaster.setFromCamera(pointerNDC, camera);
+
+                const activeHandleObj = getActiveHandle();
+                const hits = raycaster.intersectObjects(activeHandleObj.group.children);
+                if (hits.length > 0) {
+                    isDragging = true;
                     orbitControls.enabled = false;
-                    document.body.style.cursor = 'grab';
-                    hintBox.style.display = 'block';
-                } else {
-                    orbitControls.enabled = true;
-                    document.body.style.cursor = 'default';
-                    hintBox.style.display = 'none';
+
+                    if (autoBreathToggle.checked) autoBreathToggle.checked = false;
+
+                    const worldPos = new THREE.Vector3();
+                    activeHandleObj.group.getWorldPosition(worldPos);
+                    alignVerticalDragPlane(worldPos);
+
+                    if (raycaster.ray.intersectPlane(dragPlane, dragHitVec)) {
+                        dragStartWorldY = dragHitVec.y;
+                        dragStartDisp = targetDisplacement;
+                    }
+
+                    renderer.domElement.style.cursor = 'grabbing';
+                    setHandleEmissive(0.6);
+                    renderer.domElement.setPointerCapture(e.pointerId);
                 }
-            }
-        }
+            });
 
-        function onMouseUp() {
-            if(isDragging) {
-                isDragging = false;
-                document.body.style.cursor = 'default';
-            }
-        }
+            window.addEventListener('pointermove', (e) => {
+                cursorHint.style.left = `${e.clientX}px`;
+                cursorHint.style.top = `${e.clientY}px`;
 
-        window.triggerHiccup = function() {
-            if(isHiccuping || isDragging) return;
-            isHiccuping = true;
-            hiccupBtn.disabled = true;
-            const startDisp = currentDisplacement;
-            const spasmDisp = maxDownDisp;
-            let startTime = Date.now();
-            const durationDown = 80;  
-            const durationUp = 300;
-
-            function loop() {
-                let now = Date.now();
-                let elapsed = now - startTime;
-                if (elapsed < durationDown) {
-                    let p = elapsed / durationDown;
-                    currentDisplacement = startDisp + (spasmDisp - startDisp) * p;
-                    requestAnimationFrame(loop);
-                } else if (elapsed < durationDown + durationUp) {
-                    let p = (elapsed - durationDown) / durationUp;
-                    p = 1 - Math.pow(1 - p, 3); 
-                    currentDisplacement = spasmDisp + (startDisp - spasmDisp) * p;
-                    requestAnimationFrame(loop);
-                } else {
-                    currentDisplacement = startDisp;
-                    isHiccuping = false;
-                    hiccupBtn.disabled = false;
+                if (isDragging) {
+                    orbitControls.enabled = false;
+                    updateStagePointerNDC(e.clientX, e.clientY);
+                    raycaster.setFromCamera(pointerNDC, camera);
+                    if (raycaster.ray.intersectPlane(dragPlane, dragHitVec)) {
+                        const dy = dragHitVec.y - dragStartWorldY;
+                        // 人體模式的視覺垂直縮放略微精細，給予一致滑順的1:1拖曳手感
+                        const sensitivity = activeMode === 'human' ? 1.35 : 1.0;
+                        targetDisplacement = THREE.MathUtils.clamp(dragStartDisp + dy * sensitivity, maxDownDisp, maxUpDisp);
+                        syncSliderFromDisp(targetDisplacement);
+                    }
+                    return;
                 }
-            }
-            loop();
-        }
 
-        // --- 4. 渲染迴圈 ---
-        function animate() {
-            requestAnimationFrame(animate);
+                // 懸停即刻鎖定旋轉檢測
+                if (!isHiccuping && e.pointerType !== 'touch') {
+                    const rect = renderer.domElement.getBoundingClientRect();
+                    const insideStage = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
 
-            // 隨時更新標籤位置，以防使用者轉動畫面
-            updateLabelPositions();
+                    if (!insideStage) {
+                        if (isHoveringHandle) {
+                            isHoveringHandle = false;
+                            setHandleEmissive(0.0);
+                        }
+                        cursorHint.classList.add('hidden');
+                        return;
+                    }
 
-            const velocity = currentDisplacement - lastDisplacement;
-            lastDisplacement = currentDisplacement;
+                    updateStagePointerNDC(e.clientX, e.clientY);
+                    raycaster.setFromCamera(pointerNDC, camera);
+                    const hits = raycaster.intersectObjects(getActiveHandle().group.children);
 
-            if (indicatorToggle.checked) {
-                const threshold = 0.005; 
-                if (velocity < -threshold) {
-                    airflowArrow.innerHTML = "⬇️<br><span style='font-size:1rem'>吸氣 (進)</span>";
-                    airflowArrow.style.color = "#2ecc71";
-                    airflowArrow.style.opacity = 1;
-                    pressureIntLabel.innerHTML = "胸腔內壓: <span style='color:#e74c3c'>低</span> (小於外界)";
-                    pressureIntLabel.style.background = "rgba(255, 235, 235, 0.9)";
-                } else if (velocity > threshold) {
-                    airflowArrow.innerHTML = "⬆️<br><span style='font-size:1rem'>吐氣 (出)</span>";
-                    airflowArrow.style.color = "#3498db";
-                    airflowArrow.style.opacity = 1;
-                    pressureIntLabel.innerHTML = "胸腔內壓: <span style='color:#2980b9'>高</span> (大於外界)";
-                    pressureIntLabel.style.background = "rgba(235, 245, 255, 0.9)";
-                } else {
-                    airflowArrow.style.opacity = 0;
-                    pressureIntLabel.innerHTML = "胸腔內壓: 平衡";
-                    pressureIntLabel.style.background = "rgba(255, 255, 255, 0.9)";
+                    if (hits.length > 0) {
+                        isHoveringHandle = true;
+                        orbitControls.enabled = false; // 碰到拉環立即鎖定鏡頭旋轉
+                        renderer.domElement.style.cursor = 'grab';
+                        setHandleEmissive(0.35);
+                        cursorHint.classList.remove('hidden');
+                    } else {
+                        if (isHoveringHandle) {
+                            isHoveringHandle = false;
+                            setHandleEmissive(0.0);
+                        }
+                        orbitControls.enabled = true;
+                        renderer.domElement.style.cursor = 'default';
+                        cursorHint.classList.add('hidden');
+                    }
                 }
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                if (isDragging) {
+                    isDragging = false;
+                    try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (err) {}
+
+                    updateStagePointerNDC(e.clientX, e.clientY);
+                    raycaster.setFromCamera(pointerNDC, camera);
+                    const stillHover = e.pointerType !== 'touch' && raycaster.intersectObjects(getActiveHandle().group.children).length > 0;
+
+                    if (stillHover) {
+                        orbitControls.enabled = false;
+                        renderer.domElement.style.cursor = 'grab';
+                        setHandleEmissive(0.35);
+                    } else {
+                        orbitControls.enabled = true;
+                        renderer.domElement.style.cursor = 'default';
+                        setHandleEmissive(0.0);
+                        cursorHint.classList.add('hidden');
+                    }
+                }
+            });
+
+            // ==========================================================
+            // 7. 打嗝 (橫膈膜痙攣) 跨模式動畫
+            // ==========================================================
+            let hiccupIntercostalTwitch = 0;
+
+            hiccupBtn.addEventListener('click', () => {
+                if (isHiccuping || isDragging) return;
+
+                isHiccuping = true;
+                hiccupBtn.disabled = true;
+                lastNoteKey = '';
+                updateTeacherNote('hiccup');
+
+                const wasAuto = autoBreathToggle.checked;
+                autoBreathToggle.checked = false;
+
+                const startDisp = currentDisplacement;
+                const spasmDisp = maxDownDisp;
+                const t0 = performance.now();
+
+                const downMs = 88;
+                const holdMs = 95;
+                const upMs = 420;
+                let popped = false;
+
+                function stepHiccup(now) {
+                    const elapsed = now - t0;
+                    if (elapsed < downMs) {
+                        const p = elapsed / downMs;
+                        targetDisplacement = THREE.MathUtils.lerp(startDisp, spasmDisp, p * p);
+                        currentDisplacement = targetDisplacement;
+                        hiccupIntercostalTwitch = Math.sin(p * Math.PI) * 0.12;
+                        syncSliderFromDisp(currentDisplacement);
+                        requestAnimationFrame(stepHiccup);
+                    } else if (elapsed < downMs + holdMs) {
+                        if (!popped) {
+                            popped = true;
+                            stageShakeIntensity = 0.15;
+                            // 左肺在人體氣胸時仍正常抽動，鐘罩氣胸則兩肺皆扁塌微抖
+                            leftWobbleVel += (isPneumothorax && activeMode === 'jar') ? 0.025 : 0.16;
+                            rightWobbleVel += isPneumothorax ? 0.025 : 0.16;
+
+                            // 只要至少有一側肺仍能經氣管吸氣，聲門關閉即發出「呃！(Hic!)」
+                            if (!(isPneumothorax && activeMode === 'jar')) {
+                                hiccupCornerBadge.classList.remove('hiccup-pop-active');
+                                void hiccupCornerBadge.offsetWidth;
+                                hiccupCornerBadge.classList.add('hiccup-pop-active');
+                            }
+                        }
+                        const hp = (elapsed - downMs) / holdMs;
+                        hiccupIntercostalTwitch = (1 - hp) * 0.08;
+                        if (!(isPneumothorax && activeMode === 'jar')) {
+                            glottisRingMat.opacity = 1.0 - hp * 0.25;
+                            const s = 0.68 + 0.32 * hp;
+                            glottisRing.scale.set(s, s, 1);
+                        }
+                        requestAnimationFrame(stepHiccup);
+                    } else if (elapsed < downMs + holdMs + upMs) {
+                        const p = (elapsed - downMs - holdMs) / upMs;
+                        glottisRingMat.opacity = Math.max(0, (1 - p * 2.4) * 0.75);
+                        glottisRing.scale.set(1, 1, 1);
+                        hiccupIntercostalTwitch = 0;
+
+                        const easeBack = 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.35);
+                        targetDisplacement = THREE.MathUtils.lerp(spasmDisp, startDisp, easeBack);
+                        currentDisplacement = targetDisplacement;
+                        syncSliderFromDisp(currentDisplacement);
+                        requestAnimationFrame(stepHiccup);
+                    } else {
+                        glottisRingMat.opacity = 0;
+                        hiccupIntercostalTwitch = 0;
+                        targetDisplacement = startDisp;
+                        syncSliderFromDisp(targetDisplacement);
+                        isHiccuping = false;
+                        hiccupBtn.disabled = false;
+                        if (wasAuto) autoBreathToggle.checked = true;
+                    }
+                }
+                requestAnimationFrame(stepHiccup);
+            });
+
+            // ResizeObserver 確保右側舞台在任何螢幕尺寸下完美自適應
+            const resizeObserver = new ResizeObserver(() => {
+                const { width, height } = getStageSize();
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height);
+            });
+            resizeObserver.observe(stageContainer);
+
+
+            // ==========================================================
+            // 8. 主動畫與雙模式生物力學迴圈
+            // ==========================================================
+            const clock = new THREE.Clock();
+            let autoPhase = 0;
+            const tmpVec = new THREE.Vector3();
+            const tmpWorldA = new THREE.Vector3();
+            const tmpWorldB = new THREE.Vector3();
+            const tmpParticlePos = new THREE.Vector3();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const elapsedTotal = clock.getElapsedTime();
+
+                // 1. 自動規律呼吸
+                if (autoBreathToggle.checked && !isDragging && !isHiccuping) {
+                    autoPhase += dt * 1.6;
+                    const mid = (maxUpDisp + maxDownDisp) * 0.5;
+                    const amp = (maxUpDisp - maxDownDisp) * 0.45;
+                    targetDisplacement = mid + Math.sin(autoPhase) * amp;
+                    syncSliderFromDisp(targetDisplacement);
+                }
+
+                // 2. 平滑更新位移與速度
+                if (!isHiccuping) {
+                    currentDisplacement += (targetDisplacement - currentDisplacement) * (1 - Math.exp(-18 * dt));
+                }
+                const dispVelocity = (currentDisplacement - prevDisplacement) / Math.max(dt, 0.001);
+                prevDisplacement = currentDisplacement;
+
+                // 正規化呼吸擴張進度 breathProgress: 0.0 (完全吐氣) -> 1.0 (飽滿吸氣)
+                const breathProgress = THREE.MathUtils.clamp(
+                    (maxUpDisp - currentDisplacement) / (maxUpDisp - maxDownDisp),
+                    0,
+                    1
+                );
+
+                // 打嗝微震動衰減
+                if (stageShakeIntensity > 0.001) {
+                    masterStageGroup.position.x = (Math.random() - 0.5) * stageShakeIntensity;
+                    stageShakeIntensity *= Math.exp(-15 * dt);
+                } else {
+                    masterStageGroup.position.x = 0;
+                }
+
+                // 3. 計算左肺與右肺各自的壓力差與氣流物理 (核心教學亮點！)
+                //    - 正常模式 (鐘罩 & 人體)：左右兩肺皆隨 breathProgress 建立負壓/正壓充放氣。
+                //    - 氣胸模式：
+                //      * 鐘罩模型：單一腔室漏氣，左右兩顆氣球「同時萎縮塌陷」至 ~6%！
+                //      * 人體模型：左右胸膜腔由縱膈腔獨立分隔，右側破口造成「右肺萎縮塌陷 (~6%)」，但「左肺照常建立負壓正常呼吸」！
+                const eqRate = isHiccuping ? 11.0 : 4.8;
+                let leftFlow = 0;
+                let rightFlow = 0;
+                let holeLeakRate = 0;
+                let activeChamberPressureOffset = 0;
+
+                if (!isPneumothorax) {
+                    const leftGrad = leftLungAir - breathProgress;
+                    const rightGrad = rightLungAir - breathProgress;
+                    leftLungAir += (breathProgress - leftLungAir) * (1 - Math.exp(-eqRate * dt));
+                    rightLungAir += (breathProgress - rightLungAir) * (1 - Math.exp(-eqRate * dt));
+
+                    leftFlow = leftGrad;
+                    rightFlow = rightGrad;
+                    holeLeakRate = 0;
+                    activeChamberPressureOffset = ((leftGrad + rightGrad) * 0.5) * 14.5;
+                } else {
+                    const collapsedTarget = 0.05 + breathProgress * 0.025;
+                    holeLeakRate = THREE.MathUtils.clamp(dispVelocity * 0.085, -0.55, 0.55);
+
+                    if (activeMode === 'jar') {
+                        // 鐘罩氣胸：雙側氣球同時塌陷
+                        const lDelta = leftLungAir - collapsedTarget;
+                        const rDelta = rightLungAir - collapsedTarget;
+                        leftLungAir += (collapsedTarget - leftLungAir) * (1 - Math.exp(-4.2 * dt));
+                        rightLungAir += (collapsedTarget - rightLungAir) * (1 - Math.exp(-4.2 * dt));
+                        leftFlow = lDelta * 0.35;
+                        rightFlow = rDelta * 0.35;
+                        activeChamberPressureOffset = holeLeakRate * 0.45; // ~760.0 mmHg 無法建立負壓
+                        jarBreach.glowRingMat.opacity = 0.62 + 0.38 * Math.sin(elapsedTotal * 7.5);
+                    } else {
+                        // 人體單側氣胸：右肺塌陷，左肺完全正常呼吸！
+                        const leftGrad = leftLungAir - breathProgress;
+                        leftLungAir += (breathProgress - leftLungAir) * (1 - Math.exp(-eqRate * dt));
+                        leftFlow = leftGrad;
+
+                        const rDelta = rightLungAir - collapsedTarget;
+                        rightLungAir += (collapsedTarget - rightLungAir) * (1 - Math.exp(-4.2 * dt));
+                        rightFlow = rDelta * 0.35;
+
+                        // 左側健康胸膜腔正常產生正負壓，右側破口胸膜腔則貼近 760 mmHg
+                        activeChamberPressureOffset = leftGrad * 14.5;
+                        humanBreach.glowRingMat.opacity = 0.62 + 0.38 * Math.sin(elapsedTotal * 7.5);
+                    }
+                }
+
+                // 主氣管總氣流量
+                const totalTracheaFlow = (leftFlow + rightFlow) * 0.5;
+                const displayMmHg = 760.0 + activeChamberPressureOffset;
+
+                // 氣球/肺臟彈性微晃物理
+                leftWobbleVel += (-115 * leftWobbleExtra - 12 * leftWobbleVel) * dt;
+                leftWobbleExtra += leftWobbleVel * dt;
+                rightWobbleVel += (-115 * rightWobbleExtra - 12 * rightWobbleVel) * dt;
+                rightWobbleExtra += rightWobbleVel * dt;
+
+                // ==========================================================
+                // 4A. 更新【模式一：🧪 鐘罩呼吸模型】3D 幾何動畫
+                // ==========================================================
+                if (activeMode === 'jar') {
+                    glottisRing.position.set(0, tubeTopY - 0.15, 0);
+                    jarHandle.group.position.y = jarBottomY + currentDisplacement;
+
+                    const posAttr = jarDiaphragmGeo.attributes.position;
+                    for (let i = 0; i < posAttr.count; i++) {
+                        tmpVec.fromBufferAttribute(posAttr, i);
+                        const dist = Math.sqrt(tmpVec.x * tmpVec.x + tmpVec.y * tmpVec.y);
+                        const normD = Math.min(1, dist / jarDiaphragmRadius);
+                        const w = normD >= 0.999 ? 0 : Math.pow(Math.cos(normD * Math.PI * 0.5), 1.25);
+                        posAttr.setZ(i, currentDisplacement * w);
+                    }
+                    posAttr.needsUpdate = true;
+                    jarDiaphragmGeo.computeVertexNormals();
+
+                    // 左右氣球縮放與色澤
+                    const lScaleXZ = Math.max(0.38, 0.46 + leftLungAir * 0.80 + leftWobbleExtra);
+                    const lScaleY = Math.max(0.48, 0.56 + leftLungAir * 0.66 - leftWobbleExtra * 0.35);
+                    jarLeftBalloon.mesh.scale.set(lScaleXZ, lScaleY, lScaleXZ);
+                    jarLeftBalloon.mat.color.setHSL(0.97, 0.82, 0.45 + THREE.MathUtils.clamp(leftLungAir, 0, 1) * 0.15);
+                    jarLeftBalloon.mesh.rotation.z = -(0.02 + leftLungAir * 0.16);
+
+                    const rScaleXZ = Math.max(0.38, 0.46 + rightLungAir * 0.80 + rightWobbleExtra);
+                    const rScaleY = Math.max(0.48, 0.56 + rightLungAir * 0.66 - rightWobbleExtra * 0.35);
+                    jarRightBalloon.mesh.scale.set(rScaleXZ, rScaleY, rScaleXZ);
+                    jarRightBalloon.mat.color.setHSL(0.97, 0.82, 0.45 + THREE.MathUtils.clamp(rightLungAir, 0, 1) * 0.15);
+                    jarRightBalloon.mesh.rotation.z = (0.02 + rightLungAir * 0.16);
+                }
+
+                // ==========================================================
+                // 4B. 更新【模式二：🦴 人體肋骨與橫膈】3D 解剖協同運動動畫
+                // ==========================================================
+                if (activeMode === 'human') {
+                    glottisRing.position.set(0, humanTubeTopY - 0.15, 0.05);
+
+                    // 吸氣擴張因子 ribLiftFactor [0 吐氣內縮 ~ 1 吸氣上舉外擴] + 打嗝微抽動
+                    const ribLift = THREE.MathUtils.clamp(breathProgress + hiccupIntercostalTwitch, 0, 1.12);
+
+                    // (1) 肋骨雙軸旋轉：
+                    //     - Pump-handle (繞 X 軸向上抬起，讓肋骨前端與胸骨往前上方推進)
+                    //     - Bucket-handle (繞 Z 軸向外側翻轉擴張，讓胸廓左右橫徑變寬)
+                    for (let i = 0; i < ribPairs.length; i++) {
+                        const rp = ribPairs[i];
+                        // 吐氣為微下垂 (-0.11 rad)，吸氣向上抬起 (+0.15 rad)
+                        const pumpAngleX = THREE.MathUtils.lerp(0.12, -0.15, ribLift);
+                        // 吐氣向內收攏，吸氣向外翻轉擴張 (中下段肋骨 Bucket-handle 幅度最明顯)
+                        const bucketWeight = 0.65 + Math.sin((rp.index / 8) * Math.PI) * 0.55;
+                        const bucketAngleZ = rp.sideSign * THREE.MathUtils.lerp(-0.04, 0.12, ribLift) * bucketWeight;
+
+                        rp.pivot.rotation.x = pumpAngleX;
+                        rp.pivot.rotation.z = bucketAngleZ;
+                    }
+
+                    // (2) 胸骨連動向前上方抬升 (Pump-handle 前後徑變大！側面觀察超明顯)
+                    sternumGroup.position.y = baseSternumY + THREE.MathUtils.lerp(-0.32, 0.46, ribLift);
+                    sternumGroup.position.z = baseSternumZ + THREE.MathUtils.lerp(-0.22, 0.48, ribLift);
+                    sternumGroup.rotation.x = THREE.MathUtils.lerp(0.05, -0.09, ribLift);
+
+                    // (3) 更新肋間肌纖維頂點座標與收縮發光色澤
+                    let ptr = 0;
+                    const updateSideIntercostals = (ribsArr) => {
+                        for (let r = 0; r < ribsArr.length - 1; r++) {
+                            const upperRib = ribsArr[r];
+                            const lowerRib = ribsArr[r + 1];
+                            upperRib.pivot.updateMatrixWorld();
+                            lowerRib.pivot.updateMatrixWorld();
+
+                            for (let s = 0; s < upperRib.localSamples.length; s++) {
+                                // 外肋間肌斜向纖維 (由上肋後外斜向下肋前內)
+                                tmpWorldA.copy(upperRib.localSamples[s]).applyMatrix4(upperRib.pivot.matrix);
+                                const nextS = Math.min(upperRib.localSamples.length - 1, s + 1);
+                                tmpWorldB.copy(lowerRib.localSamples[nextS]).applyMatrix4(lowerRib.pivot.matrix);
+
+                                intercostalPositions[ptr++] = tmpWorldA.x;
+                                intercostalPositions[ptr++] = tmpWorldA.y;
+                                intercostalPositions[ptr++] = tmpWorldA.z;
+                                intercostalPositions[ptr++] = tmpWorldB.x;
+                                intercostalPositions[ptr++] = tmpWorldB.y;
+                                intercostalPositions[ptr++] = tmpWorldB.z;
+
+                                // 內肋間肌交叉纖維
+                                tmpWorldB.copy(lowerRib.localSamples[s]).applyMatrix4(lowerRib.pivot.matrix);
+                                intercostalPositions[ptr++] = tmpWorldA.x;
+                                intercostalPositions[ptr++] = tmpWorldA.y;
+                                intercostalPositions[ptr++] = tmpWorldA.z;
+                                intercostalPositions[ptr++] = tmpWorldB.x;
+                                intercostalPositions[ptr++] = tmpWorldB.y;
+                                intercostalPositions[ptr++] = tmpWorldB.z;
+                            }
+                        }
+                    };
+                    updateSideIntercostals(leftRibs);
+                    updateSideIntercostals(rightRibs);
+                    intercostalGeo.attributes.position.needsUpdate = true;
+
+                    // 吸氣時肋間肌收縮發亮緋紅，吐氣舒張時柔和暗紅
+                    intercostalLineMat.opacity = 0.28 + ribLift * 0.46;
+                    intercostalLineMat.color.setHSL(0.98, 0.88, 0.46 + ribLift * 0.16);
+
+                    // (4) 圓頂狀橫膈膜收縮下降變平 vs 舒張上升高聳圓頂 (並隨胸廓橫徑同步微擴張邊緣！)
+                    //     吐氣時圓頂高聳 (+1.75)，吸氣收縮時圓頂下降變平 (-0.35)
+                    const domePeakZ = THREE.MathUtils.lerp(1.75, -0.32, breathProgress);
+                    const ribExpandScaleX = THREE.MathUtils.lerp(0.95, 1.09, ribLift);
+                    const ribExpandScaleZ = THREE.MathUtils.lerp(0.94, 1.10, ribLift);
+
+                    const hPosAttr = humanDiaphragmGeo.attributes.position;
+                    for (let i = 0; i < hPosAttr.count; i++) {
+                        // 從初始極座標角度與單位半徑重算橢圓胸廓貼合邊緣
+                        // 先讀取原始 x, y 推回單位極座標 (首次儲存於 userData 以確保精準不累積誤差)
+                        if (!humanDiaphragmGeo.userData.baseXY) {
+                            const arr = new Float32Array(hPosAttr.count * 2);
+                            for (let k = 0; k < hPosAttr.count; k++) {
+                                arr[k * 2] = hPosAttr.getX(k);
+                                arr[k * 2 + 1] = hPosAttr.getY(k);
+                            }
+                            humanDiaphragmGeo.userData.baseXY = arr;
+                        }
+                        const bx = humanDiaphragmGeo.userData.baseXY[i * 2];
+                        const by = humanDiaphragmGeo.userData.baseXY[i * 2 + 1];
+                        const normR = Math.min(1, Math.sqrt(bx * bx + by * by));
+
+                        // 解剖橫膈雙穹窿造型 (左右微高、中央心包處略平緩，邊緣嚴格固定於下胸廓緣 z=0)
+                        const domeCurve = normR >= 0.999 ? 0 : Math.pow(Math.cos(normR * Math.PI * 0.5), 0.82);
+                        const doubleDomeMod = 1.0 + 0.10 * (bx * bx) * (1 - normR);
+
+                        const worldX = bx * humanDiaphragmBaseRadius * ribExpandScaleX;
+                        const worldDepthY = by * (humanDiaphragmBaseRadius * 0.68) * ribExpandScaleZ;
+                        const heightZ = domePeakZ * domeCurve * doubleDomeMod;
+
+                        hPosAttr.setXYZ(i, worldX, worldDepthY, heightZ);
+                    }
+                    hPosAttr.needsUpdate = true;
+                    humanDiaphragmGeo.computeVertexNormals();
+
+                    // 中央腱中心與底部互動拉環緊密貼合橫膈圓頂中心
+                    const centerWorldY = humanDiaphragmY + domePeakZ;
+                    centralTendonMesh.position.set(0, centerWorldY + 0.03, 0.18);
+                    const tendonFlatScale = THREE.MathUtils.lerp(0.88, 1.12, breathProgress);
+                    centralTendonMesh.scale.set(tendonFlatScale, tendonFlatScale * 0.72, 1);
+
+                    humanHandle.group.position.set(0, centerWorldY, 0.18);
+
+                    // (5) 左右兩葉解剖肺臟獨立三維擴張動畫 (左肺正常擴張 vs 右肺在氣胸時嚴重萎縮向肺門塌陷！)
+                    const lAir = THREE.MathUtils.clamp(leftLungAir, 0, 1);
+                    const lScaleX = Math.max(0.42, 0.66 + lAir * 0.44 + leftWobbleExtra * 0.6);
+                    const lScaleY = Math.max(0.45, 0.68 + lAir * 0.44 - leftWobbleExtra * 0.25);
+                    const lScaleZ = Math.max(0.42, 0.66 + lAir * 0.46 + leftWobbleExtra * 0.6);
+                    humanLeftLungMesh.scale.set(lScaleX, lScaleY, lScaleZ);
+                    humanLeftLungMat.color.setHSL(0.98, 0.86, 0.54 + lAir * 0.14);
+
+                    const rAir = THREE.MathUtils.clamp(rightLungAir, 0, 1);
+                    const rScaleX = Math.max(0.36, 0.66 + rAir * 0.44 + rightWobbleExtra * 0.6);
+                    const rScaleY = Math.max(0.40, 0.68 + rAir * 0.44 - rightWobbleExtra * 0.25);
+                    const rScaleZ = Math.max(0.36, 0.66 + rAir * 0.46 + rightWobbleExtra * 0.6);
+                    humanRightLungMesh.scale.set(rScaleX, rScaleY, rScaleZ);
+                    // 氣胸塌陷時右肺顏色轉為缺氧暗紫粉紅，一眼看出單側塌陷對比！
+                    humanRightLungMat.color.setHSL(0.98, isPneumothorax ? 0.48 : 0.86, 0.44 + rAir * 0.24);
+                }
+
+                // ==========================================================
+                // 5. 更新跨模式 3D 氣流粒子與 3D 立體方向箭頭
+                // ==========================================================
+                const showInd = indicatorToggle.checked;
+                if (showInd) {
+                    const curTopY = activeMode === 'jar' ? tubeTopY : humanTubeTopY;
+                    const curSplitY = activeMode === 'jar' ? splitY : humanSplitY;
+                    const curLeftNeck = activeMode === 'jar' ? jarLeftNeckPos : humanLeftNeck;
+                    const curRightNeck = activeMode === 'jar' ? jarRightNeckPos : humanRightNeck;
+                    const curZOffset = activeMode === 'jar' ? 0 : 0.05;
+
+                    // (A) 氣管與左右支氣管氣流粒子 (左右支氣管依各自的 leftFlow / rightFlow 獨立流動！)
+                    for (let i = 0; i < tracheaParticles.length; i++) {
+                        const p = tracheaParticles[i];
+                        const branchFlow = p.branch === -1 ? leftFlow : rightFlow;
+                        const flowForSegment = p.s < 0.52 ? totalTracheaFlow : branchFlow;
+                        const segActive = Math.abs(flowForSegment) > 0.012;
+
+                        if (segActive) {
+                            p.s += (-flowForSegment * 3.6) * dt;
+                            if (p.s > 1) p.s -= 1;
+                            if (p.s < 0) p.s += 1;
+                        }
+
+                        const topStart = curTopY + 0.62;
+                        if (p.s < 0.52) {
+                            const t = p.s / 0.52;
+                            const spread = p.s < 0.12 ? (1 - p.s / 0.12) * 2.1 + 1 : 1;
+                            tmpParticlePos.set(
+                                p.jx * spread,
+                                THREE.MathUtils.lerp(topStart, curSplitY, t),
+                                curZOffset + p.jz * spread
+                            );
+                        } else {
+                            const t = (p.s - 0.52) / 0.48;
+                            const neck = p.branch === -1 ? curLeftNeck : curRightNeck;
+                            tmpParticlePos.set(
+                                THREE.MathUtils.lerp(0, neck.x + p.branch * 0.15, t) + p.jx * 0.7,
+                                THREE.MathUtils.lerp(curSplitY, neck.y - 0.32, t),
+                                curZOffset + p.jz * 0.7
+                            );
+                        }
+                        p.mesh.position.copy(tmpParticlePos);
+
+                        if (flowForSegment < -0.012) {
+                            p.mesh.material.color.setHex(0x34d399); // 吸氣翠綠
+                        } else if (flowForSegment > 0.012) {
+                            p.mesh.material.color.setHex(0x38bdf8); // 吐氣天藍
+                        }
+
+                        const fade = Math.sin(THREE.MathUtils.clamp(p.s, 0, 1) * Math.PI);
+                        const targetOp = segActive ? Math.min(0.95, Math.abs(flowForSegment) * 9.5) * fade : 0;
+                        p.mesh.material.opacity += (targetOp - p.mesh.material.opacity) * 0.24;
+                        p.mesh.scale.setScalar(0.75 + Math.min(0.65, Math.abs(flowForSegment) * 4.0));
+                    }
+
+                    // 管口 3D 立體箭頭
+                    const absTotalFlow = Math.abs(totalTracheaFlow);
+                    if (absTotalFlow > 0.013) {
+                        tracheaArrow3D.group.visible = true;
+                        const pulse = Math.sin(elapsedTotal * 9) * 0.12;
+                        tracheaArrow3D.group.position.x = -0.78;
+                        tracheaArrow3D.group.position.z = curZOffset;
+                        if (totalTracheaFlow < 0) {
+                            tracheaArrow3D.group.rotation.z = Math.PI;
+                            tracheaArrow3D.mat.color.setHex(0x34d399);
+                            tracheaArrow3D.mat.emissive.setHex(0x10b981);
+                            tracheaArrow3D.group.position.y = curTopY + 0.35 - pulse;
+                        } else {
+                            tracheaArrow3D.group.rotation.z = 0;
+                            tracheaArrow3D.mat.color.setHex(0x38bdf8);
+                            tracheaArrow3D.mat.emissive.setHex(0x0284c7);
+                            tracheaArrow3D.group.position.y = curTopY + 0.35 + pulse;
+                        }
+                    } else {
+                        tracheaArrow3D.group.visible = false;
+                    }
+
+                    // (B) 人體肋骨外側 3D 上舉外擴 / 下降內縮立體箭頭
+                    if (activeMode === 'human' && Math.abs(dispVelocity) > 0.08) {
+                        leftRibArrow3D.group.visible = true;
+                        rightRibArrow3D.group.visible = true;
+                        const ribPulse = Math.sin(elapsedTotal * 9) * 0.12;
+
+                        if (dispVelocity < 0) {
+                            // 吸氣：肋骨向外上方擴張 (↗️ 與 ↖️)
+                            leftRibArrow3D.mat.color.setHex(0x34d399);
+                            leftRibArrow3D.mat.emissive.setHex(0x10b981);
+                            rightRibArrow3D.mat.color.setHex(0x34d399);
+                            rightRibArrow3D.mat.emissive.setHex(0x10b981);
+
+                            leftRibArrow3D.group.rotation.z = 0.65;
+                            rightRibArrow3D.group.rotation.z = -0.65;
+                            leftRibArrow3D.group.position.set(-4.55 - ribPulse, 0.85 + ribPulse, 0.3);
+                            rightRibArrow3D.group.position.set(4.55 + ribPulse, 0.85 + ribPulse, 0.3);
+                        } else {
+                            // 吐氣：肋骨向內下方收縮 (↘️ 與 ↙️)
+                            leftRibArrow3D.mat.color.setHex(0x38bdf8);
+                            leftRibArrow3D.mat.emissive.setHex(0x0284c7);
+                            rightRibArrow3D.mat.color.setHex(0x38bdf8);
+                            rightRibArrow3D.mat.emissive.setHex(0x0284c7);
+
+                            leftRibArrow3D.group.rotation.z = 0.65 - Math.PI;
+                            rightRibArrow3D.group.rotation.z = -0.65 + Math.PI;
+                            leftRibArrow3D.group.position.set(-4.55 + ribPulse, 0.85 - ribPulse, 0.3);
+                            rightRibArrow3D.group.position.set(4.55 - ribPulse, 0.85 - ribPulse, 0.3);
+                        }
+                    } else {
+                        leftRibArrow3D.group.visible = false;
+                        rightRibArrow3D.group.visible = false;
+                    }
+
+                    // (C) 氣胸側壁破口漏氣粒子與立體箭頭
+                    const curHole = activeMode === 'jar' ? jarHolePos : humanHolePos;
+                    const absLeak = Math.abs(holeLeakRate);
+                    const leakActive = isPneumothorax && absLeak > 0.012;
+
+                    for (let i = 0; i < leakParticles.length; i++) {
+                        const lp = leakParticles[i];
+                        if (leakActive) {
+                            lp.s += (-holeLeakRate * 3.8) * dt;
+                            if (lp.s > 1) lp.s -= 1;
+                            if (lp.s < 0) lp.s += 1;
+                        }
+
+                        if (lp.s < 0.45) {
+                            const t = lp.s / 0.45;
+                            const x = THREE.MathUtils.lerp(curHole.x + 2.0, curHole.x, t);
+                            const cone = (1 - t) * 0.82 + 0.22;
+                            tmpParticlePos.set(
+                                x,
+                                curHole.y + Math.sin(lp.angle) * lp.radiusSpread * cone,
+                                curHole.z + Math.cos(lp.angle) * lp.radiusSpread * cone
+                            );
+                        } else {
+                            const t = (lp.s - 0.45) / 0.55;
+                            const innerStopX = activeMode === 'jar' ? 0.55 : 0.85; // 人體模式被中央縱膈腔擋住，不穿入左肺！
+                            const x = THREE.MathUtils.lerp(curHole.x, innerStopX, t);
+                            tmpParticlePos.set(
+                                x,
+                                curHole.y + lp.downDrift * t + Math.sin(lp.angle) * lp.radiusSpread * (0.22 + t * 0.8),
+                                curHole.z + Math.cos(lp.angle) * lp.radiusSpread * (0.22 + t * 1.1)
+                            );
+                        }
+                        lp.mesh.position.copy(tmpParticlePos);
+                        lp.mesh.material.color.setHex(holeLeakRate < 0 ? 0xfbbf24 : 0xf97316);
+
+                        const fade = Math.sin(THREE.MathUtils.clamp(lp.s, 0, 1) * Math.PI);
+                        const targetOp = leakActive ? Math.min(0.96, absLeak * 8.5) * fade : 0;
+                        lp.mesh.material.opacity += (targetOp - lp.mesh.material.opacity) * 0.25;
+                        lp.mesh.scale.setScalar(0.8 + Math.min(0.7, absLeak * 3.5));
+                    }
+
+                    if (leakActive) {
+                        holeArrow3D.group.visible = true;
+                        const slide = Math.sin(elapsedTotal * 10) * 0.16;
+                        holeArrow3D.group.position.y = curHole.y;
+                        holeArrow3D.group.position.z = curHole.z;
+                        if (holeLeakRate < 0) {
+                            holeArrow3D.group.rotation.z = Math.PI / 2;
+                            holeArrow3D.group.position.x = curHole.x + 1.1 - slide;
+                        } else {
+                            holeArrow3D.group.rotation.z = -Math.PI / 2;
+                            holeArrow3D.group.position.x = curHole.x + 1.1 + slide;
+                        }
+                    } else {
+                        holeArrow3D.group.visible = false;
+                    }
+                }
+
+
+                // ==========================================================
+                // 6. 更新左側數據儀表板與舞台四角邊緣徽章 (完全不遮擋 3D 模型！)
+                // ==========================================================
+                const leftPct = Math.round(THREE.MathUtils.clamp(leftLungAir * 100, 5, 100));
+                const rightPct = Math.round(THREE.MathUtils.clamp(rightLungAir * 100, 5, 100));
+
+                barLeftVol.style.width = `${leftPct}%`;
+                barRightVol.style.width = `${rightPct}%`;
+
+                meterLeftVol.textContent = (isPneumothorax && activeMode === 'jar') ? `${leftPct}% (塌陷!)` : `${leftPct}%`;
+                meterLeftVol.className = (isPneumothorax && activeMode === 'jar')
+                    ? 'font-mono font-extrabold text-amber-400'
+                    : 'font-mono font-extrabold text-rose-400';
+
+                meterRightVol.textContent = isPneumothorax ? `${rightPct}% (塌陷!)` : `${rightPct}%`;
+                meterRightVol.className = isPneumothorax
+                    ? 'font-mono font-extrabold text-amber-400'
+                    : 'font-mono font-extrabold text-rose-400';
+
+                meterIntPressure.innerHTML = `${displayMmHg.toFixed(1)} <span class="text-[10px] font-normal">mmHg</span>`;
+                hudIntMmhg.textContent = displayMmHg.toFixed(1);
+
+                const diffVal = displayMmHg - 760.0;
+                meterPressureState.textContent = `內外壓差：${diffVal >= 0 ? '+' : ''}${diffVal.toFixed(1)} mmHg`;
+
+                // 判斷目前呼吸動作相位 (以健康的左側氣流或鐘罩漏氣方向為準)
+                const refFlow = (isPneumothorax && activeMode === 'jar') ? holeLeakRate : leftFlow;
+
+                if (isPneumothorax && activeMode === 'jar') {
+                    // 鐘罩雙側氣胸狀態
+                    meterIntPressure.className = 'text-sm font-mono font-extrabold text-amber-300 mt-0.5';
+                    barPressureNeg.style.width = `${holeLeakRate < -0.01 ? 4 : 0}%`;
+                    barPressurePos.style.width = `${holeLeakRate > 0.01 ? 4 : 0}%`;
+                    hudCompareSign.textContent = '≈';
+                    hudCompareSign.className = 'mx-1 text-amber-400 font-black';
+
+                    statusPill.textContent = '⚠️ 鐘罩氣胸 (雙肺塌陷)';
+                    statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400';
+                    meterCurrentState.textContent = Math.abs(holeLeakRate) > 0.015
+                        ? '空氣由側孔進出，兩氣球皆不脹縮'
+                        : '單一腔室漏氣無負壓，兩肺同時扁塌';
+                    meterCurrentState.className = 'font-bold text-amber-300';
+
+                    edgeBadgeAirflow.textContent = '🚫 氣管：幾乎無氣流進入';
+                    edgeBadgeAirflow.className = 'absolute left-3 top-16 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-slate-400 border-slate-600';
+                    updateTeacherNote('pneumo');
+                } else {
+                    // 正常密閉呼吸 或 人體單側氣胸(左肺仍正常呼吸)
+                    const absLeft = Math.abs(leftFlow);
+                    if (leftFlow < -0.014) {
+                        // 吸氣相位
+                        meterIntPressure.className = 'text-sm font-mono font-extrabold text-emerald-400 mt-0.5';
+                        barPressureNeg.style.width = `${Math.min(50, absLeft * 165)}%`;
+                        barPressurePos.style.width = '0%';
+                        hudCompareSign.textContent = '>';
+                        hudCompareSign.className = 'mx-1 text-emerald-400 font-black';
+
+                        statusPill.textContent = isPneumothorax
+                            ? '⚠️ 右側氣胸 (左肺正常吸氣)'
+                            : (isHiccuping ? '💥 橫膈痙攣打嗝!' : '🌬️ 吸氣中 (負壓)');
+                        statusPill.className = isPneumothorax
+                            ? 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400'
+                            : 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400';
+
+                        meterCurrentState.textContent = activeMode === 'human'
+                            ? (isPneumothorax ? '左肺擴張吸氣；右胸漏氣右肺塌陷' : '肋骨上舉外擴＋橫膈下降 ➔ 吸氣')
+                            : '橫膈下拉 ➔ 體積變大內壓降 ➔ 吸氣';
+                        meterCurrentState.className = 'font-bold text-emerald-300';
+
+                        edgeBadgeAirflow.textContent = isPneumothorax
+                            ? '⬇️ 氣管：新鮮空氣僅流入左肺'
+                            : (isHiccuping ? '⬇️ 氣管：痙攣急速吸氣！' : '⬇️ 氣管氣流：新鮮空氣流入肺部');
+                        edgeBadgeAirflow.className = 'absolute left-3 top-16 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-emerald-950/90 text-emerald-300 border-emerald-400/70';
+
+                        if (!isHiccuping) updateTeacherNote('inhale');
+                    } else if (leftFlow > 0.014) {
+                        // 吐氣相位
+                        meterIntPressure.className = 'text-sm font-mono font-extrabold text-sky-400 mt-0.5';
+                        barPressurePos.style.width = `${Math.min(50, absLeft * 165)}%`;
+                        barPressureNeg.style.width = '0%';
+                        hudCompareSign.textContent = '<';
+                        hudCompareSign.className = 'mx-1 text-sky-400 font-black';
+
+                        statusPill.textContent = isPneumothorax ? '⚠️ 右側氣胸 (左肺正常吐氣)' : '☁️ 吐氣中 (正壓)';
+                        statusPill.className = isPneumothorax
+                            ? 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400'
+                            : 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400';
+
+                        meterCurrentState.textContent = activeMode === 'human'
+                            ? (isPneumothorax ? '左肺縮小排氣；右肺持續扁塌' : '肋骨下降內縮＋橫膈上升 ➔ 吐氣')
+                            : '橫膈上推 ➔ 體積縮小內壓升 ➔ 吐氣';
+                        meterCurrentState.className = 'font-bold text-sky-300';
+
+                        edgeBadgeAirflow.textContent = isPneumothorax
+                            ? '⬆️ 氣管：左肺廢氣排出'
+                            : '⬆️ 氣管氣流：肺內廢氣排出體外';
+                        edgeBadgeAirflow.className = 'absolute left-3 top-16 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-sky-950/90 text-sky-300 border-sky-400/70';
+
+                        if (!isHiccuping) updateTeacherNote('exhale');
+                    } else {
+                        // 壓力平衡靜止相位
+                        meterIntPressure.className = 'text-sm font-mono font-extrabold text-slate-200 mt-0.5';
+                        barPressureNeg.style.width = '0%';
+                        barPressurePos.style.width = '0%';
+                        hudCompareSign.textContent = '=';
+                        hudCompareSign.className = 'mx-1 text-slate-400 font-black';
+
+                        statusPill.textContent = isPneumothorax ? '⚠️ 右側單側氣胸' : '⚖️ 壓力平衡';
+                        statusPill.className = isPneumothorax
+                            ? 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400'
+                            : 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-600';
+
+                        meterCurrentState.textContent = isPneumothorax
+                            ? '右肺塌陷；左側縱膈分隔保持正常'
+                            : '內外壓相等 (760 mmHg)，無氣流';
+                        meterCurrentState.className = isPneumothorax ? 'font-bold text-amber-300' : 'font-bold text-slate-200';
+
+                        edgeBadgeAirflow.textContent = '⚖️ 氣管氣流：內外壓平衡無氣流';
+                        edgeBadgeAirflow.className = 'absolute left-3 top-16 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-slate-300 border-slate-700';
+
+                        if (!isHiccuping) updateTeacherNote('idle');
+                    }
+                }
+
+                // 7. 更新人體模式專屬「肋骨與橫膈」邊緣動態指標卡
+                if (activeMode === 'human') {
+                    if (refFlow < -0.014 || dispVelocity < -0.08) {
+                        edgeBadgeRibs.innerHTML = '🦴 肋骨：上舉且向外擴張 ↗️<br><span class="text-[11px] font-semibold text-emerald-300">肋間肌：收縮發力中（胸骨前抬）</span>';
+                        edgeBadgeRibs.className = 'absolute left-3 bottom-24 px-3 py-2 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-emerald-950/90 text-emerald-200 border-emerald-400/70 transition-all duration-200';
+
+                        edgeBadgeDiaphragm.innerHTML = '🥩 橫膈膜：收縮下降變平 ⬇️';
+                        edgeBadgeDiaphragm.className = 'absolute left-3 bottom-11 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-emerald-950/90 text-emerald-200 border-emerald-400/70 transition-all duration-200';
+                    } else if (refFlow > 0.014 || dispVelocity > 0.08) {
+                        edgeBadgeRibs.innerHTML = '🦴 肋骨：下降且向內收縮 ↙️<br><span class="text-[11px] font-semibold text-sky-300">肋間肌：舒張放鬆（胸骨回落）</span>';
+                        edgeBadgeRibs.className = 'absolute left-3 bottom-24 px-3 py-2 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-sky-950/90 text-sky-200 border-sky-400/70 transition-all duration-200';
+
+                        edgeBadgeDiaphragm.innerHTML = '🥩 橫膈膜：舒張上升拱起 ⬆️';
+                        edgeBadgeDiaphragm.className = 'absolute left-3 bottom-11 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-sky-950/90 text-sky-200 border-sky-400/70 transition-all duration-200';
+                    } else {
+                        const pctNow = dispToPercent(currentDisplacement);
+                        edgeBadgeRibs.innerHTML = `🦴 肋骨位置：維持於 ${pctNow}% 擴張度<br><span class="text-[11px] font-semibold text-slate-300">肋間肌：靜止維持</span>`;
+                        edgeBadgeRibs.className = 'absolute left-3 bottom-24 px-3 py-2 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-amber-200 border-slate-700 transition-all duration-200';
+
+                        edgeBadgeDiaphragm.innerHTML = pctNow > 60 ? '🥩 橫膈膜：維持下降平坦態' : '🥩 橫膈膜：維持圓頂拱起態';
+                        edgeBadgeDiaphragm.className = 'absolute left-3 bottom-11 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg border backdrop-blur-md bg-slate-900/90 text-rose-200 border-slate-700 transition-all duration-200';
+                    }
+                }
+
+                // 8. 更新右側邊緣氣胸狀態卡
+                if (isPneumothorax && showInd) {
+                    edgeBadgePneumo.style.opacity = '1';
+                    if (activeMode === 'jar') {
+                        edgePneumoTitle.textContent = '⚠️ 鐘罩側壁破洞漏氣';
+                        edgePneumoDesc.textContent = holeLeakRate < -0.015
+                            ? '⬅️ 空氣直接由破洞灌入鐘罩，左右兩顆氣球皆無法充氣！'
+                            : (holeLeakRate > 0.015 ? '➡️ 空氣直接由破洞擠出外界' : '單一鐘罩內外連通無負壓，兩肺同時扁塌');
+                    } else {
+                        edgePneumoTitle.textContent = '⚠️ 右胸壁破口 (單側氣胸)';
+                        edgePneumoDesc.textContent = holeLeakRate < -0.015
+                            ? '⬅️ 右胸破口灌氣使右肺塌陷；但左肺受縱膈分隔保護仍正常吸氣！'
+                            : '右肺萎縮扁塌；左側獨立胸膜腔照常運作呼吸！';
+                    }
+                } else {
+                    edgeBadgePneumo.style.opacity = '0';
+                }
+
+                orbitControls.update();
+                renderer.render(scene, camera);
             }
 
-            handleGroup.position.y = jarBottomY + currentDisplacement;
-
-            const positions = diaphragmGeo.attributes.position;
-            const v3 = new THREE.Vector3();
-            for (let i = 0; i < positions.count; i++) {
-                v3.fromBufferAttribute(positions, i);
-                const dist = Math.sqrt(v3.x * v3.x + v3.y * v3.y);
-                const normalizedDist = dist / (jarRadius - 0.05);
-                const weight = Math.cos(normalizedDist * Math.PI / 2); 
-                v3.z = currentDisplacement * weight; 
-                positions.setZ(i, v3.z);
-            }
-            positions.needsUpdate = true;
-            diaphragmGeo.computeVertexNormals();
-
-            const breathAlpha = (currentDisplacement - maxDownDisp) / (maxUpDisp - maxDownDisp);
-            const scale = 1.3 - (breathAlpha * 0.7);
-            leftBalloon.scale.set(scale, scale, scale); 
-            rightBalloon.scale.set(scale, scale, scale);
-
-            renderer.render(scene, camera);
-        }
-
-        animate();
-
+            animate();
+        };
     </script>
 </body>
 </html>
