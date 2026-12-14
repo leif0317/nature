@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人體恆定生理實驗觀察儀｜小粘製作｜國中生物高視覺化互動實驗室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* 自訂滑桿樣式 */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #2563eb;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* 動畫特效：肌肉顫抖 */
+    @keyframes shiver {
+      0%, 100% { transform: translateX(0px); }
+      25% { transform: translateX(-3px) translateY(1px); }
+      50% { transform: translateX(3px) translateY(-1px); }
+      75% { transform: translateX(-2px); }
+    }
+    .shiver-active {
+      animation: shiver 0.13s infinite;
+    }
+
+    /* 動畫特效：汗珠冒出蒸發 */
+    @keyframes sweatRise {
+      0% { transform: translateY(0px) scale(0.6); opacity: 0; }
+      30% { opacity: 0.95; }
+      100% { transform: translateY(-32px) scale(1.15); opacity: 0; }
+    }
+    .sweat-drop {
+      animation: sweatRise 1.5s infinite ease-out;
+    }
+    .sweat-drop-delay1 { animation-delay: 0.5s; }
+    .sweat-drop-delay2 { animation-delay: 1.0s; }
+
+    /* 動畫特效：熱輻射光束向下移動 */
+    @keyframes sunRayFlow {
+      0% { stroke-dashoffset: 36; opacity: 0.55; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.55; }
+    }
+    .sun-ray-beam {
+      stroke-dasharray: 10 8;
+      animation: sunRayFlow 1.1s linear infinite;
+    }
+
+    /* 動畫特效：水池清涼氣泡上升 */
+    @keyframes bubbleUp {
+      0% { transform: translateY(0px) scale(0.7); opacity: 0; }
+      30% { opacity: 0.85; }
+      100% { transform: translateY(-36px) scale(1.15); opacity: 0; }
+    }
+    .pond-bubble {
+      animation: bubbleUp 2s infinite ease-out;
+    }
+    .pond-bubble-d1 { animation-delay: 0.7s; }
+    .pond-bubble-d2 { animation-delay: 1.3s; }
+
+    /* 動畫特效：中樞神經脈衝閃爍 */
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 3px rgba(239,68,68,0.4)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 12px rgba(239,68,68,0.95)); transform: scale(1.06); }
+    }
+    .brain-alert {
+      animation: pulseGlow 0.85s infinite ease-in-out;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* 血液流動虛線動畫 */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -40; }
+    }
+    .flow-line {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.1s linear infinite;
+    }
+
+    /* 分頁按鈕過渡 */
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -3px rgba(37, 99, 235, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* 專屬署名立體光澤徽章動畫 */
+    @keyframes badgeShine {
+      0%, 100% { box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6); }
+      50% { box-shadow: 0 6px 20px rgba(234, 88, 12, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.9); }
+    }
+    .author-badge {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #ea580c 100%);
+      animation: badgeShine 2.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部標題與四大主題導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-md shrink-0">
+          🔬
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-800">人體恆定生理實驗觀察儀</h1>
+            <span class="author-badge text-slate-950 font-black text-sm sm:text-base px-3.5 py-1 rounded-full border-2 border-amber-200 tracking-wide flex items-center gap-1.5 shadow-md">
+              <span>✨</span>
+              <span>小粘製作</span>
+            </span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">國中生物七年級</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">調整環境與生理事件，直觀追蹤「激素注入、分子轉換、器官反應」與「即時數據曲線」</p>
+        </div>
+      </div>
+
+      <!-- 4 個主題切換 Tabs -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="恆定主題切換">
+        <button onclick="switchTab('temp')" id="tab-btn-temp" class="tab-btn active px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>🌡️</span> <span>體溫恆定</span>
+        </button>
+        <button onclick="switchTab('sugar')" id="tab-btn-sugar" class="tab-btn px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>🍬</span> <span>血糖恆定</span>
+        </button>
+        <button onclick="switchTab('breath')" id="tab-btn-breath" class="tab-btn px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>🫁</span> <span>呼吸與氣體</span>
+        </button>
+        <button onclick="switchTab('water')" id="tab-btn-water" class="tab-btn px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>💧</span> <span>水分與排泄</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主實驗觀察區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-5">
+
+    <!-- ========================================================== -->
+    <!-- 分頁 1：🌡️ 體溫恆定（內溫動物 vs. 烏龜外溫行為）            -->
+    <!-- ========================================================== -->
+    <section id="panel-temp" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 左側：環境與物種控制區 -->
+        <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 class="font-extrabold text-slate-800 flex items-center gap-1.5">🎛️ 實驗條件控制</h2>
+              <span class="text-xs font-semibold text-slate-400">操作變因</span>
+            </div>
+
+            <!-- 物種切換按鈕 -->
+            <div>
+              <label class="text-xs font-bold text-slate-500 block mb-2">1. 選擇觀察生物類型</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-species-human" onclick="setSpecies('human')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-blue-600 bg-blue-50 text-blue-700 flex flex-col items-center gap-0.5 transition">
+                  <span class="text-2xl">🧑</span>
+                  <span>人類</span>
+                  <span class="text-[11px] font-medium opacity-80">內溫動物</span>
+                </button>
+                <button id="btn-species-turtle" onclick="setSpecies('turtle')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex flex-col items-center gap-0.5 transition">
+                  <span class="text-2xl">🐢</span>
+                  <span>烏龜</span>
+                  <span class="text-[11px] font-medium opacity-80">外溫動物</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 環境溫度滑桿 -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div class="flex justify-between items-baseline mb-2">
+                <label for="env-temp-slider" class="text-xs font-bold text-slate-600">2. 環境溫度滑桿</label>
+                <span id="env-temp-badge" class="text-lg font-black text-emerald-600">25°C 舒適</span>
+              </div>
+              <input id="env-temp-slider" type="range" min="5" max="38" value="25" oninput="updateTemperatureLab()"
+                style="background: linear-gradient(90deg, #38bdf8 0%, #4ade80 55%, #f97316 80%, #ef4444 100%);">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-400 mt-1.5">
+                <span>❄️ 5°C 寒流</span>
+                <span>🌿 25°C</span>
+                <span>🔥 38°C 酷暑</span>
+              </div>
+
+              <!-- 快捷情境按鈕 -->
+              <div class="grid grid-cols-3 gap-1.5 mt-3">
+                <button onclick="setQuickTemp(8)" class="py-1.5 px-2 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs transition">❄️ 寒流 8°C</button>
+                <button onclick="setQuickTemp(25)" class="py-1.5 px-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-xs transition">🌿 舒適 25°C</button>
+                <button onclick="setQuickTemp(36)" class="py-1.5 px-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">☀️ 酷暑 36°C</button>
+              </div>
+            </div>
+
+            <!-- 生理反應即時摘要清單 -->
+            <div id="temp-reaction-box" class="rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 text-xs space-y-1.5"></div>
+          </div>
+
+          <div class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            💡 切換至「🐢 烏龜」並調整溫度，觀察外溫動物如何靠<strong>「天冷爬上岸曬太陽、天熱躲進水裡」</strong>調節體溫！
+          </div>
+        </div>
+
+        <!-- 中央：人類皮膚肌肉剖面 vs 烏龜水陸生態場景 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>🔍 動態生理透視窗</span>
+              <span id="temp-view-subtitle" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">人類皮膚剖面與骨骼肌</span>
+            </h2>
+            <span id="body-temp-pill" class="text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              人類體溫：37.0°C
+            </span>
+          </div>
+
+          <!-- 人類皮膚剖面高視覺化 SVG -->
+          <div id="human-skin-svg-wrap" class="flex-1 flex items-center justify-center bg-slate-900 rounded-xl overflow-hidden relative min-h-[350px]">
+            <svg viewBox="0 0 450 345" class="w-full h-full max-h-[380px]">
+              <!-- 背景空氣環境 -->
+              <rect id="skin-env-bg" x="0" y="0" width="450" height="86" fill="#e0f2fe" />
+              <text id="skin-env-label" x="14" y="26" font-size="13" font-weight="bold" fill="#0369a1">目前外界環境：25°C（舒適室溫）</text>
+
+              <!-- 腦幹體溫調節中樞 -->
+              <g transform="translate(290, 10)">
+                <rect x="0" y="0" width="148" height="50" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                <circle id="temp-brain-dot" cx="20" cy="25" r="9" fill="#10b981"/>
+                <text x="36" y="21" font-size="11" font-weight="bold" fill="#f8fafc">腦幹 體溫中樞</text>
+                <text id="temp-brain-cmd" x="36" y="38" font-size="10" fill="#94a3b8">產熱 ＝ 散熱 平衡</text>
+              </g>
+
+              <!-- 毛髮與豎毛肌 (天冷時直立收縮，平時斜放) -->
+              <g id="hair-follicle-group">
+                <!-- 毛囊根部固定於 (68, 152) -->
+                <line id="skin-hair-shaft" x1="68" y1="152" x2="48" y2="48" stroke="#451a03" stroke-width="3.5" stroke-linecap="round" style="transition: all 0.4s ease;"/>
+                <!-- 豎毛肌 -->
+                <line id="arrector-pili" x1="68" y1="146" x2="96" y2="105" stroke="#e11d48" stroke-width="4" stroke-linecap="round" style="transition: all 0.4s ease;"/>
+                <text id="pili-label" x="12" y="76" font-size="10" font-weight="bold" fill="#475569">毛髮平順</text>
+              </g>
+
+              <!-- 空氣表面的汗珠蒸發動畫群組 -->
+              <g id="sweat-drops-group" opacity="0">
+                <path class="sweat-drop" d="M155 82 C155 82 162 92 162 96 A7 7 0 1 1 148 96 C148 92 155 82 155 82 Z" fill="#38bdf8"/>
+                <path class="sweat-drop sweat-drop-delay1" d="M220 80 C220 80 226 89 226 93 A6 6 0 1 1 214 93 C214 89 220 80 220 80 Z" fill="#0ea5e9"/>
+                <path class="sweat-drop sweat-drop-delay2" d="M185 78 C185 78 191 87 191 91 A6 6 0 1 1 179 91 C179 87 185 78 185 78 Z" fill="#38bdf8"/>
+                <text x="125" y="54" font-size="11.5" font-weight="bold" fill="#0284c7">💦 汗液蒸發帶走大量體熱</text>
+              </g>
+
+              <!-- 表皮層 -->
+              <rect id="skin-epidermis" x="0" y="86" width="450" height="34" fill="#fbd3b6" style="transition: fill 0.35s ease;" />
+              <text x="14" y="107" font-size="12" font-weight="bold" fill="#7c2d12">表皮層</text>
+              <text id="skin-flush-text" x="315" y="107" font-size="11" font-weight="bold" fill="#be123c" opacity="0">🔥 血流量大・皮膚泛紅散熱</text>
+
+              <!-- 真皮層 -->
+              <rect id="skin-dermis" x="0" y="120" width="450" height="136" fill="#fde4cf" />
+              <text x="14" y="140" font-size="12" font-weight="bold" fill="#9a3412">真皮層</text>
+              <text x="76" y="138" font-size="10" font-weight="bold" fill="#be123c">豎毛肌</text>
+
+              <!-- 固定深度基準虛線 -->
+              <line x1="12" y1="192" x2="438" y2="192" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 4" />
+              <rect x="234" y="145" width="202" height="24" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+              <text x="242" y="161" font-size="10.5" font-weight="bold" fill="#b45309">📌 基準線：微血管深度固定不上下移動</text>
+
+              <!-- 汗腺構造 -->
+              <g id="sweat-gland">
+                <path id="sweat-duct" d="M155 86 L155 170 C155 186 138 190 138 205 C138 220 168 222 168 206 C168 192 148 194 152 212 C155 225 175 218 170 202"
+                      fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round"/>
+                <text x="102" y="236" font-size="11.5" font-weight="bold" fill="#0369a1">汗腺</text>
+              </g>
+
+              <!-- 皮膚微血管網 (固定中心線 Y=192) -->
+              <g id="capillary-group">
+                <path id="capillary-vessel"
+                      d="M 0 192 Q 75 178, 150 192 T 300 192 T 450 192"
+                      fill="none" stroke="#ef4444" stroke-width="12" stroke-linecap="round"
+                      style="transition: stroke-width 0.35s ease, stroke 0.35s ease;" />
+                <!-- 動態紅血球粒子容器 (由 JS 即時推進，高溫多且快、低溫少且慢) -->
+                <g id="skin-rbc-particles"></g>
+                <rect x="238" y="216" width="198" height="25" rx="6" fill="#ffffff" fill-opacity="0.92"/>
+                <text id="capillary-status-label" x="246" y="233" font-size="11" font-weight="bold" fill="#b91c1c">微血管管徑：適中（正常血流量）</text>
+              </g>
+
+              <!-- 底層：骨骼肌層與熱能波 -->
+              <g id="muscle-layer-group">
+                <rect x="0" y="256" width="450" height="89" fill="#be123c" />
+                <path d="M15 276 Q 110 266, 225 276 T 435 276" stroke="#fb7185" stroke-width="3" fill="none" opacity="0.6"/>
+                <path d="M15 298 Q 110 308, 225 298 T 435 298" stroke="#fb7185" stroke-width="3" fill="none" opacity="0.6"/>
+                <path d="M15 322 Q 110 312, 225 322 T 435 322" stroke="#fb7185" stroke-width="3" fill="none" opacity="0.6"/>
+                <text x="14" y="282" font-size="13" font-weight="bold" fill="#ffffff">底層骨骼肌</text>
+
+                <!-- 顫抖產熱金色熱能波 (低溫時顯示) -->
+                <g id="muscle-heat-waves" opacity="0">
+                  <path d="M295 272 Q305 258 315 272 T335 272" stroke="#fde047" stroke-width="3" fill="none"/>
+                  <path d="M355 278 Q365 264 375 278 T395 278" stroke="#fde047" stroke-width="3" fill="none"/>
+                  <text x="292" y="298" font-size="11.5" font-weight="bold" fill="#fef08a">🔥 肌肉顫抖產生熱能 ↑↑</text>
+                </g>
+
+                <rect x="14" y="294" width="252" height="28" rx="6" fill="#881337" />
+                <text id="muscle-status-label" x="24" y="312" font-size="11.5" font-weight="bold" fill="#ffe4e6">狀態：放鬆平穩（基礎代謝產熱）</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 🐢 烏龜（外溫動物）戶外水陸生態場景 SVG (預設隱藏) -->
+          <div id="turtle-svg-wrap" class="hidden flex-1 flex items-center justify-center bg-slate-900 rounded-xl overflow-hidden relative min-h-[350px]">
+            <svg viewBox="0 0 450 345" class="w-full h-full max-h-[380px]">
+              <!-- 天空背景 -->
+              <rect id="turtle-sky-bg" x="0" y="0" width="450" height="215" fill="#bae6fd" style="transition: fill 0.5s ease;" />
+
+              <!-- 左上資訊標題 -->
+              <rect x="12" y="12" width="275" height="50" rx="10" fill="#0f172a" fill-opacity="0.78"/>
+              <text id="turtle-env-title" x="24" y="32" font-size="13" font-weight="bold" fill="#f8fafc">🐢 烏龜水陸棲地：25°C（舒適）</text>
+              <text x="24" y="50" font-size="10.5" fill="#cbd5e1">外溫動物缺乏體溫調節中樞，靠「行為與環境」調節</text>
+
+              <!-- 太陽與金色熱輻射光束 -->
+              <g id="turtle-sun-group">
+                <circle id="turtle-sun-core" cx="115" cy="86" r="25" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+                <!-- 天冷曬太陽時的金色熱輻射箭頭群 (指向岸上岩石 X=120, Y=175) -->
+                <g id="turtle-sun-rays" opacity="0">
+                  <line x1="100" y1="115" x2="108" y2="162" stroke="#f59e0b" stroke-width="3.5" class="sun-ray-beam"/>
+                  <line x1="118" y1="116" x2="124" y2="164" stroke="#f59e0b" stroke-width="3.5" class="sun-ray-beam"/>
+                  <line x1="136" y1="114" x2="140" y2="162" stroke="#f59e0b" stroke-width="3.5" class="sun-ray-beam"/>
+                  <rect x="148" y="114" width="136" height="24" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+                  <text x="155" y="130" font-size="11" font-weight="bold" fill="#b45309">☀️ 吸收太陽熱輻射取暖</text>
+                </g>
+              </g>
+
+              <!-- 極冷寒風雪花標示 (< 11°C 時顯示) -->
+              <g id="turtle-cold-wind" opacity="0">
+                <text x="325" y="88" font-size="24">❄️ 🌬️</text>
+                <text x="300" y="112" font-size="11" font-weight="bold" fill="#0369a1">寒流低溫・代謝極慢</text>
+              </g>
+
+              <!-- 左側：岸上曬太陽岩石區 -->
+              <path d="M 0 215 L 28 176 Q 115 164 195 192 L 228 215 L 228 285 L 0 285 Z" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+              <path d="M 45 182 Q 115 174 175 192" stroke="#cbd5e1" stroke-width="3" fill="none"/>
+              <text x="36" y="242" font-size="12" font-weight="bold" fill="#334155">🪨 岸上岩石曬太陽區</text>
+
+              <!-- 右側：清涼水池區 -->
+              <rect x="215" y="205" width="235" height="80" fill="#0284c7" />
+              <path d="M 215 205 Q 275 198 335 205 T 450 205" stroke="#7dd3fc" stroke-width="3.5" fill="none"/>
+              <text x="295" y="226" font-size="12" font-weight="bold" fill="#e0f2fe">💧 清涼水池避暑區</text>
+
+              <!-- 🐢 烏龜精緻角色 SVG (透過 transform 平滑爬行於岸上與水池之間) -->
+              <g id="turtle-actor" transform="translate(195, 185)" style="transition: transform 0.75s cubic-bezier(0.34, 1.25, 0.64, 1);">
+                <!-- 四肢與尾巴 (極冷縮殼時隱藏) -->
+                <g id="turtle-limbs" style="transition: opacity 0.3s ease;">
+                  <!-- 尾巴 -->
+                  <polygon points="-32,12 -44,10 -32,6" fill="#15803d"/>
+                  <!-- 後腳与前腳 -->
+                  <ellipse cx="-20" cy="18" rx="8" ry="5.5" fill="#16a34a"/>
+                  <ellipse cx="18" cy="18" rx="8" ry="5.5" fill="#16a34a"/>
+                  <!-- 伸出的頭部與眼睛 -->
+                  <g id="turtle-head">
+                    <ellipse cx="36" cy="4" rx="12" ry="8.5" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+                    <circle cx="40" cy="2" r="2.5" fill="#0f172a"/>
+                    <circle cx="41" cy="1.2" r="0.9" fill="#ffffff"/>
+                  </g>
+                </g>
+                <!-- 圓弧龜殼與六角格紋 -->
+                <path d="M -32 13 C -32 -18, 28 -18, 28 13 Z" fill="#15803d" stroke="#14532d" stroke-width="2.5"/>
+                <path d="M -18 12 L -10 -4 L 8 -4 L 16 12 Z" fill="#166534" stroke="#86efac" stroke-width="1.2"/>
+                <line x1="-10" y1="-4" x2="-16" y2="-11" stroke="#86efac" stroke-width="1.2"/>
+                <line x1="8" y1="-4" x2="14" y2="-11" stroke="#86efac" stroke-width="1.2"/>
+                <ellipse cx="-2" cy="13" rx="33" ry="4" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                <!-- 頭頂狀態小標籤 -->
+                <text id="turtle-overhead-tag" x="-26" y="-22" font-size="12" font-weight="bold" fill="#0f172a">🌿 悠閒活動</text>
+              </g>
+
+              <!-- 半透明水池前景波浪與清涼氣泡 (覆蓋在潛水烏龜上方，營造泡在水裡視覺) -->
+              <rect id="pond-water-overlay" x="215" y="210" width="235" height="75" fill="#0ea5e9" fill-opacity="0.38" pointer-events="none"/>
+              <g id="pond-cool-bubbles" opacity="0" pointer-events="none">
+                <circle cx="315" cy="256" r="5" fill="#e0f2fe" class="pond-bubble"/>
+                <circle cx="348" cy="262" r="6.5" fill="#bae6fd" class="pond-bubble pond-bubble-d1"/>
+                <circle cx="375" cy="254" r="4.5" fill="#e0f2fe" class="pond-bubble pond-bubble-d2"/>
+                <rect x="255" y="160" width="175" height="25" rx="7" fill="#0369a1"/>
+                <text x="265" y="177" font-size="11" font-weight="bold" fill="#e0f2fe">💧 躲進水池降溫，避免過熱！</text>
+              </g>
+
+              <!-- 底部解說狀態列 -->
+              <rect x="0" y="285" width="450" height="60" fill="#0f172a"/>
+              <text id="turtle-behavior-text" x="18" y="309" font-size="12.5" font-weight="bold" fill="#4ade80">🐢 烏龜狀態：水岸邊悠閒活動，體溫約 25.5°C</text>
+              <text id="turtle-sub-text" x="18" y="329" font-size="11" fill="#94a3b8">外溫動物天冷時會爬上岸曬太陽吸熱；天熱時則躲進水池或陰涼處避暑。</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 右側：即時折線圖與產熱/散熱平衡表 -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-extrabold text-slate-800">📈 環境溫度 vs. 體溫對照圖</h2>
+              <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">會考必考圖表</span>
+            </div>
+
+            <!-- SVG 對照折線圖 -->
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <svg viewBox="0 0 320 210" class="w-full h-auto">
+                <line x1="42" y1="25" x2="300" y2="25" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="42" y1="65" x2="300" y2="65" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="42" y1="105" x2="300" y2="105" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="42" y1="145" x2="300" y2="145" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="42" y1="15" x2="42" y2="175" stroke="#475569" stroke-width="2"/>
+                <line x1="42" y1="175" x2="305" y2="175" stroke="#475569" stroke-width="2"/>
+
+                <text x="14" y="178" font-size="10" fill="#64748b">0°</text>
+                <text x="10" y="128" font-size="10" fill="#64748b">15°</text>
+                <text x="10" y="78" font-size="10" fill="#64748b">30°</text>
+                <text x="10" y="54" font-size="10" font-weight="bold" fill="#2563eb">37°</text>
+                <text x="10" y="28" font-size="10" fill="#64748b">45°</text>
+                <text x="8" y="12" font-size="10" font-weight="bold" fill="#334155">體溫(°C)</text>
+
+                <text x="38" y="191" font-size="10" fill="#64748b">0</text>
+                <text x="100" y="191" font-size="10" fill="#64748b">10</text>
+                <text x="164" y="191" font-size="10" fill="#64748b">20</text>
+                <text x="228" y="191" font-size="10" fill="#64748b">30</text>
+                <text x="290" y="191" font-size="10" fill="#64748b">40</text>
+                <text x="130" y="206" font-size="10.5" font-weight="bold" fill="#334155">環境溫度 (°C)</text>
+
+                <!-- 外溫動物斜線 (烏龜) -->
+                <line x1="74" y1="153" x2="285" y2="54" stroke="#16a34a" stroke-width="2.8" stroke-dasharray="5 3"/>
+                <text x="196" y="122" font-size="10.5" font-weight="bold" fill="#15803d">外溫動物 (烏龜🐢)</text>
+
+                <!-- 內溫動物水平線 (人類 ~37°C) -->
+                <line x1="74" y1="52" x2="285" y2="51" stroke="#2563eb" stroke-width="3.2"/>
+                <text x="80" y="43" font-size="10.5" font-weight="bold" fill="#1d4ed8">內溫動物 (人類🧑 ~37°C)</text>
+
+                <!-- 動態對照點 -->
+                <line id="chart-temp-vline" x1="202" y1="20" x2="202" y2="175" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle id="chart-human-dot" cx="202" cy="52" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                <circle id="chart-turtle-dot" cx="202" cy="90" r="6" fill="#16a34a" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 產熱與散熱動態平衡量表 -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-extrabold text-slate-700">⚖️ 產熱 vs. 散熱狀態</span>
+              <span id="heat-balance-tag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">動態平衡中</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-orange-600">🔥 產熱 / 吸熱強度</span>
+                <span id="heat-prod-val" class="text-orange-600">50%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="heat-prod-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-600 rounded-full transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-sky-600">💨 散熱 / 降溫強度</span>
+                <span id="heat-loss-val" class="text-sky-600">50%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="heat-loss-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 rounded-full transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部迷思破解卡 -->
+      <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">🔍 觀察小任務 & 會考迷思破解</span>
+          <span class="text-xs font-bold text-amber-900">天冷時微血管會往皮膚深處移動嗎？烏龜為何要爬上岸曬太陽？</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          1️⃣ <strong>人類（內溫動物）</strong>：微血管在真皮層的<strong>深度固定不變</strong>！寒冷時是微血管<strong>「管徑收縮變細」</strong>減少表面血流散熱，並靠肌肉顫抖產熱。<br>
+          2️⃣ <strong>烏龜（外溫動物，爬蟲類）</strong>：缺乏腦幹體溫調節中樞，因此<strong>天冷時會爬到岸上曬太陽吸收熱量，天熱時則躲進水池或陰涼處降溫</strong>！
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ========================================================== -->
+    <!-- 分頁 2：🍬 血糖恆定（高視覺化激素注入、細胞開門與肝糖珠鍊）  -->
+    <!-- ========================================================== -->
+    <section id="panel-sugar" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 左側：事件按鈕與糖尿病模擬開關 -->
+        <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 class="font-extrabold text-slate-800">🍽️ 觸發日常生理事件</h2>
+              <span class="text-xs font-semibold text-slate-400">5 大情境模擬</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <button onclick="triggerSugarEvent('meal')" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 font-bold text-xs sm:text-sm flex items-center justify-between transition shadow-sm">
+                <span class="flex items-center gap-2"><span class="text-lg">🍚</span> 吃一碗白飯（血糖升）</span>
+                <span class="text-[11px] bg-sky-200 text-sky-900 px-2 py-0.5 rounded font-extrabold">噴射胰島素</span>
+              </button>
+
+              <button onclick="triggerSugarEvent('boba')" class="w-full py-2 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-950 font-bold text-xs sm:text-sm flex items-center justify-between transition shadow-sm">
+                <span class="flex items-center gap-2"><span class="text-lg">🧋</span> 喝全糖珍奶（暴增）</span>
+                <span class="text-[11px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-extrabold">大量存肝糖</span>
+              </button>
+
+              <button onclick="triggerSugarEvent('hunger')" class="w-full py-2 px-3 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-950 font-bold text-xs sm:text-sm flex items-center justify-between transition shadow-sm">
+                <span class="flex items-center gap-2"><span class="text-lg">🍽️</span> 飢餓（長時間未進食）</span>
+                <span class="text-[11px] bg-orange-200 text-orange-900 px-2 py-0.5 rounded font-extrabold">注入升糖素</span>
+              </button>
+
+              <button onclick="triggerSugarEvent('jog')" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-950 font-bold text-xs sm:text-sm flex items-center justify-between transition shadow-sm">
+                <span class="flex items-center gap-2"><span class="text-lg">🏃</span> 運動（慢跑 30 分鐘）</span>
+                <span class="text-[11px] bg-rose-200 text-rose-900 px-2 py-0.5 rounded font-extrabold">分泌腎上腺素</span>
+              </button>
+
+              <button onclick="triggerSugarEvent('dog')" class="w-full py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-950 font-bold text-xs sm:text-sm flex items-center justify-between transition shadow-sm">
+                <span class="flex items-center gap-2"><span class="text-lg">🐕</span> 遇到惡犬驚嚇（危機）</span>
+                <span class="text-[11px] bg-rose-300 text-rose-950 px-2 py-0.5 rounded font-extrabold">爆發腎上腺素</span>
+              </button>
+
+              <button onclick="triggerSugarEvent('reset')" class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                <span>🔄</span> 恢復空腹正常基準 (90 mg/dL)
+              </button>
+            </div>
+
+            <!-- 糖尿病病理模擬開關 -->
+            <div class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="diabetes-toggle" class="text-xs font-extrabold text-rose-900 flex items-center gap-1 cursor-pointer">
+                  <span>⚠️ 模擬胰島素分泌不足（糖尿病）</span>
+                </label>
+                <input id="diabetes-toggle" type="checkbox" onchange="toggleDiabetesMode()" class="w-4 h-4 accent-rose-600 cursor-pointer">
+              </div>
+              <p class="text-[11px] text-rose-700 leading-snug">
+                開啟後點擊「喝全糖珍奶」：因缺乏藍色胰島素鑰匙，<strong>細胞通道門打不開</strong>，葡萄糖塞滿血管並出現尿糖警示！
+              </p>
+            </div>
+          </div>
+
+          <!-- 目前作用激素解說卡 -->
+          <div id="sugar-hormone-card" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs space-y-1">
+            <div class="font-extrabold text-blue-900">🧪 目前狀態：空腹動態平衡</div>
+            <p class="text-blue-800 leading-relaxed">點擊上方任一按鈕，直接觀看腺體噴射激素、打開細胞通道門與肝糖珠鍊合成／斷裂的過程！</p>
+          </div>
+        </div>
+
+        <!-- 中央：高視覺化 Canvas 粒子互動舞台 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="font-extrabold text-slate-800">🔬 激素注入、細胞開門與肝糖珠鍊舞台</h2>
+            <div class="flex items-center gap-2">
+              <span id="sugar-urine-alert" class="hidden text-xs font-black px-2.5 py-1 rounded-full bg-rose-600 text-white animate-bounce">
+                ⚠️ 出現尿糖（糖尿病）！
+              </span>
+              <span id="blood-sugar-badge" class="text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                血糖：90 mg/dL
+              </span>
+            </div>
+          </div>
+
+          <!-- 圖例說明列 -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 mb-2 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-100">
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-yellow-400 border border-yellow-200"></span> 葡萄糖</span>
+            <span class="flex items-center gap-1"><span class="text-sky-400">🔑</span> 胰島素(開門/存肝糖)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-400"></span> 升糖素(拆肝糖)</span>
+            <span class="flex items-center gap-1"><span class="text-rose-400">⚡</span> 腎上腺素(急拆肝糖)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-emerald-400 border border-white"></span> 肝糖珠鍊</span>
+          </div>
+
+          <!-- 主互動 Canvas (520x380 高解析邏輯座標) -->
+          <div class="flex-1 bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+            <canvas id="sugar-stage-canvas" width="520" height="380" class="w-full h-auto block"></canvas>
+          </div>
+        </div>
+
+        <!-- 右側：血糖與三種激素動態捲動曲線圖 -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-extrabold text-slate-800">📈 血糖與三大激素即時曲線</h2>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">正常 70~110</span>
+            </div>
+
+            <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+              <canvas id="sugar-chart-canvas" width="340" height="215" class="w-full h-auto block"></canvas>
+              <div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px] font-bold px-1">
+                <span class="flex items-center gap-1.5 text-yellow-300"><span class="w-3.5 h-1 bg-yellow-400 inline-block rounded"></span> 血糖濃度 (mg/dL)</span>
+                <span class="flex items-center gap-1.5 text-sky-300"><span class="w-3.5 h-1 bg-sky-400 inline-block rounded"></span> 胰島素 (降血糖)</span>
+                <span class="flex items-center gap-1.5 text-orange-300"><span class="w-3.5 h-1 bg-orange-400 inline-block rounded"></span> 升糖素 (升血糖)</span>
+                <span class="flex items-center gap-1.5 text-rose-300"><span class="w-3.5 h-1 bg-rose-500 inline-block rounded"></span> 腎上腺素 (急升血糖)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 三大激素機制對照卡 -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1.5">
+            <div class="font-extrabold text-slate-700">📋 課綱三大血糖激素重點區分</div>
+            <div class="space-y-1.5 text-[11px] text-slate-600 leading-relaxed">
+              <div>🔑 <strong class="text-sky-700">胰島素（降血糖）</strong>：<strong>進食後</strong>血糖上升時由胰臟（胰島）分泌 → <strong>打開細胞通道門</strong>供細胞利用，並促進葡萄糖在肝臟<strong>合成肝糖</strong>。</div>
+              <div>🟠 <strong class="text-orange-700">升糖素（飢餓升血糖）</strong>：<strong>飢餓</strong>血糖偏低時由胰臟（胰島）分泌 → 促使肝臟內的<strong>肝糖分解回葡萄糖</strong>釋入血液，使血糖回升至正常範圍。</div>
+              <div>⚡ <strong class="text-rose-700">腎上腺素（運動/緊急升血糖）</strong>：<strong>運動、緊張、驚嚇</strong>時由腎上腺分泌 → 促使<strong>心跳加快、血壓上升</strong>，並快速將<strong>肝糖分解為葡萄糖</strong>補充肌肉所需能量！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部迷思破解卡 -->
+      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-black">🔍 圖表判讀小任務</span>
+          <span class="text-xs font-bold text-blue-900">進食後「血糖曲線」與「胰島素曲線」誰先上升？肝糖存量如何變化？</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          點擊「🧋 喝全糖珍奶」觀察：消化吸收使<strong>黃色血糖曲線先飆高</strong>，接著才刺激胰臟噴射<strong>藍色胰島素曲線上升</strong>；隨著葡萄糖飛入細胞發電及飛入肝臟串成<strong>綠色肝糖珠鍊</strong>，血糖便平穩降回綠色安全區！
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ========================================================== -->
+    <!-- 分頁 3：🫁 呼吸運動與氣體恆定                                -->
+    <!-- ========================================================== -->
+    <section id="panel-breath" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 左側：模式切換 -->
+        <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 class="font-extrabold text-slate-800">🎛️ 呼吸觀察模式</h2>
+              <span class="text-xs font-semibold text-slate-400">雙模式</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-breath-auto" onclick="setBreathMode('auto')" class="py-2.5 px-2.5 rounded-xl font-bold text-xs border-2 border-blue-600 bg-blue-50 text-blue-700 transition">
+                ⚙️ 生理自動調節<br><span class="font-normal text-[11px]">腦幹偵測 CO₂</span>
+              </button>
+              <button id="btn-breath-manual" onclick="setBreathMode('manual')" class="py-2.5 px-2.5 rounded-xl font-bold text-xs border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                🖐️ 手動橫膈拉桿<br><span class="font-normal text-[11px]">拖曳橫膈看壓力</span>
+              </button>
+            </div>
+
+            <!-- 自動模式面板 -->
+            <div id="breath-auto-controls" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <label class="text-xs font-bold text-slate-600 block">選擇身體活動強度：</label>
+              <button onclick="setExerciseLevel('rest')" id="btn-ex-rest" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-between transition">
+                <span>🧘 靜坐休息</span>
+                <span class="text-xs opacity-90">約 15 次/分</span>
+              </button>
+              <button onclick="setExerciseLevel('walk')" id="btn-ex-walk" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-between transition">
+                <span>🚶 健走運動</span>
+                <span class="text-xs opacity-75">約 24 次/分</span>
+              </button>
+              <button onclick="setExerciseLevel('sport')" id="btn-ex-sport" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-between transition">
+                <span>⛹️ 劇烈打籃球</span>
+                <span class="text-xs opacity-75">約 42 次/分</span>
+              </button>
+            </div>
+
+            <!-- 手動模式面板 -->
+            <div id="breath-manual-controls" class="hidden space-y-3 bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
+              <div class="flex justify-between items-center">
+                <label for="diaphragm-slider" class="text-xs font-extrabold text-amber-900">手動拖曳橫膈膜位置：</label>
+                <span id="manual-phase-badge" class="text-xs font-black px-2 py-0.5 rounded bg-sky-600 text-white">吸氣狀態</span>
+              </div>
+              <input id="diaphragm-slider" type="range" min="0" max="100" value="85" oninput="updateManualBreath()"
+                style="background: linear-gradient(90deg, #f97316 0%, #38bdf8 100%);">
+              <div class="flex justify-between text-[11px] font-bold text-slate-600">
+                <span>😮‍💨 0% 呼氣<br>(橫膈上升拱起)</span>
+                <span class="text-right">😤 100% 吸氣<br>(橫膈下降變平)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 leading-relaxed">
+            💡 <strong>核心觀念</strong>：肺臟本身<strong>沒有肌肉</strong>！全靠肋骨（肋間肌）與橫膈膜改變胸腔體積與壓力，使空氣自然進出肺泡。
+          </div>
+        </div>
+
+        <!-- 中央：胸腔、橫膈膜與肌肉排放 CO2 流向腦幹動態視窗 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-extrabold text-slate-800">🔬 胸腔呼吸運動與腦幹 CO₂ 偵測</h2>
+            <span id="breath-phase-indicator" class="text-sm font-black px-3 py-1 rounded-full bg-sky-100 text-sky-800">
+              💨 吸氣中
+            </span>
+          </div>
+
+          <div class="flex-1 bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center min-h-[350px]">
+            <svg viewBox="0 0 450 350" class="w-full h-full max-h-[380px]">
+              <!-- 右上：腦幹呼吸中樞 -->
+              <g transform="translate(272, 12)">
+                <rect id="breath-brain-box" x="0" y="0" width="166" height="62" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                <circle id="breath-brain-core" cx="22" cy="31" r="11" fill="#38bdf8"/>
+                <text x="39" y="22" font-size="11.5" font-weight="bold" fill="#f8fafc">腦幹（呼吸中樞）</text>
+                <text id="breath-brain-co2-text" x="39" y="39" font-size="10" fill="#94a3b8">偵測血液 CO₂：正常</text>
+                <text id="breath-brain-signal" x="39" y="54" font-size="9.5" font-weight="bold" fill="#38bdf8">維持平穩呼吸節律</text>
+              </g>
+
+              <!-- 腦幹發出的神經訊號線 (連向肋骨與橫膈) -->
+              <path id="breath-nerve-line" d="M272 48 Q242 48 242 155 L242 266" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" class="flow-line"/>
+
+              <!-- 右側上行血管：把肌肉產生的灰色 CO2 氣泡送到腦幹 -->
+              <path d="M 385 305 L 385 76" stroke="#475569" stroke-width="14" stroke-linecap="round" opacity="0.5"/>
+              <g id="breath-rising-co2"></g>
+
+              <!-- 氣管與支氣管 -->
+              <rect x="162" y="18" width="20" height="96" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="163" y1="38" x2="181" y2="38" stroke="#64748b" stroke-width="2"/>
+              <line x1="163" y1="54" x2="181" y2="54" stroke="#64748b" stroke-width="2"/>
+              <line x1="163" y1="70" x2="181" y2="70" stroke="#64748b" stroke-width="2"/>
+              <line x1="163" y1="86" x2="181" y2="86" stroke="#64748b" stroke-width="2"/>
+              <path d="M172 110 L132 145 M172 110 L212 145" stroke="#cbd5e1" stroke-width="12" stroke-linecap="round"/>
+
+              <!-- 氣流方向箭頭 -->
+              <g id="airflow-arrow-group">
+                <line id="airflow-line" x1="172" y1="8" x2="172" y2="95" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <polygon id="airflow-head" points="172,104 163,88 181,88" fill="#38bdf8"/>
+                <text id="airflow-text" x="58" y="34" font-size="12" font-weight="bold" fill="#38bdf8">藍色氣流進入肺泡</text>
+              </g>
+
+              <!-- 胸腔外廓 -->
+              <path id="thorax-cavity-bg" d="M78 102 Q172 88 266 102 L282 272 Q172 250 62 272 Z" fill="#334155" opacity="0.45"/>
+
+              <!-- 左右肺臟 -->
+              <g id="lungs-group" transform="translate(172, 185) scale(1, 1)">
+                <path d="M -14 -68 C -65 -72, -92 -20, -88 55 C -86 72, -20 68, -14 52 Z" fill="#fb7185" stroke="#f43f5e" stroke-width="2.5"/>
+                <path d="M 14 -68 C 65 -72, 92 -20, 88 55 C 86 72, 20 68, 14 52 Z" fill="#fb7185" stroke="#f43f5e" stroke-width="2.5"/>
+              </g>
+
+              <!-- 肋骨框架 -->
+              <g id="ribs-group">
+                <path d="M90 132 Q125 124 152 134 M254 132 Q219 124 192 134" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                <path d="M82 165 Q125 156 152 166 M262 165 Q219 156 192 166" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                <path d="M76 198 Q125 188 152 198 M268 198 Q219 188 192 198" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                <text id="rib-label" x="12" y="168" font-size="11" font-weight="bold" fill="#e2e8f0">肋骨上舉 ↑</text>
+              </g>
+
+              <!-- 弧形橫膈膜 -->
+              <path id="diaphragm-path" d="M 58 272 Q 172 262 286 272" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
+              <text id="diaphragm-svg-label" x="115" y="298" font-size="12" font-weight="bold" fill="#fbbf24">橫膈膜：收縮下降變平 ↓</text>
+
+              <!-- 右下：運動肌肉細胞排放 CO2 -->
+              <g transform="translate(292, 298)">
+                <rect x="0" y="0" width="146" height="42" rx="10" fill="#881337" stroke="#fb7185" stroke-width="1.5"/>
+                <text x="10" y="17" font-size="10.5" font-weight="bold" fill="#ffe4e6">💪 身體肌肉細胞</text>
+                <text id="muscle-co2-label" x="10" y="33" font-size="9.5" fill="#fecdd3">平穩排放 CO₂ 入血 ↑</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 右側：CO2 & O2 長條圖 + 胸腔體積壓力表 -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-3">
+          <div class="space-y-3">
+            <h2 class="font-extrabold text-slate-800">📊 氣體濃度長條圖與胸腔狀態表</h2>
+
+            <!-- 血液 CO2 與 O2 即時長條圖 -->
+            <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5">
+              <div>
+                <div class="flex justify-between items-center text-xs mb-1">
+                  <span class="font-bold text-slate-300">血液二氧化碳 (CO₂) 濃度 <span class="text-rose-400">(主刺激源)</span></span>
+                  <span id="co2-level-badge" class="font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">40 mmHg 正常</span>
+                </div>
+                <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+                  <div id="co2-meter-bar" class="h-full bg-gradient-to-r from-slate-400 via-amber-400 to-rose-500 transition-all duration-300" style="width: 35%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center text-xs mb-1">
+                  <span class="font-bold text-slate-300">血液氧氣 (O₂) 飽和度</span>
+                  <span id="o2-level-badge" class="font-black text-sky-300">98% 充足</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div id="o2-meter-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-300" style="width: 96%"></div>
+                </div>
+              </div>
+
+              <div class="flex justify-between items-baseline pt-1 border-t border-slate-800">
+                <span class="text-xs text-slate-300">目前呼吸頻率：</span>
+                <span id="breath-rate-val" class="text-xl font-black text-sky-400">15 <span class="text-xs font-normal">次 / 分鐘</span></span>
+              </div>
+            </div>
+
+            <!-- 胸腔體積與壓力狀態表 -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden text-xs">
+              <div class="grid grid-cols-2 bg-slate-200/70 font-extrabold text-slate-700 py-2 px-3">
+                <span>胸腔構造 / 物理量</span>
+                <span class="text-right">即時動態反應</span>
+              </div>
+              <div class="divide-y divide-slate-200 px-3">
+                <div class="py-2 flex justify-between"><span class="font-bold text-slate-600">肋骨動作</span><span id="stat-ribs" class="font-black text-sky-700">上舉外擴 ↑</span></div>
+                <div class="py-2 flex justify-between"><span class="font-bold text-slate-600">橫膈膜位置</span><span id="stat-diaphragm" class="font-black text-amber-700">收縮下降（變平）↓</span></div>
+                <div class="py-2 flex justify-between"><span class="font-bold text-slate-600">胸腔體積</span><span id="stat-volume" class="font-black text-emerald-700">擴大 ↑</span></div>
+                <div class="py-2 flex justify-between"><span class="font-bold text-slate-600">胸腔內部壓力</span><span id="stat-pressure" class="font-black text-indigo-700">變小 ↓ (氣體流入)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部迷思破解卡 -->
+      <div class="bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black">🔍 會考第一名迷思破解</span>
+          <span class="text-xs font-bold text-rose-900">劇烈運動時呼吸急促，是因為「缺氧」刺激腦幹嗎？</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          ❌ <strong>常見迷思</strong>：以為是缺氧刺激呼吸中樞。<br>
+          ✅ <strong>正確觀念</strong>：點擊「⛹️ 劇烈打籃球」可見肌肉細胞排放大量灰色 <strong>CO₂ 氣泡</strong>流向腦幹！刺激腦幹呼吸中樞加快呼吸的主因是血液中<strong>「二氧化碳濃度升高」</strong>，而非缺氧！
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ========================================================== -->
+    <!-- 分頁 4：💧 水分與排泄恆定（高視覺化全身循環與泌尿追蹤系統）  -->
+    <!-- ========================================================== -->
+    <section id="panel-water" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 左側：水分滑桿、流汗/喝水事件、蛋白質大餐、排尿按鈕 -->
+        <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-3.5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h2 class="font-extrabold text-slate-800">🎛️ 水分與排泄控制</h2>
+              <span class="text-xs font-semibold text-slate-400">動態粒子流</span>
+            </div>
+
+            <!-- 1. 體內水分控制滑桿與事件按鈕 -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+              <div class="flex justify-between items-center">
+                <label for="water-slider" class="text-xs font-bold text-slate-600">1. 體內血液水分狀態</label>
+                <span id="water-state-badge" class="text-xs font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">💧 正常平衡</span>
+              </div>
+              <input id="water-slider" type="range" min="0" max="100" value="55" oninput="onWaterSliderInput()"
+                style="background: linear-gradient(90deg, #d97706 0%, #10b981 50%, #0ea5e9 100%);">
+              <div class="flex justify-between text-[10.5px] font-semibold text-slate-400">
+                <span>🏜️ 缺水濃稠</span>
+                <span>正常</span>
+                <span>🌊 水分充沛</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button onclick="triggerSweatLoss()" class="py-2 px-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-bold text-xs flex items-center justify-center gap-1 transition shadow-sm">
+                  <span>☀️</span> <span>流汗失水</span>
+                </button>
+                <button onclick="triggerDrinkWater()" class="py-2 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-950 font-bold text-xs flex items-center justify-center gap-1 transition shadow-sm">
+                  <span>🥤</span> <span>喝一大杯水</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. 含氮廢物生成追蹤按鈕 -->
+            <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 space-y-2">
+              <label class="text-xs font-extrabold text-purple-900 block">2. 含氮廢物解毒與排泄追蹤</label>
+              <button onclick="spawnProteinMealBatch()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition">
+                <span>🥩</span> <span>吃蛋白質大餐（產生氨→尿素）</span>
+              </button>
+              <p class="text-[11px] text-purple-800 leading-snug">
+                觀察左上細胞吐出紫色劇毒<strong>【☠️氨】</strong> → 進入肝臟發光轉成橘色<strong>【尿素】</strong> → 腎臟濾出滴入膀胱！
+              </p>
+            </div>
+
+            <!-- 3. 膀胱排尿動作按鈕 -->
+            <div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-extrabold text-amber-900">3. 膀胱儲尿與排泄</span>
+                <span id="bladder-pct-label" class="text-xs font-black text-amber-700">儲尿量 35%</span>
+              </div>
+              <button onclick="triggerUrination()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow flex items-center justify-center gap-2 transition">
+                <span>🚽</span> <span>排尿（打開括約肌排空膀胱）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央：高視覺化全身循環與泌尿追蹤動態 Canvas -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="font-extrabold text-slate-800">🔬 全身水分調節與含氮廢物動態透視</h2>
+            <span id="thirst-pill" class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              腦幹：水分適中無口渴
+            </span>
+          </div>
+
+          <!-- 粒子圖例列 -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 mb-2 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-100">
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span> 水分子(H₂O)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-purple-500 border border-purple-200"></span> ☠️氨(NH₃劇毒)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-amber-400 border border-white"></span> 尿素(低毒)</span>
+            <span class="flex items-center gap-1 text-emerald-300">♻️ 腎臟水分再吸收</span>
+          </div>
+
+          <!-- 泌尿與循環粒子舞台 Canvas (520x400) -->
+          <div class="flex-1 bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+            <canvas id="water-stage-canvas" width="520" height="400" class="w-full h-auto block"></canvas>
+          </div>
+        </div>
+
+        <!-- 右側：水分濃度儀表 + 含氮廢物進度卡 + 模擬尿液量杯 -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between space-y-3">
+          <!-- 1. 血液水分濃度儀表 -->
+          <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-300">🩸 血液水分含量（滲透壓平衡）</span>
+              <span id="blood-water-meter-text" class="font-black text-emerald-400">55% 適中</span>
+            </div>
+            <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+              <div id="blood-water-meter-bar" class="h-full bg-gradient-to-r from-amber-500 via-emerald-400 to-sky-400 transition-all duration-300" style="width: 55%"></div>
+            </div>
+            <div id="kidney-reabsorb-banner" class="text-[11px] text-slate-300 pt-0.5">
+              腎臟調節：正常過濾並再吸收適量水分回血液。
+            </div>
+          </div>
+
+          <!-- 2. 含氮廢物追蹤進度卡 -->
+          <div class="bg-purple-50/70 rounded-xl p-3 border border-purple-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-purple-950">🧭 含氮廢物即時追蹤進度卡</span>
+              <span id="nitrogen-stage-tag" class="text-[10.5px] font-black px-2 py-0.5 rounded bg-purple-200 text-purple-900">持續代謝中</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 text-center text-[10.5px] font-bold">
+              <div id="step-card-1" class="p-1.5 rounded-lg bg-purple-600 text-white shadow-sm">1.細胞產氨<br><span class="text-[9.5px] opacity-90">☠️劇毒NH₃</span></div>
+              <div id="step-card-2" class="p-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">2.肝臟解毒<br><span class="text-[9.5px]">✨轉成尿素</span></div>
+              <div id="step-card-3" class="p-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">3.腎臟過濾<br><span class="text-[9.5px]">💧形成尿液</span></div>
+              <div id="step-card-4" class="p-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">4.膀胱儲存<br><span class="text-[9.5px]">🚽尿道排出</span></div>
+            </div>
+            <p id="nitrogen-live-desc" class="text-[11px] text-slate-700 leading-snug">
+              點擊左側「🥩 吃蛋白質大餐」，即可高亮追蹤一批高濃度<strong>氨</strong>在肝臟變色轉為<strong>尿素</strong>並濾入膀胱的全過程！
+            </p>
+          </div>
+
+          <!-- 3. 模擬尿液量杯 + 肝腎迷思提醒 -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="flex items-center gap-3.5">
+              <svg viewBox="0 0 90 105" class="w-20 h-24 shrink-0">
+                <rect id="beaker-liquid" x="16" y="45" width="58" height="48" rx="4" fill="#fde047" style="transition: all 0.4s ease;"/>
+                <path d="M14 12 L14 90 Q14 96 20 96 L70 96 Q76 96 76 90 L76 12" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="18" y1="32" x2="28" y2="32" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="18" y1="54" x2="28" y2="54" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="18" y1="76" x2="28" y2="76" stroke="#64748b" stroke-width="1.5"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <div class="font-extrabold text-slate-800">🧪 模擬尿液觀察量杯</div>
+                <div>排尿速率：<span id="urine-vol-text" class="font-black text-slate-800">正常適量</span></div>
+                <div>尿液顏色：<span id="urine-color-text" class="font-black text-amber-600">一般淡黃色</span></div>
+                <div class="text-[10.5px] text-indigo-800 bg-indigo-50 px-2 py-1 rounded border border-indigo-100 font-bold">
+                  📌 必背：<strong>肝臟</strong>製造尿素 vs. <strong>腎臟</strong>形成尿液！
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部迷思破解卡 -->
+      <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black">🔍 會考必考迷思釐清</span>
+          <span class="text-xs font-bold text-emerald-900">尿素是在腎臟製造的嗎？缺水時身體如何雙管齊下保水？</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          1️⃣ <strong>器官分工</strong>：細胞分解蛋白質產生劇毒<strong>「氨」</strong> → 由血液送至<strong>「肝臟」轉化製造出「尿素」</strong> → 再由血液送至<strong>「腎臟」過濾形成「尿液」</strong>。<br>
+          2️⃣ <strong>缺水雙重調節</strong>：大熱天流汗缺水使血液濃度升高時，一方面刺激<strong>腦幹產生口渴感</strong>提醒喝水，另一方面<strong>腎臟加強水分再吸收</strong>回血液，使尿量變少、顏色呈深琥珀色！
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       全域分頁切換
+       ========================================================================= */
+    let activeTab = 'temp';
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      ['temp', 'sugar', 'breath', 'water'].forEach(id => {
+        document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== tabId);
+        document.getElementById(`tab-btn-${id}`).classList.toggle('active', id === tabId);
+      });
+    }
+
+    /* =========================================================================
+       分頁 1：🌡️ 體溫恆定（人類皮膚剖面 + 烏龜曬太陽/躲水池行為）
+       ========================================================================= */
+    let currentSpecies = 'human'; // 'human' | 'turtle'
+    const skinRbcList = Array.from({ length: 16 }, (_, i) => ({ progress: i / 16 }));
+
+    function setSpecies(sp) {
+      currentSpecies = sp;
+      const btnH = document.getElementById('btn-species-human');
+      const btnT = document.getElementById('btn-species-turtle');
+      const wrapH = document.getElementById('human-skin-svg-wrap');
+      const wrapT = document.getElementById('turtle-svg-wrap');
+      const sub = document.getElementById('temp-view-subtitle');
+
+      if (sp === 'human') {
+        btnH.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-blue-600 bg-blue-50 text-blue-700 flex flex-col items-center gap-0.5 transition';
+        btnT.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex flex-col items-center gap-0.5 transition';
+        wrapH.classList.remove('hidden');
+        wrapT.classList.add('hidden');
+        sub.textContent = '人類皮膚剖面與骨骼肌';
+      } else {
+        btnT.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-emerald-600 bg-emerald-50 text-emerald-700 flex flex-col items-center gap-0.5 transition';
+        btnH.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex flex-col items-center gap-0.5 transition';
+        wrapH.classList.add('hidden');
+        wrapT.classList.remove('hidden');
+        sub.textContent = '烏龜（外溫動物水陸棲地行為）';
+      }
+      updateTemperatureLab();
+    }
+
+    function setQuickTemp(val) {
+      document.getElementById('env-temp-slider').value = val;
+      updateTemperatureLab();
+    }
+
+    function updateTemperatureLab() {
+      const envTemp = parseInt(document.getElementById('env-temp-slider').value, 10);
+      const badge = document.getElementById('env-temp-badge');
+      const bodyPill = document.getElementById('body-temp-pill');
+      const reactionBox = document.getElementById('temp-reaction-box');
+
+      const humanTemp = (36.8 + (envTemp - 25) * 0.015).toFixed(1);
+      // 烏龜靠曬太陽與躲水裡可微幅緩衝極端溫度，但整體仍隨環境呈斜線變化
+      let turtleRaw = envTemp + (envTemp < 20 ? 1.8 : (envTemp > 28 ? -1.5 : 0.6));
+      const turtleTemp = Math.max(6.5, Math.min(36.2, turtleRaw)).toFixed(1);
+
+      if (envTemp < 20) {
+        badge.textContent = `${envTemp}°C 寒冷`;
+        badge.className = 'text-lg font-black text-sky-600';
+      } else if (envTemp > 28) {
+        badge.textContent = `${envTemp}°C 炎熱`;
+        badge.className = 'text-lg font-black text-rose-600';
+      } else {
+        badge.textContent = `${envTemp}°C 舒適`;
+        badge.className = 'text-lg font-black text-emerald-600';
+      }
+
+      // 更新右側折線圖標記點
+      const chartX = 42 + envTemp * 6.4;
+      const humanY = 175 - parseFloat(humanTemp) * 3.33;
+      const turtleY = 175 - parseFloat(turtleTemp) * 3.33;
+      document.getElementById('chart-temp-vline').setAttribute('x1', chartX);
+      document.getElementById('chart-temp-vline').setAttribute('x2', chartX);
+      const hDot = document.getElementById('chart-human-dot');
+      const tDot = document.getElementById('chart-turtle-dot');
+      hDot.setAttribute('cx', chartX);
+      hDot.setAttribute('cy', humanY);
+      tDot.setAttribute('cx', chartX);
+      tDot.setAttribute('cy', turtleY);
+      hDot.setAttribute('opacity', currentSpecies === 'human' ? '1' : '0.35');
+      tDot.setAttribute('opacity', currentSpecies === 'turtle' ? '1' : '0.35');
+
+      // 產熱與散熱條
+      let heatProd = 50, heatLoss = 50;
+      if (currentSpecies === 'human') {
+        if (envTemp < 20) {
+          heatProd = Math.min(96, 62 + (20 - envTemp) * 2.3);
+          heatLoss = Math.max(14, 42 - (20 - envTemp) * 1.9);
+        } else if (envTemp > 28) {
+          heatProd = Math.max(22, 44 - (envTemp - 28) * 2.2);
+          heatLoss = Math.min(98, 64 + (envTemp - 28) * 3.4);
+        }
+      } else {
+        heatProd = envTemp < 20 ? 68 : (envTemp > 28 ? 30 : 50);
+        heatLoss = envTemp > 28 ? 78 : (envTemp < 20 ? 28 : 50);
+      }
+      document.getElementById('heat-prod-bar').style.width = `${Math.round(heatProd)}%`;
+      document.getElementById('heat-prod-val').textContent = `${Math.round(heatProd)}%`;
+      document.getElementById('heat-loss-bar').style.width = `${Math.round(heatLoss)}%`;
+      document.getElementById('heat-loss-val').textContent = `${Math.round(heatLoss)}%`;
+
+      const balanceTag = document.getElementById('heat-balance-tag');
+
+      // 更新人類皮膚剖面狀態
+      const vessel = document.getElementById('capillary-vessel');
+      const vesselLabel = document.getElementById('capillary-status-label');
+      const sweatGroup = document.getElementById('sweat-drops-group');
+      const epidermis = document.getElementById('skin-epidermis');
+      const flushText = document.getElementById('skin-flush-text');
+      const muscleGroup = document.getElementById('muscle-layer-group');
+      const muscleLabel = document.getElementById('muscle-status-label');
+      const heatWaves = document.getElementById('muscle-heat-waves');
+      const hairShaft = document.getElementById('skin-hair-shaft');
+      const piliMuscle = document.getElementById('arrector-pili');
+      const piliLabel = document.getElementById('pili-label');
+      const envBg = document.getElementById('skin-env-bg');
+      const envLabel = document.getElementById('skin-env-label');
+      const brainDot = document.getElementById('temp-brain-dot');
+      const brainCmd = document.getElementById('temp-brain-cmd');
+
+      if (envTemp < 20) {
+        const thinW = Math.max(4.5, 9.5 - (20 - envTemp) * 0.35);
+        vessel.setAttribute('stroke-width', thinW);
+        vessel.setAttribute('stroke', '#dc2626');
+        vesselLabel.textContent = '微血管：收縮變細（血流少・減散熱）';
+        sweatGroup.setAttribute('opacity', '0');
+        epidermis.setAttribute('fill', '#fde6d2');
+        flushText.setAttribute('opacity', '0');
+        muscleGroup.classList.add('shiver-active');
+        heatWaves.setAttribute('opacity', '1');
+        muscleLabel.textContent = '狀態：骨骼肌顫抖產熱中！⚡';
+        // 豎毛肌收縮使毛髮直立
+        hairShaft.setAttribute('x2', '68');
+        hairShaft.setAttribute('y2', '42');
+        piliMuscle.setAttribute('stroke-width', '6.5');
+        piliLabel.textContent = '豎毛肌收縮(起雞皮疙瘩)';
+        envBg.setAttribute('fill', '#bae6fd');
+        envLabel.textContent = `目前外界環境：${envTemp}°C（寒冷低溫）`;
+        envLabel.setAttribute('fill', '#075985');
+        brainDot.setAttribute('fill', '#38bdf8');
+        brainCmd.textContent = '下令：縮血管 + 顫抖產熱';
+      } else if (envTemp > 28) {
+        const wideW = Math.min(21, 13 + (envTemp - 28) * 0.85);
+        vessel.setAttribute('stroke-width', wideW);
+        vessel.setAttribute('stroke', '#ef4444');
+        vesselLabel.textContent = '微血管：舒張變粗（血流快・增散熱）';
+        sweatGroup.setAttribute('opacity', '1');
+        epidermis.setAttribute('fill', '#fca5a5');
+        flushText.setAttribute('opacity', '1');
+        muscleGroup.classList.remove('shiver-active');
+        heatWaves.setAttribute('opacity', '0');
+        muscleLabel.textContent = '狀態：肌肉放鬆、食慾減退';
+        hairShaft.setAttribute('x2', '44');
+        hairShaft.setAttribute('y2', '50');
+        piliMuscle.setAttribute('stroke-width', '3.5');
+        piliLabel.textContent = '豎毛肌舒張';
+        envBg.setAttribute('fill', '#fed7aa');
+        envLabel.textContent = `目前外界環境：${envTemp}°C（炎熱高溫）`;
+        envLabel.setAttribute('fill', '#9a3412');
+        brainDot.setAttribute('fill', '#f43f5e');
+        brainCmd.textContent = '下令：擴張血管 + 大量排汗';
+      } else {
+        vessel.setAttribute('stroke-width', '12');
+        vessel.setAttribute('stroke', '#ef4444');
+        vesselLabel.textContent = '微血管管徑：適中（正常血流量）';
+        sweatGroup.setAttribute('opacity', '0');
+        epidermis.setAttribute('fill', '#fbd3b6');
+        flushText.setAttribute('opacity', '0');
+        muscleGroup.classList.remove('shiver-active');
+        heatWaves.setAttribute('opacity', '0');
+        muscleLabel.textContent = '狀態：放鬆平穩（基礎代謝產熱）';
+        hairShaft.setAttribute('x2', '48');
+        hairShaft.setAttribute('y2', '48');
+        piliMuscle.setAttribute('stroke-width', '4');
+        piliLabel.textContent = '毛髮平順';
+        envBg.setAttribute('fill', '#e0f2fe');
+        envLabel.textContent = `目前外界環境：${envTemp}°C（舒適室溫）`;
+        envLabel.setAttribute('fill', '#0369a1');
+        brainDot.setAttribute('fill', '#10b981');
+        brainCmd.textContent = '產熱 ＝ 散熱 平衡';
+      }
+
+      // 更新烏龜水陸場景動畫
+      const turtleActor = document.getElementById('turtle-actor');
+      const turtleLimbs = document.getElementById('turtle-limbs');
+      const turtleTag = document.getElementById('turtle-overhead-tag');
+      const sunRays = document.getElementById('turtle-sun-rays');
+      const sunCore = document.getElementById('turtle-sun-core');
+      const coldWind = document.getElementById('turtle-cold-wind');
+      const pondBubbles = document.getElementById('pond-cool-bubbles');
+      const turtleSky = document.getElementById('turtle-sky-bg');
+      const turtleTitle = document.getElementById('turtle-env-title');
+      const turtleBehav = document.getElementById('turtle-behavior-text');
+
+      if (envTemp < 20) {
+        // 天冷：爬到岸上岩石 (X=115, Y=162) 曬太陽取暖！若極冷 (<10°C) 縮進龜殼
+        turtleActor.setAttribute('transform', 'translate(115, 162)');
+        sunRays.setAttribute('opacity', '1');
+        pondBubbles.setAttribute('opacity', '0');
+        turtleSky.setAttribute('fill', '#dbeafe');
+        sunCore.setAttribute('r', '26');
+        turtleTitle.textContent = `🐢 烏龜水陸棲地：${envTemp}°C（天冷取暖）`;
+
+        if (envTemp <= 10) {
+          turtleLimbs.setAttribute('opacity', '0');
+          coldWind.setAttribute('opacity', '1');
+          turtleTag.textContent = '🥶 縮殼避寒・曬太陽';
+          turtleBehav.textContent = `🐢 烏龜行為：寒流 ${envTemp}°C！爬上岸曬太陽吸熱，並縮入龜殼降低代謝（體溫 ${turtleTemp}°C）`;
+        } else {
+          turtleLimbs.setAttribute('opacity', '1');
+          coldWind.setAttribute('opacity', '0');
+          turtleTag.textContent = '☀️ 爬上岩石曬太陽！';
+          turtleBehav.textContent = `🐢 烏龜行為：氣溫偏涼 (${envTemp}°C)，自動爬到岸上岩石「曬太陽」吸收熱輻射！（體溫 ${turtleTemp}°C）`;
+        }
+      } else if (envTemp > 28) {
+        // 天熱：潛入右側清涼水池裡避暑 (X=340, Y=248)
+        turtleActor.setAttribute('transform', 'translate(340, 248)');
+        turtleLimbs.setAttribute('opacity', '1');
+        sunRays.setAttribute('opacity', '0');
+        coldWind.setAttribute('opacity', '0');
+        pondBubbles.setAttribute('opacity', '1');
+        turtleSky.setAttribute('fill', '#fed7aa');
+        sunCore.setAttribute('r', '32');
+        turtleTag.textContent = '💧 潛水避暑降溫';
+        turtleTag.setAttribute('fill', '#e0f2fe');
+        turtleTitle.textContent = `🐢 烏龜水陸棲地：${envTemp}°C（酷暑避暑）`;
+        turtleBehav.textContent = `🐢 烏龜行為：烈日高溫 (${envTemp}°C)，自動躲進「清涼水池裡」避暑降溫！（體溫 ${turtleTemp}°C）`;
+      } else {
+        // 舒適 20~28°C：水岸邊悠閒活動 (X=200, Y=186)
+        turtleActor.setAttribute('transform', 'translate(200, 186)');
+        turtleLimbs.setAttribute('opacity', '1');
+        sunRays.setAttribute('opacity', '0');
+        coldWind.setAttribute('opacity', '0');
+        pondBubbles.setAttribute('opacity', '0');
+        turtleSky.setAttribute('fill', '#bae6fd');
+        sunCore.setAttribute('r', '24');
+        turtleTag.textContent = '🌿 水岸悠閒活動';
+        turtleTag.setAttribute('fill', '#0f172a');
+        turtleTitle.textContent = `🐢 烏龜水陸棲地：${envTemp}°C（舒適）`;
+        turtleBehav.textContent = `🐢 烏龜行為：溫度舒適 (${envTemp}°C)，在水岸交界處自由覓食活動（體溫 ${turtleTemp}°C）`;
+      }
+      if (envTemp <= 28) turtleTag.setAttribute('fill', '#0f172a');
+
+      // 更新左側說明卡與右上體溫膠囊
+      if (currentSpecies === 'human') {
+        bodyPill.textContent = `人類體溫：${humanTemp}°C (恆定)`;
+        bodyPill.className = 'text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        balanceTag.textContent = envTemp < 20 ? '增加產熱 / 減少散熱' : (envTemp > 28 ? '加速散熱 / 減少產熱' : '產熱 ＝ 散熱 平衡');
+        balanceTag.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800';
+
+        if (envTemp < 20) {
+          reactionBox.className = 'rounded-xl p-3.5 bg-sky-50 border border-sky-200 text-xs space-y-1.5 text-sky-950';
+          reactionBox.innerHTML = `<div class="font-extrabold text-sky-800">❄️ 寒冷時人體恆定機制：</div>
+            <div>• <strong>減少散熱</strong>：皮膚微血管<strong>收縮變細</strong>、豎毛肌收縮、不排汗。</div>
+            <div>• <strong>增加產熱</strong>：骨骼肌<strong>顫抖</strong>產生熱能波、甲狀腺素與腎上腺素增加代謝、<strong>食慾上升</strong>。</div>`;
+        } else if (envTemp > 28) {
+          reactionBox.className = 'rounded-xl p-3.5 bg-rose-50 border border-rose-200 text-xs space-y-1.5 text-rose-950';
+          reactionBox.innerHTML = `<div class="font-extrabold text-rose-800">☀️ 炎熱時人體恆定機制：</div>
+            <div>• <strong>增加散熱</strong>：皮膚微血管<strong>舒張變粗</strong>（血流加快、皮膚泛紅）、汗腺冒出<strong>汗珠蒸發散熱</strong>。</div>
+            <div>• <strong>減少產熱</strong>：活動力下降、<strong>食慾減退</strong>。</div>`;
+        } else {
+          reactionBox.className = 'rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 text-xs space-y-1.5 text-emerald-950';
+          reactionBox.innerHTML = `<div class="font-extrabold text-emerald-800">🌿 舒適室溫平衡：</div>
+            <div>• 腦幹維持基礎代謝，微血管管徑適中，體溫穩定維持在 <strong>37°C</strong> 上下。</div>`;
+        }
+      } else {
+        bodyPill.textContent = `烏龜體溫：${turtleTemp}°C (隨環境變動)`;
+        bodyPill.className = 'text-sm font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        balanceTag.textContent = envTemp < 20 ? '☀️ 爬上岸曬太陽吸熱' : (envTemp > 28 ? '💧 躲進水池避暑降溫' : '水岸自在活動');
+        balanceTag.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+
+        reactionBox.className = 'rounded-xl p-3.5 bg-amber-50 border border-amber-200 text-xs space-y-1.5 text-amber-950';
+        reactionBox.innerHTML = `<div class="font-extrabold text-amber-900">🐢 烏龜（外溫動物行為調節）：</div>
+          <div>• <strong>天冷時 (&lt;20°C)</strong>：自動爬上岸邊岩石<strong>曬太陽</strong>吸收熱輻射（寒流時縮殼減少散熱）。</div>
+          <div>• <strong>天熱時 (&gt;28°C)</strong>：自動潛入<strong>水池裡避暑</strong>，藉由比熱大的水幫助降溫！</div>`;
+      }
+    }
+
+    function animateSkinRbc() {
+      if (activeTab !== 'temp' || currentSpecies !== 'human') return;
+      const envTemp = parseInt(document.getElementById('env-temp-slider').value, 10);
+      const speed = envTemp < 20 ? 0.0022 : (envTemp > 28 ? 0.0085 : 0.0048);
+      const activeCount = envTemp < 20 ? 6 : (envTemp > 28 ? 16 : 10);
+      const rSize = envTemp < 20 ? 2.3 : (envTemp > 28 ? 4.2 : 3.2);
+      const g = document.getElementById('skin-rbc-particles');
+      if (!g) return;
+
+      let html = '';
+      for (let i = 0; i < activeCount; i++) {
+        const p = skinRbcList[i];
+        p.progress = (p.progress + speed) % 1;
+        const x = p.progress * 450;
+        // 貼合微血管正弦波曲線 Y = 192 - 7 * sin(x / 150 * PI)
+        const y = 192 - 7 * Math.sin((x / 150) * Math.PI);
+        html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rSize}" fill="#fecaca" stroke="#991b1b" stroke-width="0.8"/>`;
+      }
+      g.innerHTML = html;
+    }
+
+
+    /* =========================================================================
+       分頁 2：🍬 血糖恆定（全粒子互動舞台：激素噴射、細胞開門、肝糖珠鍊合成與斷裂）
+       ========================================================================= */
+    let bloodSugar = 90;
+    let insulinLevel = 14;
+    let glucagonLevel = 10;
+    let adrenalineLevel = 6;
+    let isDiabetes = false;
+
+    // 舞台狀態物件
+    const sugarStage = {
+      pancreasGlow: 0,
+      pancreasMode: 'idle', // 'idle' | 'insulin' | 'glucagon'
+      adrenalGlow: 0,
+      adrenalReason: '',    // 'exercise' | 'scare'
+      heartBpm: 72,
+      heartPhase: 0,
+      cellDoorOpen: 0.25,    // 0 (關閉) ~ 1 (全開)
+      receptorLockedTimer: 0, // 胰島素鑰匙插在細胞受體上的計時器
+      cellAtpFlashes: [],    // 細胞內發電特效 [{x, y, life}]
+      bloodRbc: Array.from({ length: 12 }, (_, i) => ({ x: i * 44, y: 156 + (i % 3) * 14, v: 0.9 + (i % 2) * 0.3 })),
+      bloodGlucose: [],      // 血管內自由流動的黃色六角形葡萄糖 [{x, y, vx, vy}]
+      flyingMolecules: [],   // 具目標軌跡的飛行粒子（胰島素鑰匙、升糖素、腎上腺素、飛往細胞/肝臟的葡萄糖、斷裂彈回血管的葡萄糖）
+      glycogenNodes: []      // 肝臟內 14 個肝糖珠鍊節點座標與存在狀態
+    };
+
+    // 初始化肝臟內兩條肝糖珠鍊節點座標 (位於左下肝臟框 X:20~252, Y:230~366)
+    const chainCoords = [
+      // 第一條珠鍊 (7節)
+      { x: 48, y: 288 }, { x: 74, y: 278 }, { x: 100, y: 288 }, { x: 126, y: 278 }, { x: 152, y: 288 }, { x: 178, y: 278 }, { x: 204, y: 288 },
+      // 第二條珠鍊 (7節)
+      { x: 48, y: 332 }, { x: 74, y: 322 }, { x: 100, y: 332 }, { x: 126, y: 322 }, { x: 152, y: 332 }, { x: 178, y: 322 }, { x: 204, y: 332 }
+    ];
+    sugarStage.glycogenNodes = chainCoords.map((pt, idx) => ({
+      x: pt.x, y: pt.y,
+      filled: idx < 7, // 預設儲存 7 顆肝糖珠
+      incoming: false
+    }));
+
+    // 初始化血管內葡萄糖
+    for (let i = 0; i < 12; i++) {
+      sugarStage.bloodGlucose.push({
+        x: 20 + Math.random() * 480,
+        y: 148 + Math.random() * 40,
+        vx: 1.0 + Math.random() * 0.8
+      });
+    }
+
+    const sugarHistory = Array.from({ length: 72 }, () => ({
+      sugar: 90, insulin: 14, glucagon: 10, adrenaline: 6
+    }));
+
+    function syncBloodGlucoseCount() {
+      const desired = Math.max(3, Math.min(34, Math.round((bloodSugar - 35) / 6.5)));
+      while (sugarStage.bloodGlucose.length < desired) {
+        sugarStage.bloodGlucose.push({
+          x: 10 + Math.random() * 120,
+          y: 146 + Math.random() * 42,
+          vx: 1.1 + Math.random() * 0.9
+        });
+      }
+      if (sugarStage.bloodGlucose.length > desired + 4) {
+        sugarStage.bloodGlucose.splice(desired + 2);
+      }
+    }
+
+    function toggleDiabetesMode() {
+      isDiabetes = document.getElementById('diabetes-toggle').checked;
+      const card = document.getElementById('sugar-hormone-card');
+      if (isDiabetes) {
+        sugarStage.receptorLockedTimer = 0;
+        sugarStage.cellDoorOpen = 0.05;
+        card.className = 'p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs space-y-1';
+        card.innerHTML = `<div class="font-extrabold text-rose-900">⚠️ 已開啟糖尿病模擬（胰島素分泌不足）</div>
+          <p class="text-rose-800">請點擊「🧋 喝全糖珍奶」：觀察胰臟幾乎無法噴射藍色鑰匙，細胞通道門緊閉，葡萄糖塞爆血管！</p>`;
+      } else {
+        triggerSugarEvent('reset');
+      }
+    }
+
+    // 噴射激素與觸發分子轉換動畫序列
+    let sugarActionTimers = [];
+    function clearSugarTimers() {
+      sugarActionTimers.forEach(t => clearTimeout(t));
+      sugarActionTimers = [];
+    }
+
+    function spawnFlyingParticle(p) {
+      sugarStage.flyingMolecules.push({
+        type: p.type, // 'insulin' | 'glucagon' | 'adrenaline' | 'glu_to_cell' | 'glu_to_liver' | 'glu_from_liver'
+        x: p.x, y: p.y,
+        tx: p.tx, ty: p.ty,
+        speed: p.speed || 0.045,
+        progress: 0,
+        sx: p.x, sy: p.y,
+        cx: p.cx !== undefined ? p.cx : (p.x + p.tx) / 2,
+        cy: p.cy !== undefined ? p.cy : (p.y + p.ty) / 2 - 22,
+        targetNodeIdx: p.targetNodeIdx,
+        onArrive: p.onArrive
+      });
+    }
+
+    // 發射一顆胰島素藍色鑰匙（飛往細胞受體開門，或飛往肝臟引導合成肝糖）
+    function injectInsulinBurst(countToCell, countToLiver) {
+      sugarStage.pancreasGlow = 1.0;
+      sugarStage.pancreasMode = 'insulin';
+
+      // 飛向細胞膜受體 (X=338, Y=232)
+      for (let i = 0; i < countToCell; i++) {
+        const t = setTimeout(() => {
+          spawnFlyingParticle({
+            type: 'insulin',
+            x: 130, y: 92, // 胰臟出口
+            cx: 235, cy: 155,
+            tx: 345 + (i % 2) * 56, ty: 232,
+            speed: 0.032,
+            onArrive: () => {
+              // 胰島素結合受體 -> 打開細胞葡萄糖通道門！接著吸取血管葡萄糖進入細胞發電
+              sugarStage.receptorLockedTimer = 240;
+              for (let k = 0; k < 2; k++) {
+                const gt = setTimeout(() => sendGlucoseIntoCell(), k * 260);
+                sugarActionTimers.push(gt);
+              }
+            }
+          });
+        }, i * 240);
+        sugarActionTimers.push(t);
+      }
+
+      // 飛向肝臟引導葡萄糖拼成肝糖珠鍊
+      for (let j = 0; j < countToLiver; j++) {
+        const t = setTimeout(() => {
+          spawnFlyingParticle({
+            type: 'insulin',
+            x: 110, y: 95,
+            cx: 95, cy: 165,
+            tx: 125, ty: 238,
+            speed: 0.034,
+            onArrive: () => {
+              sendGlucoseToBuildGlycogen();
+            }
+          });
+        }, 180 + j * 300);
+        sugarActionTimers.push(t);
+      }
+    }
+
+    function sendGlucoseIntoCell() {
+      const startX = 310 + Math.random() * 90;
+      const startY = 165 + Math.random() * 20;
+      // 從血管抽走一顆視覺葡萄糖
+      if (sugarStage.bloodGlucose.length > 5) sugarStage.bloodGlucose.pop();
+      spawnFlyingParticle({
+        type: 'glu_to_cell',
+        x: startX, y: startY,
+        cx: 372, cy: 215,
+        tx: 365 + (Math.random() - 0.5) * 60, ty: 295 + (Math.random() - 0.5) * 30,
+        speed: 0.038,
+        onArrive: (mol) => {
+          // 轉化為 ⚡ATP 能量閃光！
+          sugarStage.cellAtpFlashes.push({ x: mol.tx, y: mol.ty, life: 1.0 });
+        }
+      });
+    }
+
+    function sendGlucoseToBuildGlycogen() {
+      // 尋找肝臟珠鍊中尚未填滿的空位
+      const emptyNodeIdx = sugarStage.glycogenNodes.findIndex(n => !n.filled && !n.incoming);
+      const targetNode = emptyNodeIdx !== -1 ? sugarStage.glycogenNodes[emptyNodeIdx] : sugarStage.glycogenNodes[sugarStage.glycogenNodes.length - 1];
+      if (emptyNodeIdx !== -1) targetNode.incoming = true;
+
+      if (sugarStage.bloodGlucose.length > 5) sugarStage.bloodGlucose.shift();
+      spawnFlyingParticle({
+        type: 'glu_to_liver',
+        x: 90 + Math.random() * 80, y: 175,
+        cx: 130, cy: 215,
+        tx: targetNode.x, ty: targetNode.y,
+        speed: 0.036,
+        onArrive: () => {
+          targetNode.filled = true;
+          targetNode.incoming = false;
+        }
+      });
+    }
+
+    // 注入升糖素 (橘色) 或 腎上腺素 (紅色閃電) 撞擊肝糖珠鍊使其斷裂解體為葡萄糖！
+    function injectGlycogenBreaker(hormoneType, count, customBpm) {
+      if (hormoneType === 'glucagon') {
+        sugarStage.pancreasGlow = 1.0;
+        sugarStage.pancreasMode = 'glucagon';
+      } else {
+        sugarStage.adrenalGlow = 1.0;
+        sugarStage.heartBpm = customBpm || 138;
+      }
+
+      for (let i = 0; i < count; i++) {
+        const t = setTimeout(() => {
+          // 從後往前找已填滿的肝糖珠節點來撞擊拆解
+          let filledIdx = -1;
+          for (let idx = sugarStage.glycogenNodes.length - 1; idx >= 0; idx--) {
+            if (sugarStage.glycogenNodes[idx].filled) { filledIdx = idx; break; }
+          }
+          const targetPt = filledIdx !== -1 ? sugarStage.glycogenNodes[filledIdx] : { x: 126, y: 288 };
+
+          const startX = hormoneType === 'glucagon' ? 125 : 355;
+          const startY = 92;
+
+          spawnFlyingParticle({
+            type: hormoneType,
+            x: startX, y: startY,
+            cx: (startX + targetPt.x) / 2, cy: 170,
+            tx: targetPt.x, ty: targetPt.y,
+            speed: hormoneType === 'adrenaline' ? 0.052 : 0.038,
+            onArrive: () => {
+              if (filledIdx !== -1 && sugarStage.glycogenNodes[filledIdx].filled) {
+                sugarStage.glycogenNodes[filledIdx].filled = false;
+              }
+              // 珠鍊斷裂！噴出 2 顆黃色葡萄糖湧入中央血管
+              for (let b = 0; b < 2; b++) {
+                spawnFlyingParticle({
+                  type: 'glu_from_liver',
+                  x: targetPt.x, y: targetPt.y,
+                  cx: targetPt.x + (b === 0 ? -18 : 22), cy: 210,
+                  tx: 95 + Math.random() * 160, ty: 154 + Math.random() * 30,
+                  speed: 0.042,
+                  onArrive: (m) => {
+                    sugarStage.bloodGlucose.push({ x: m.tx, y: m.ty, vx: 1.3 });
+                  }
+                });
+              }
+            }
+          });
+        }, i * (hormoneType === 'adrenaline' ? 160 : 280));
+        sugarActionTimers.push(t);
+      }
+    }
+
+    function triggerSugarEvent(type) {
+      clearSugarTimers();
+      const card = document.getElementById('sugar-hormone-card');
+
+      if (type === 'meal') {
+        bloodSugar = Math.min(235, bloodSugar + 55);
+        syncBloodGlucoseCount();
+        if (isDiabetes) {
+          insulinLevel = 16;
+          // 僅噴出 1 顆微弱胰島素，門幾乎打不開
+          injectInsulinBurst(0, 0);
+          card.className = 'p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs space-y-1';
+          card.innerHTML = `<div class="font-extrabold text-rose-900">⚠️ 糖尿病模擬：缺乏胰島素鑰匙！</div>
+            <p class="text-rose-800">白飯消化成大量黃色葡萄糖進入血管，但胰臟無法噴射足夠胰島素，<strong>細胞通道門緊閉</strong>，血糖降不下來！</p>`;
+        } else {
+          insulinLevel = 74;
+          glucagonLevel = 8;
+          adrenalineLevel = 6;
+          sugarStage.heartBpm = 75;
+          injectInsulinBurst(3, 3);
+          card.className = 'p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-1';
+          card.innerHTML = `<div class="font-extrabold text-sky-900">🔑 胰島素噴射注入（開門發電 + 串聯肝糖）</div>
+            <p class="text-sky-800">請看舞台：胰臟噴出<strong>藍色鑰匙【胰島素】</strong>打開細胞通道門讓葡萄糖飛入產生 ⚡ATP，並將多餘葡萄糖送入肝臟串成<strong>【肝糖珠鍊】</strong>！</p>`;
+        }
+      } else if (type === 'boba') {
+        bloodSugar = Math.min(265, bloodSugar + 96);
+        syncBloodGlucoseCount();
+        if (isDiabetes) {
+          insulinLevel = 18;
+          card.className = 'p-3 rounded-xl bg-rose-100 border border-rose-400 text-xs space-y-1';
+          card.innerHTML = `<div class="font-extrabold text-rose-950">🚨 嚴重高血糖與尿糖警示！</div>
+            <p class="text-rose-900">全糖珍奶使血管塞滿黃色葡萄糖！因沒有藍色胰島素開門與合成肝糖，血糖衝破腎臟回收上限出現<strong>糖尿</strong>！</p>`;
+        } else {
+          insulinLevel = 96;
+          glucagonLevel = 6;
+          adrenalineLevel = 6;
+          sugarStage.heartBpm = 76;
+          injectInsulinBurst(4, 5);
+          card.className = 'p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs space-y-1';
+          card.innerHTML = `<div class="font-extrabold text-sky-900">🔑 大量胰島素注入！快速合成肝糖珠鍊</div>
+            <p class="text-sky-800">血糖暴增刺激胰臟大量噴射<strong>藍色胰島素</strong>！大量黃色葡萄糖一顆顆飛進肝臟，像拼積木般卡入串聯成<strong>綠色肝糖珠鍊</strong>！</p>`;
+        }
+      } else if (type === 'hunger') {
+        // 新增：飢餓（長時間未進食） -> 血糖偏低 -> 胰臟分泌橘色【升糖素】分解肝糖回升血糖！
+        bloodSugar = Math.max(54, bloodSugar - 32);
+        syncBloodGlucoseCount();
+        insulinLevel = 7;
+        glucagonLevel = 88;
+        adrenalineLevel = 8;
+        sugarStage.heartBpm = 70;
+        sugarStage.adrenalGlow = 0;
+
+        const gt = setTimeout(() => {
+          injectGlycogenBreaker('glucagon', 4);
+          // 肝糖分解後使血糖平穩回升向正常值
+          const recoverTimer = setTimeout(() => {
+            bloodSugar = Math.min(96, bloodSugar + 28);
+            syncBloodGlucoseCount();
+            updateSugarBadges();
+          }, 950);
+          sugarActionTimers.push(recoverTimer);
+        }, 280);
+        sugarActionTimers.push(gt);
+
+        card.className = 'p-3 rounded-xl bg-orange-50 border border-orange-300 text-xs space-y-1';
+        card.innerHTML = `<div class="font-extrabold text-orange-900">🟠 飢餓低血糖 → 胰臟注入「升糖素」！</div>
+          <p class="text-orange-800">長時間未進食使血管內葡萄糖減少（血糖偏低），刺激<strong>胰臟（胰島）</strong>分泌橘色<strong>【升糖素】</strong>撞擊<strong>肝糖珠鍊使其分解回葡萄糖</strong>釋入血液，讓血糖回升！</p>`;
+      } else if (type === 'jog') {
+        // 修正：運動（慢跑 30 分鐘） -> 肌肉耗能產生 ATP + 腎上腺分泌紅色閃電【腎上腺素】加速心跳與分解肝糖補充能量！
+        insulinLevel = 9;
+        glucagonLevel = 16;
+        adrenalineLevel = 82;
+        sugarStage.adrenalReason = 'exercise';
+        sugarStage.cellDoorOpen = 0.85;
+
+        // 肌肉細胞先消耗血管葡萄糖產生 ⚡ATP
+        for (let c = 0; c < 4; c++) {
+          const ct = setTimeout(() => sendGlucoseIntoCell(), c * 160);
+          sugarActionTimers.push(ct);
+        }
+        // 同時腎上腺發光分泌紅色閃電【腎上腺素】（心跳加快至 124 BPM、血壓上升），飛入肝臟分解肝糖補充血糖！
+        const at = setTimeout(() => {
+          injectGlycogenBreaker('adrenaline', 4, 124);
+          bloodSugar = Math.min(148, Math.max(95, bloodSugar + 26));
+          syncBloodGlucoseCount();
+          updateSugarBadges();
+        }, 220);
+        sugarActionTimers.push(at);
+
+        card.className = 'p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs space-y-1';
+        card.innerHTML = `<div class="font-extrabold text-rose-900">⚡ 慢跑運動 → 腎上腺分泌「腎上腺素」！</div>
+          <p class="text-rose-800">運動時肌肉大量耗能（⚡ATP），促使右上<strong>腎上腺</strong>分泌紅色閃電<strong>【腎上腺素】</strong>：使<strong>❤️心跳加快、血壓上升</strong>，並將肝糖快速分解為葡萄糖補充肌肉能量！</p>`;
+      } else if (type === 'dog') {
+        // 遇惡犬驚嚇：腎上腺強烈閃爍爆發大量紅色閃電腎上腺素 -> 急拆肝糖 + 心跳劇烈飆升！
+        insulinLevel = 8;
+        glucagonLevel = 14;
+        adrenalineLevel = 98;
+        sugarStage.adrenalReason = 'scare';
+        bloodSugar = Math.min(215, bloodSugar + 68);
+        injectGlycogenBreaker('adrenaline', 5, 146);
+
+        card.className = 'p-3 rounded-xl bg-purple-50 border border-purple-300 text-xs space-y-1';
+        card.innerHTML = `<div class="font-extrabold text-purple-900">⚡ 遇惡犬驚嚇！「腎上腺素」爆發注入！</div>
+          <p class="text-purple-800">緊急危機使<strong>腎上腺</strong>大量爆發<strong>紅色閃電【腎上腺素】</strong>！心跳飆升至 146 BPM、血壓上升，肝糖珠鍊瞬間大量崩解為葡萄糖應付逃跑或戰鬥！</p>`;
+      } else if (type === 'reset') {
+        bloodSugar = 90;
+        insulinLevel = 14;
+        glucagonLevel = 10;
+        adrenalineLevel = 6;
+        sugarStage.heartBpm = 72;
+        sugarStage.pancreasGlow = 0;
+        sugarStage.adrenalGlow = 0;
+        sugarStage.adrenalReason = '';
+        sugarStage.flyingMolecules = [];
+        sugarStage.glycogenNodes.forEach((n, idx) => { n.filled = idx < 7; n.incoming = false; });
+        syncBloodGlucoseCount();
+
+        card.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs space-y-1';
+        card.innerHTML = `<div class="font-extrabold text-blue-900">🧪 已恢復空腹正常平衡 (90 mg/dL)</div>
+          <p class="text-blue-800">肝糖存量 50%，血液葡萄糖與細胞耗能處於動態平衡。</p>`;
+      }
+      updateSugarBadges();
+    }
+
+    function updateSugarBadges() {
+      const rounded = Math.round(bloodSugar);
+      const badge = document.getElementById('blood-sugar-badge');
+      const alertEl = document.getElementById('sugar-urine-alert');
+      badge.textContent = `血糖：${rounded} mg/dL`;
+      if (rounded > 130) {
+        badge.className = 'text-sm font-black px-3 py-1 rounded-full bg-rose-100 text-rose-800';
+      } else if (rounded < 70) {
+        badge.className = 'text-sm font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        badge.className = 'text-sm font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      }
+      alertEl.classList.toggle('hidden', !(isDiabetes && rounded > 165));
+    }
+
+    // 繪製六角形葡萄糖輔助函式
+    function drawHexagonGlucose(ctx, x, y, r, fillStyle, strokeStyle) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 6;
+        const px = x + r * Math.cos(ang);
+        const py = y + r * Math.sin(ang);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle || '#facc15';
+      ctx.fill();
+      ctx.strokeStyle = strokeStyle || '#fef08a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // 繪製藍色鑰匙狀胰島素粒子
+    function drawInsulinKey(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.5;
+      // 鑰匙圓柄
+      ctx.beginPath();
+      ctx.arc(-4, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 鑰匙齒桿
+      ctx.beginPath();
+      ctx.moveTo(0.5, 0);
+      ctx.lineTo(9, 0);
+      ctx.lineTo(9, 4);
+      ctx.moveTo(5.5, 0);
+      ctx.lineTo(5.5, 3.5);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 繪製紅色閃電狀腎上腺素粒子
+    function drawAdrenalineBolt(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(2, -8);
+      ctx.lineTo(-5, 1);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-3, 8);
+      ctx.lineTo(6, -1);
+      ctx.lineTo(1, -1);
+      ctx.closePath();
+      ctx.fillStyle = '#f43f5e';
+      ctx.fill();
+      ctx.strokeStyle = '#ffe4e6';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function updateAndDrawSugarStage() {
+      const canvas = document.getElementById('sugar-stage-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;  // 520
+      const H = canvas.height; // 380
+
+      // 物理狀態漸進更新
+      if (sugarStage.pancreasGlow > 0) sugarStage.pancreasGlow = Math.max(0, sugarStage.pancreasGlow - 0.012);
+      if (sugarStage.adrenalGlow > 0) sugarStage.adrenalGlow = Math.max(0, sugarStage.adrenalGlow - 0.012);
+      if (sugarStage.receptorLockedTimer > 0) {
+        sugarStage.receptorLockedTimer--;
+        sugarStage.cellDoorOpen += (1.0 - sugarStage.cellDoorOpen) * 0.12;
+      } else {
+        const baseDoor = isDiabetes ? 0.04 : 0.25;
+        sugarStage.cellDoorOpen += (baseDoor - sugarStage.cellDoorOpen) * 0.06;
+      }
+      sugarStage.heartBpm += (72 - sugarStage.heartBpm) * 0.006;
+      sugarStage.heartPhase += (sugarStage.heartBpm / 60) * 0.16;
+
+      if (activeTab !== 'sugar') return;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. 區塊 A1：左上【胰臟（胰島）】(X: 16~248, Y: 14~106)
+      ctx.save();
+      if (sugarStage.pancreasGlow > 0.05) {
+        ctx.shadowColor = sugarStage.pancreasMode === 'insulin' ? '#38bdf8' : '#fb923c';
+        ctx.shadowBlur = 18 * sugarStage.pancreasGlow;
+      }
+      ctx.fillStyle = '#451a03';
+      ctx.strokeStyle = sugarStage.pancreasGlow > 0.1 ? (sugarStage.pancreasMode === 'insulin' ? '#38bdf8' : '#fb923c') : '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(16, 14, 232, 92, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 胰臟器官造型繪製
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(34, 62);
+      ctx.quadraticCurveTo(75, 38, 138, 52);
+      ctx.quadraticCurveTo(195, 62, 222, 58);
+      ctx.quadraticCurveTo(200, 80, 130, 76);
+      ctx.quadraticCurveTo(60, 82, 34, 62);
+      ctx.fill();
+      // 胰島亮點
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(82, 62, 5, 0, Math.PI * 2); ctx.arc(135, 63, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.fillText('區塊 A：胰臟（胰島）', 28, 34);
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = sugarStage.pancreasGlow > 0.15 ? '#7dd3fc' : '#fde68a';
+      const pStatus = isDiabetes ? '⚠️ 胰島素分泌嚴重不足' :
+        (sugarStage.pancreasGlow > 0.15 ? (sugarStage.pancreasMode === 'insulin' ? '🔑 正在噴射注入【胰島素】！' : '🟠 正在注入【升糖素】！') : '監測血糖，分泌胰島素 / 升糖素');
+      ctx.fillText(pStatus, 28, 96);
+
+      // 注入管道 (胰臟 -> 血管)
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(125, 106); ctx.lineTo(125, 132); ctx.stroke();
+
+      // 2. 區塊 A2：右上【腎上腺 ＆ 心臟反應】(X: 268~504, Y: 14~106)
+      ctx.save();
+      if (sugarStage.adrenalGlow > 0.05) {
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 22 * sugarStage.adrenalGlow;
+      }
+      ctx.fillStyle = '#4c0519';
+      ctx.strokeStyle = sugarStage.adrenalGlow > 0.1 ? '#fb7185' : '#e11d48';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(268, 14, 236, 92, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 腎上腺三角帽造型
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.moveTo(286, 72); ctx.lineTo(310, 42); ctx.lineTo(334, 72); ctx.closePath(); ctx.fill();
+      // 跳動心臟圖示
+      const hScale = 1 + 0.14 * Math.max(0, Math.sin(sugarStage.heartPhase));
+      ctx.save();
+      ctx.translate(466, 54);
+      ctx.scale(hScale, hScale);
+      ctx.font = '24px sans-serif';
+      ctx.fillText('❤️', -14, 8);
+      ctx.restore();
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText(`${Math.round(sugarStage.heartBpm)} BPM`, 444, 88);
+
+      ctx.fillStyle = '#ffe4e6';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.fillText('腎上腺 ＆ 心跳血壓反應', 280, 34);
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = sugarStage.adrenalGlow > 0.15 ? '#fde047' : '#fecdd3';
+      const adrenalMsg = sugarStage.adrenalGlow > 0.15
+        ? (sugarStage.adrenalReason === 'exercise' ? '⚡ 運動分泌【腎上腺素】心跳血壓↑' : '⚡ 驚嚇爆發【腎上腺素】心跳血壓↑↑')
+        : '運動 / 緊張驚嚇時分泌腎上腺素';
+      ctx.fillText(adrenalMsg, 280, 96);
+
+      // 注入管道 (腎上腺 -> 血管)
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(355, 106); ctx.lineTo(355, 132); ctx.stroke();
+
+      // 3. 區塊 B：中央橫貫【血液循環血管】(Y: 132~200)
+      ctx.fillStyle = '#450a0a';
+      ctx.fillRect(0, 132, W, 68);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 132); ctx.lineTo(W, 132);
+      ctx.moveTo(0, 200); ctx.lineTo(W, 200);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(254, 202, 202, 0.72)';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillText('區塊 B：中央血液循環血管（黃色六角形 ＝ 葡萄糖）', 12, 147);
+
+      // 繪製背景紅血球流動
+      sugarStage.bloodRbc.forEach(rbc => {
+        rbc.x = (rbc.x + rbc.v) % (W + 20);
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(rbc.x - 10, rbc.y + 8, 8, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 繪製血管內流動的黃色六角形葡萄糖
+      sugarStage.bloodGlucose.forEach(g => {
+        g.x += g.vx;
+        if (g.x > W + 10) g.x = -10;
+        drawHexagonGlucose(ctx, g.x, g.y + 12, 6.2);
+      });
+
+      // 4. 區塊 D：左下【肝臟儲存庫（肝糖珠鍊網格）】(X: 16~252, Y: 232~368)
+      const filledGlycogenCount = sugarStage.glycogenNodes.filter(n => n.filled).length;
+      ctx.fillStyle = '#1e1b4b';
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(16, 232, 236, 136, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#d1fae5';
+      ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
+      ctx.fillText('區塊 D：肝臟（肝糖珠鍊倉庫）', 28, 253);
+
+      // 肝糖存量條
+      const glyPct = Math.round((filledGlycogenCount / sugarStage.glycogenNodes.length) * 100);
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(165, 241, 74, 14);
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(165, 241, (74 * glyPct) / 100, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.fillText(`存量 ${glyPct}%`, 178, 252);
+
+      // 繪製肝糖珠鍊連線與節點（串聯成綠色/金色鎖鏈）
+      for (let row = 0; row < 2; row++) {
+        const startIdx = row * 7;
+        for (let k = 0; k < 6; k++) {
+          const n1 = sugarStage.glycogenNodes[startIdx + k];
+          const n2 = sugarStage.glycogenNodes[startIdx + k + 1];
+          ctx.strokeStyle = (n1.filled && n2.filled) ? '#34d399' : 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = (n1.filled && n2.filled) ? 4 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(n1.x, n1.y);
+          ctx.lineTo(n2.x, n2.y);
+          ctx.stroke();
+        }
+      }
+      sugarStage.glycogenNodes.forEach(node => {
+        if (node.filled) {
+          drawHexagonGlucose(ctx, node.x, node.y, 8, '#10b981', '#fef08a');
+        } else {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 6.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillText('綠色珠鍊＝肝糖（由多顆葡萄糖串聯儲存）', 28, 358);
+
+      // 5. 區塊 C：右下【身體組織細胞（含受體鎖孔與葡萄糖通道門）】(X: 268~504, Y: 232~368)
+      ctx.fillStyle = '#042f2e';
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(268, 232, 236, 136, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // 細胞膜上的「葡萄糖通道門」（位於頂部邊界 X=372, Y=232）
+      const gateCenter = 376;
+      const openOffset = sugarStage.cellDoorOpen * 16; // 開門寬度
+      // 先擦除門洞背景製造開口視覺
+      ctx.fillStyle = '#042f2e';
+      ctx.fillRect(gateCenter - 18, 229, 36, 8);
+      // 左右兩扇門板
+      ctx.fillStyle = sugarStage.cellDoorOpen > 0.45 ? '#38bdf8' : '#f43f5e';
+      ctx.fillRect(gateCenter - 20, 227, Math.max(4, 19 - openOffset), 10);
+      ctx.fillRect(gateCenter + 1 + openOffset, 227, Math.max(4, 19 - openOffset), 10);
+
+      // 細胞膜上的「胰島素受體底座」(X=342, Y=230)
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(340, 231, 6, 0, Math.PI);
+      ctx.fill();
+      if (sugarStage.receptorLockedTimer > 0) {
+        // 顯示插在受體上的藍色胰島素鑰匙！
+        drawInsulinKey(ctx, 340, 222);
+      }
+
+      ctx.fillStyle = '#ccfbf1';
+      ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
+      ctx.fillText('區塊 C：組織細胞', 280, 255);
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = sugarStage.cellDoorOpen > 0.45 ? '#7dd3fc' : '#fda4af';
+      ctx.fillText(sugarStage.cellDoorOpen > 0.45 ? '🔓 通道門已開啟！吸收葡萄糖' : '🔒 通道門關閉（等待胰島素鑰匙）', 280, 274);
+
+      // 細胞核與粒線體發電區
+      ctx.fillStyle = 'rgba(20, 184, 166, 0.25)';
+      ctx.beginPath(); ctx.arc(452, 314, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5eead4';
+      ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+      ctx.fillText('細胞呼吸作用', 422, 312);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('⚡ 產生能量 ATP', 416, 326);
+
+      // 細胞內 ⚡ATP 能量爆發閃光動畫
+      for (let i = sugarStage.cellAtpFlashes.length - 1; i >= 0; i--) {
+        const fl = sugarStage.cellAtpFlashes[i];
+        fl.life -= 0.022;
+        if (fl.life <= 0) {
+          sugarStage.cellAtpFlashes.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = fl.life;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, (1 - fl.life) * 22 + 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.fillText('⚡ATP 能量!', fl.x - 28, fl.y - (1 - fl.life) * 16);
+        ctx.restore();
+      }
+
+      // 6. 更新與繪製所有跨區塊飛行粒子（二次貝茲曲線平滑軌跡）
+      for (let i = sugarStage.flyingMolecules.length - 1; i >= 0; i--) {
+        const m = sugarStage.flyingMolecules[i];
+        m.progress += m.speed;
+        const t = Math.min(1, m.progress);
+        const inv = 1 - t;
+        m.x = inv * inv * m.sx + 2 * inv * t * m.cx + t * t * m.tx;
+        m.y = inv * inv * m.sy + 2 * inv * t * m.cy + t * t * m.ty;
+
+        if (m.type === 'insulin') {
+          drawInsulinKey(ctx, m.x, m.y);
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = 'bold 9.5px "Noto Sans TC", sans-serif';
+          ctx.fillText('胰島素', m.x - 14, m.y - 9);
+        } else if (m.type === 'glucagon') {
+          ctx.fillStyle = '#fb923c';
+          ctx.strokeStyle = '#ffedd5';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fed7aa';
+          ctx.font = 'bold 9.5px "Noto Sans TC", sans-serif';
+          ctx.fillText('升糖素', m.x - 14, m.y - 9);
+        } else if (m.type === 'adrenaline') {
+          drawAdrenalineBolt(ctx, m.x, m.y);
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = 'bold 9.5px "Noto Sans TC", sans-serif';
+          ctx.fillText('腎上腺素', m.x - 18, m.y - 10);
+        } else {
+          // 飛行中的葡萄糖 (飛入細胞 / 飛入肝臟合成 / 肝糖斷裂湧入血管)
+          drawHexagonGlucose(ctx, m.x, m.y, 7, '#facc15', '#ffffff');
+        }
+
+        if (t >= 1) {
+          if (m.onArrive) m.onArrive(m);
+          sugarStage.flyingMolecules.splice(i, 1);
+        }
+      }
+    }
+
+    function drawSugarChart() {
+      const canvas = document.getElementById('sugar-chart-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const mapY = (val) => h - 22 - ((val - 40) / 230) * (h - 38);
+      const y110 = mapY(110);
+      const y70 = mapY(70);
+
+      // 綠色正常範圍區間帶
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.fillRect(36, y110, w - 44, y70 - y110);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(36, y110); ctx.lineTo(w - 8, y110);
+      ctx.moveTo(36, y70); ctx.lineTo(w - 8, y70);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(36, 12); ctx.lineTo(36, h - 22); ctx.lineTo(w - 8, h - 22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText('230', 8, mapY(230) + 3);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('110', 8, y110 + 3);
+      ctx.fillText('70', 14, y70 + 3);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('時間推進 ➔', w - 72, h - 6);
+
+      const stepX = (w - 46) / (sugarHistory.length - 1);
+
+      const plotHormone = (key, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        sugarHistory.forEach((pt, idx) => {
+          const x = 36 + idx * stepX;
+          const y = h - 24 - (pt[key] / 100) * (h - 48);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      plotHormone('insulin', '#38bdf8');
+      plotHormone('glucagon', '#fb923c');
+      plotHormone('adrenaline', '#f43f5e');
+
+      // 血糖濃度主曲線
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      sugarHistory.forEach((pt, idx) => {
+        const x = 36 + idx * stepX;
+        const y = mapY(pt.sugar);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+
+    /* =========================================================================
+       分頁 3：🫁 呼吸運動與氣體恆定（含肌肉排放灰色 CO2 氣泡流向腦幹）
+       ========================================================================= */
+    let breathMode = 'auto';
+    let exerciseLevel = 'rest';
+    let breathPhaseVal = 50;
+    let breathClock = 0;
+    const risingCo2Bubbles = Array.from({ length: 14 }, (_, i) => ({ y: 295 - i * 16 }));
+
+    function setBreathMode(mode) {
+      breathMode = mode;
+      const btnAuto = document.getElementById('btn-breath-auto');
+      const btnManual = document.getElementById('btn-breath-manual');
+      document.getElementById('breath-auto-controls').classList.toggle('hidden', mode !== 'auto');
+      document.getElementById('breath-manual-controls').classList.toggle('hidden', mode !== 'manual');
+
+      if (mode === 'auto') {
+        btnAuto.className = 'py-2.5 px-2.5 rounded-xl font-bold text-xs border-2 border-blue-600 bg-blue-50 text-blue-700 transition';
+        btnManual.className = 'py-2.5 px-2.5 rounded-xl font-bold text-xs border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+      } else {
+        btnManual.className = 'py-2.5 px-2.5 rounded-xl font-bold text-xs border-2 border-amber-600 bg-amber-50 text-amber-800 transition';
+        btnAuto.className = 'py-2.5 px-2.5 rounded-xl font-bold text-xs border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        updateManualBreath();
+      }
+    }
+
+    function setExerciseLevel(level) {
+      exerciseLevel = level;
+      const styles = {
+        rest: 'bg-emerald-600 text-white',
+        walk: 'bg-sky-600 text-white',
+        sport: 'bg-rose-600 text-white'
+      };
+      ['rest', 'walk', 'sport'].forEach(id => {
+        const el = document.getElementById(`btn-ex-${id}`);
+        el.className = `w-full py-2.5 px-3 rounded-xl font-bold text-sm flex items-center justify-between transition ${id === level ? styles[id] : 'bg-white hover:bg-slate-100 border border-slate-200 text-slate-700'}`;
+      });
+      updateExerciseStats();
+    }
+
+    function updateExerciseStats() {
+      const co2Badge = document.getElementById('co2-level-badge');
+      const co2Bar = document.getElementById('co2-meter-bar');
+      const o2Badge = document.getElementById('o2-level-badge');
+      const o2Bar = document.getElementById('o2-meter-bar');
+      const rateVal = document.getElementById('breath-rate-val');
+      const brainCore = document.getElementById('breath-brain-core');
+      const brainBox = document.getElementById('breath-brain-box');
+      const brainCo2Text = document.getElementById('breath-brain-co2-text');
+      const brainSig = document.getElementById('breath-brain-signal');
+      const muscleCo2Label = document.getElementById('muscle-co2-label');
+      const nerveLine = document.getElementById('breath-nerve-line');
+
+      if (exerciseLevel === 'rest') {
+        co2Badge.textContent = '40 mmHg 正常';
+        co2Badge.className = 'font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        co2Bar.style.width = '34%';
+        o2Badge.textContent = '98% 充足';
+        o2Bar.style.width = '98%';
+        rateVal.innerHTML = '15 <span class="text-xs font-normal">次 / 分鐘</span>';
+        brainCore.setAttribute('fill', '#38bdf8');
+        brainCore.classList.remove('brain-alert');
+        brainBox.setAttribute('stroke', '#475569');
+        brainCo2Text.textContent = '偵測血液 CO₂：正常';
+        brainSig.textContent = '維持平穩呼吸節律';
+        brainSig.setAttribute('fill', '#38bdf8');
+        nerveLine.setAttribute('stroke', '#38bdf8');
+        muscleCo2Label.textContent = '平穩排放少量 CO₂';
+      } else if (exerciseLevel === 'walk') {
+        co2Badge.textContent = '47 mmHg 偏高';
+        co2Badge.className = 'font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+        co2Bar.style.width = '62%';
+        o2Badge.textContent = '97% 正常';
+        o2Bar.style.width = '95%';
+        rateVal.innerHTML = '24 <span class="text-xs font-normal">次 / 分鐘</span>';
+        brainCore.setAttribute('fill', '#f59e0b');
+        brainCore.classList.remove('brain-alert');
+        brainBox.setAttribute('stroke', '#f59e0b');
+        brainCo2Text.textContent = '偵測血液 CO₂：升高 ↑';
+        brainSig.textContent = '發出神經訊號：加快呼吸';
+        brainSig.setAttribute('fill', '#fbbf24');
+        nerveLine.setAttribute('stroke', '#fbbf24');
+        muscleCo2Label.textContent = '運動產能・CO₂ 排放增加 ↑';
+      } else {
+        co2Badge.textContent = '58 mmHg 激增警示！';
+        co2Badge.className = 'font-black px-2 py-0.5 rounded bg-rose-500/30 text-rose-300';
+        co2Bar.style.width = '94%';
+        o2Badge.textContent = '95% 仍充足';
+        o2Bar.style.width = '92%';
+        rateVal.innerHTML = '42 <span class="text-xs font-normal">次 / 分鐘</span>';
+        brainCore.setAttribute('fill', '#ef4444');
+        brainCore.classList.add('brain-alert');
+        brainBox.setAttribute('stroke', '#ef4444');
+        brainCo2Text.textContent = '🚨 偵測 CO₂ 濃度過高！';
+        brainSig.textContent = '⚡ 強烈神經訊號：急促深呼吸！';
+        brainSig.setAttribute('fill', '#fda4af');
+        nerveLine.setAttribute('stroke', '#ef4444');
+        muscleCo2Label.textContent = '🔥 劇烈排放大量灰色 CO₂！';
+      }
+    }
+
+    function animateRisingCo2() {
+      if (activeTab !== 'breath') return;
+      const count = exerciseLevel === 'rest' ? 3 : (exerciseLevel === 'walk' ? 7 : 14);
+      const speed = exerciseLevel === 'rest' ? 0.65 : (exerciseLevel === 'walk' ? 1.3 : 2.5);
+      const container = document.getElementById('breath-rising-co2');
+      if (!container) return;
+
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const b = risingCo2Bubbles[i];
+        b.y -= speed;
+        if (b.y < 76) b.y = 295;
+        const xOffset = 385 + Math.sin(b.y * 0.08 + i) * 4;
+        const fillCol = exerciseLevel === 'sport' ? '#94a3b8' : '#64748b';
+        const strokeCol = exerciseLevel === 'sport' ? '#fca5a5' : '#cbd5e1';
+        html += `<g transform="translate(${xOffset.toFixed(1)}, ${b.y.toFixed(1)})">
+          <circle cx="0" cy="0" r="8" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.2"/>
+          <text x="-7" y="3" font-size="7" font-weight="bold" fill="#ffffff">CO₂</text>
+        </g>`;
+      }
+      container.innerHTML = html;
+    }
+
+    let prevManualVal = 85;
+    function updateManualBreath() {
+      const val = parseInt(document.getElementById('diaphragm-slider').value, 10);
+      const inhaling = val >= prevManualVal;
+      prevManualVal = val;
+      breathPhaseVal = val;
+      const badge = document.getElementById('manual-phase-badge');
+      badge.textContent = val >= 50 ? '吸氣擴張態' : '呼氣壓縮態';
+      badge.className = `text-xs font-black px-2 py-0.5 rounded text-white ${val >= 50 ? 'bg-sky-600' : 'bg-amber-600'}`;
+      renderThoraxSVG(breathPhaseVal, val >= 50);
+    }
+
+    function renderThoraxSVG(val, inhalingFlag) {
+      const ratio = val / 100;
+      const controlY = 212 + ratio * 65;
+      const edgeY = 266 + ratio * 10;
+      document.getElementById('diaphragm-path').setAttribute('d', `M 58 ${edgeY} Q 172 ${controlY} 286 ${edgeY}`);
+
+      const scaleX = (0.84 + ratio * 0.22).toFixed(3);
+      const scaleY = (0.82 + ratio * 0.24).toFixed(3);
+      document.getElementById('lungs-group').setAttribute('transform', `translate(172, 185) scale(${scaleX}, ${scaleY})`);
+
+      const ribY = ((1 - ratio) * 9).toFixed(1);
+      const ribScaleX = (0.96 + ratio * 0.06).toFixed(3);
+      document.getElementById('ribs-group').setAttribute('transform', `translate(${(172 * (1 - ribScaleX)).toFixed(1)}, ${ribY}) scale(${ribScaleX}, 1)`);
+
+      const indicator = document.getElementById('breath-phase-indicator');
+      const airLine = document.getElementById('airflow-line');
+      const airHead = document.getElementById('airflow-head');
+      const airText = document.getElementById('airflow-text');
+
+      if (inhalingFlag) {
+        indicator.textContent = '💨 吸氣中（胸腔擴大）';
+        indicator.className = 'text-sm font-black px-3 py-1 rounded-full bg-sky-100 text-sky-800';
+        airLine.setAttribute('stroke', '#38bdf8');
+        airHead.setAttribute('points', '172,104 163,88 181,88');
+        airHead.setAttribute('fill', '#38bdf8');
+        airText.textContent = '藍色氣流進入肺泡';
+        airText.setAttribute('fill', '#38bdf8');
+        document.getElementById('diaphragm-svg-label').textContent = '橫膈膜：收縮下降變平 ↓';
+        document.getElementById('rib-label').textContent = '肋骨上舉外擴 ↑';
+        document.getElementById('stat-ribs').textContent = '上舉外擴 ↑';
+        document.getElementById('stat-diaphragm').textContent = '收縮下降（變平）↓';
+        document.getElementById('stat-volume').textContent = '擴大 ↑';
+        document.getElementById('stat-pressure').textContent = '變小 ↓ (氣體流入)';
+      } else {
+        indicator.textContent = '😮‍💨 呼氣中（胸腔縮小）';
+        indicator.className = 'text-sm font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        airLine.setAttribute('stroke', '#fb923c');
+        airHead.setAttribute('points', '172,4 163,20 181,20');
+        airHead.setAttribute('fill', '#fb923c');
+        airText.textContent = '氣流排出體外 (CO₂)';
+        airText.setAttribute('fill', '#fb923c');
+        document.getElementById('diaphragm-svg-label').textContent = '橫膈膜：舒張上升拱起 ↑';
+        document.getElementById('rib-label').textContent = '肋骨下降 ↓';
+        document.getElementById('stat-ribs').textContent = '下降內縮 ↓';
+        document.getElementById('stat-diaphragm').textContent = '舒張上升（拱起）↑';
+        document.getElementById('stat-volume').textContent = '縮小 ↓';
+        document.getElementById('stat-pressure').textContent = '變大 ↑ (氣體排出)';
+      }
+    }
+
+
+    /* =========================================================================
+       分頁 4：💧 水分與排泄恆定（高視覺化全身循環與泌尿追蹤粒子舞台）
+       ========================================================================= */
+    const waterStage = {
+      hydration: 55,           // 0(缺水脫水) ~ 100(水分充沛)
+      bladderLevel: 35,        // 0 ~ 100% 膀胱儲尿液位
+      bladderUreaConcentration: 0.45, // 決定膀胱尿液顏色深淺 (0:極淡黃 ~ 1:深琥珀色)
+      isUrinating: false,
+      drinkBurstEffects: [],   // 點擊喝大杯水湧入血管的水滴特效
+      sweatLossEffects: [],    // 點擊大熱天流汗飄走的水蒸氣特效
+      liverSparkles: [],       // 肝臟內氨轉成尿素的化學解毒閃光 [{x, y, life}]
+      bloodWaterDrops: [],     // 循環血管中的藍色水滴粒子
+      wasteParticles: [],      // 含氮廢物粒子（stage: 'ammonia_to_liver' -> 'detox_in_liver' -> 'urea_to_kidney' -> 'ureter_to_bladder'）
+      ureterWaterDrops: [],    // 濾入左右輸尿管往下滑落滴入膀胱的尿液水滴
+      reabsorbedDrops: [],     // 在腎臟彎回血管的水分再吸收粒子 (♻️視覺化！)
+      urethraOutParticles: [], // 排尿時從尿道排出的粒子流
+      trackedBatchActive: false
+    };
+
+    // 初始化血管內循環水滴
+    for (let i = 0; i < 24; i++) {
+      waterStage.bloodWaterDrops.push({
+        t: Math.random(), // 0 ~ 1 沿上中下循環主幹道流動
+        laneOffset: (Math.random() - 0.5) * 12
+      });
+    }
+
+    function onWaterSliderInput() {
+      waterStage.hydration = parseInt(document.getElementById('water-slider').value, 10);
+      syncWaterUI();
+    }
+
+    function triggerSweatLoss() {
+      waterStage.hydration = Math.max(8, waterStage.hydration - 32);
+      document.getElementById('water-slider').value = waterStage.hydration;
+      for (let i = 0; i < 12; i++) {
+        waterStage.sweatLossEffects.push({
+          x: 50 + Math.random() * 120,
+          y: 35 + Math.random() * 25,
+          vy: -1.1 - Math.random() * 0.8,
+          life: 1.0
+        });
+      }
+      syncWaterUI();
+    }
+
+    function triggerDrinkWater() {
+      waterStage.hydration = Math.min(96, waterStage.hydration + 36);
+      document.getElementById('water-slider').value = waterStage.hydration;
+      for (let i = 0; i < 16; i++) {
+        waterStage.drinkBurstEffects.push({
+          x: 470 + (Math.random() - 0.5) * 30,
+          y: 25 + Math.random() * 25,
+          tx: 260, ty: 118,
+          progress: 0,
+          speed: 0.03 + Math.random() * 0.025
+        });
+      }
+      syncWaterUI();
+    }
+
+    // 點擊「🥩 吃蛋白質大餐」：左上全身細胞吐出一批高亮紫色劇毒【☠️氨 NH3】！
+    function spawnProteinMealBatch() {
+      waterStage.trackedBatchActive = true;
+      highlightNitrogenCard(1, '步驟 1【細胞產氨】：蛋白質代謝產生紫色劇毒【☠️氨 NH₃】進入血液！');
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          waterStage.wasteParticles.push({
+            stage: 'ammonia_to_liver',
+            progress: 0,
+            isTracked: i === 0,
+            side: i % 2 === 0 ? -1 : 1, // 左腎或右腎分流
+            detoxTimer: 0
+          });
+        }, i * 320);
+      }
+    }
+
+    // 點擊「🚽 排尿」：打開括約肌排空膀胱
+    function triggerUrination() {
+      if (waterStage.bladderLevel <= 2) return;
+      waterStage.isUrinating = true;
+      highlightNitrogenCard(4, '步驟 4【排尿完成】：膀胱括約肌打開，含尿素的尿液經由尿道排出體外！');
+    }
+
+    function highlightNitrogenCard(stepNum, text) {
+      for (let s = 1; s <= 4; s++) {
+        const el = document.getElementById(`step-card-${s}`);
+        if (s === stepNum) {
+          el.className = 'p-1.5 rounded-lg bg-purple-600 text-white shadow-sm scale-105 transition';
+        } else {
+          el.className = 'p-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition';
+        }
+      }
+      if (text) {
+        document.getElementById('nitrogen-live-desc').innerHTML = text;
+      }
+    }
+
+    function getUrineColorHex(concentration) {
+      // concentration 0(極淡清澈黃) ~ 1(濃縮深琥珀橘褐色)
+      if (concentration > 0.72) return '#d97706';
+      if (concentration > 0.42) return '#facc15';
+      return '#fef08a';
+    }
+
+    function syncWaterUI() {
+      const h = waterStage.hydration;
+      const badge = document.getElementById('water-state-badge');
+      const thirstPill = document.getElementById('thirst-pill');
+      const meterText = document.getElementById('blood-water-meter-text');
+      const meterBar = document.getElementById('blood-water-meter-bar');
+      const reabsorbBanner = document.getElementById('kidney-reabsorb-banner');
+      const beaker = document.getElementById('beaker-liquid');
+      const volText = document.getElementById('urine-vol-text');
+      const colText = document.getElementById('urine-color-text');
+
+      meterBar.style.width = `${h}%`;
+
+      if (h < 35) {
+        badge.textContent = '🏜️ 缺水濃稠';
+        badge.className = 'text-xs font-black px-2 py-0.5 rounded bg-amber-100 text-amber-800';
+        thirstPill.textContent = '🥵 腦幹警報：產生口渴感！快喝水！';
+        thirstPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-600 text-white animate-pulse';
+        meterText.textContent = `${h}% 缺水（濃度過高）`;
+        meterText.className = 'font-black text-amber-400';
+        reabsorbBanner.innerHTML = '♻️ 腎臟省水指令：<strong>大量水分再吸收回血液</strong>，僅極少水分排入輸尿管！';
+
+        beaker.setAttribute('y', '72');
+        beaker.setAttribute('height', '21');
+        beaker.setAttribute('fill', '#d97706');
+        volText.textContent = '排尿量極少 ↓';
+        colText.textContent = '深琥珀濃黃色';
+        colText.className = 'font-black text-amber-700';
+      } else if (h > 70) {
+        badge.textContent = '🌊 水分過多';
+        badge.className = 'text-xs font-black px-2 py-0.5 rounded bg-sky-100 text-sky-800';
+        thirstPill.textContent = '💧 腦幹：水分充沛不口渴';
+        thirstPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+        meterText.textContent = `${h}% 充沛（濃度偏低）`;
+        meterText.className = 'font-black text-sky-400';
+        reabsorbBanner.innerHTML = '🌊 腎臟排水指令：減少水分再吸收，<strong>大量多餘水滴快速濾入輸尿管</strong>！';
+
+        beaker.setAttribute('y', '24');
+        beaker.setAttribute('height', '69');
+        beaker.setAttribute('fill', '#fef08a');
+        volText.textContent = '排尿量大幅增加 ↑';
+        colText.textContent = '清澈淡黃透明色';
+        colText.className = 'font-black text-yellow-600';
+      } else {
+        badge.textContent = '💧 正常平衡';
+        badge.className = 'text-xs font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        thirstPill.textContent = '腦幹：水分適中無口渴';
+        thirstPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        meterText.textContent = `${h}% 正常恆定`;
+        meterText.className = 'font-black text-emerald-400';
+        reabsorbBanner.innerHTML = '⚖️ 腎臟調節：正常過濾尿素並再吸收適量水分回血液。';
+
+        beaker.setAttribute('y', '48');
+        beaker.setAttribute('height', '45');
+        beaker.setAttribute('fill', '#facc15');
+        volText.textContent = '正常適量';
+        colText.textContent = '一般淡黃色';
+        colText.className = 'font-black text-amber-500';
+      }
+    }
+
+    // 定期背景自動產生少量基礎代謝氨粒子，讓舞台永遠保持生動活絡
+    let autoWasteTick = 0;
+
+    function updateAndDrawWaterStage() {
+      const canvas = document.getElementById('water-stage-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;  // 520
+      const H = canvas.height; // 400
+      const hyd = waterStage.hydration;
+      const isDehydrated = hyd < 35;
+      const isOverhydrated = hyd > 70;
+
+      // 背景自動產生基礎含氮廢物與腎臟水滴分流
+      autoWasteTick++;
+      if (autoWasteTick % 135 === 0 && waterStage.wasteParticles.length < 14) {
+        waterStage.wasteParticles.push({
+          stage: 'ammonia_to_liver',
+          progress: 0,
+          isTracked: false,
+          side: Math.random() < 0.5 ? -1 : 1,
+          detoxTimer: 0
+        });
+      }
+
+      // 依水分狀態決定腎臟濾入輸尿管的水滴頻率 vs 再吸收回血管的水滴頻率
+      const urineDropInterval = isDehydrated ? 75 : (isOverhydrated ? 14 : 34);
+      if (autoWasteTick % urineDropInterval === 0) {
+        waterStage.ureterWaterDrops.push({
+          side: Math.random() < 0.5 ? -1 : 1,
+          progress: 0
+        });
+      }
+      const reabsorbInterval = isDehydrated ? 14 : (isOverhydrated ? 65 : 28);
+      if (autoWasteTick % reabsorbInterval === 0) {
+        waterStage.reabsorbedDrops.push({
+          side: Math.random() < 0.5 ? -1 : 1,
+          progress: 0
+        });
+      }
+
+      // 膀胱尿液顏色濃度漸進平滑跟隨體內水分狀態
+      const targetConc = isDehydrated ? 0.9 : (isOverhydrated ? 0.18 : 0.48);
+      waterStage.bladderUreaConcentration += (targetConc - waterStage.bladderUreaConcentration) * 0.04;
+
+      // 排尿動作更新
+      if (waterStage.isUrinating) {
+        waterStage.bladderLevel = Math.max(0, waterStage.bladderLevel - 1.8);
+        for (let k = 0; k < 2; k++) {
+          waterStage.urethraOutParticles.push({
+            x: 260 + (Math.random() - 0.5) * 10,
+            y: 356,
+            vy: 2.8 + Math.random() * 1.5,
+            isUrea: Math.random() < 0.35,
+            color: getUrineColorHex(waterStage.bladderUreaConcentration)
+          });
+        }
+        if (waterStage.bladderLevel <= 0) {
+          waterStage.isUrinating = false;
+        }
+      }
+      document.getElementById('bladder-pct-label').textContent = `儲尿量 ${Math.round(waterStage.bladderLevel)}%`;
+
+      // 更新含氮廢物粒子四階段生命週期
+      for (let i = waterStage.wasteParticles.length - 1; i >= 0; i--) {
+        const wp = waterStage.wasteParticles[i];
+        if (wp.stage === 'ammonia_to_liver') {
+          wp.progress += 0.014;
+          if (wp.progress >= 1) {
+            wp.stage = 'detox_in_liver';
+            wp.detoxTimer = 0;
+            waterStage.liverSparkles.push({ x: 255 + (Math.random() - 0.5) * 36, y: 116 + (Math.random() - 0.5) * 18, life: 1.0 });
+            if (wp.isTracked) highlightNitrogenCard(2, '步驟 2【肝臟解毒】：紫色劇毒【☠️氨】在肝臟內發生化學轉換，變色成為低毒橘黃色【尿素】！');
+          }
+        } else if (wp.stage === 'detox_in_liver') {
+          wp.detoxTimer += 0.032;
+          if (wp.detoxTimer >= 1) {
+            wp.stage = 'urea_to_kidney';
+            wp.progress = 0;
+          }
+        } else if (wp.stage === 'urea_to_kidney') {
+          wp.progress += 0.016;
+          if (wp.progress >= 1) {
+            wp.stage = 'ureter_to_bladder';
+            wp.progress = 0;
+            if (wp.isTracked) highlightNitrogenCard(3, '步驟 3【腎臟過濾】：腎臟攔截濾出橘黃色【尿素】，連同水滴沿輸尿管滑落滴入膀胱！');
+          }
+        } else if (wp.stage === 'ureter_to_bladder') {
+          wp.progress += 0.015;
+          if (wp.progress >= 1) {
+            waterStage.bladderLevel = Math.min(100, waterStage.bladderLevel + 2.4);
+            if (wp.isTracked) highlightNitrogenCard(4, '步驟 4【膀胱儲尿】：尿素與尿液滴入並撐大膀胱！可點擊左側「🚽 排尿」排空膀胱。');
+            waterStage.wasteParticles.splice(i, 1);
+          }
+        }
+      }
+
+      // 更新輸尿管水滴滑落至膀胱
+      for (let i = waterStage.ureterWaterDrops.length - 1; i >= 0; i--) {
+        const ud = waterStage.ureterWaterDrops[i];
+        ud.progress += 0.018;
+        if (ud.progress >= 1) {
+          waterStage.bladderLevel = Math.min(100, waterStage.bladderLevel + (isOverhydrated ? 1.6 : 0.7));
+          waterStage.ureterWaterDrops.splice(i, 1);
+        }
+      }
+
+      // 更新腎臟水分再吸收回血管粒子
+      for (let i = waterStage.reabsorbedDrops.length - 1; i >= 0; i--) {
+        const rd = waterStage.reabsorbedDrops[i];
+        rd.progress += 0.024;
+        if (rd.progress >= 1) waterStage.reabsorbedDrops.splice(i, 1);
+      }
+
+      if (activeTab !== 'water') return;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // ================= 繪製解剖流程舞台構造 =================
+
+      // 0. 血管主管道網路（細胞 -> 肝臟 -> 下行大動脈分流至左右腎臟 -> 再吸收靜脈回流）
+      const bloodColor = isDehydrated ? '#7f1d1d' : '#991b1b'; // 缺水時血液較深濃稠
+      ctx.strokeStyle = bloodColor;
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      // 左上細胞(90, 116) -> 中央肝臟(260, 116)
+      ctx.moveTo(95, 116); ctx.lineTo(260, 116);
+      // 肝臟(260, 116) -> 往下分流至左腎(135, 208) 與 右腎(385, 208)
+      ctx.moveTo(260, 138); ctx.lineTo(260, 175);
+      ctx.lineTo(145, 205);
+      ctx.moveTo(260, 175);
+      ctx.lineTo(375, 205);
+      ctx.stroke();
+
+      // 腎臟水分再吸收回流靜脈血管 (左右腎外側彎回全身循環)
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.moveTo(95, 210); ctx.quadraticCurveTo(38, 210, 42, 155);
+      ctx.moveTo(425, 210); ctx.quadraticCurveTo(482, 210, 478, 155);
+      ctx.stroke();
+
+      // 繪製血管中流動的藍色水滴粒子 (數量直接隨水分滑桿增減！)
+      const visibleBloodWater = Math.max(4, Math.round((hyd / 100) * 24));
+      for (let i = 0; i < visibleBloodWater; i++) {
+        const bw = waterStage.bloodWaterDrops[i];
+        bw.t = (bw.t + 0.006) % 1;
+        let wx, wy;
+        if (bw.t < 0.45) {
+          const p = bw.t / 0.45;
+          wx = 100 + p * 160;
+          wy = 116 + bw.laneOffset * 0.4;
+        } else {
+          const p = (bw.t - 0.45) / 0.55;
+          const side = i % 2 === 0 ? -1 : 1;
+          wx = 260 + side * p * 115;
+          wy = 140 + p * 65;
+        }
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(wx, wy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 1. 上方【腦幹（口渴與水分調節中樞）】(X: 180~340, Y: 10~66)
+      ctx.save();
+      if (isDehydrated) {
+        const pulse = 0.5 + 0.5 * Math.sin(autoWasteTick * 0.15);
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 12 + pulse * 14;
+      }
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = isDehydrated ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(175, 10, 170, 54, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('🧠 腦幹（口渴中樞）', 192, 29);
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = isDehydrated ? '#fca5a5' : '#7dd3fc';
+      ctx.fillText(isDehydrated ? '🥵 血液太濃！發出「口渴＋省水」令' : (isOverhydrated ? '💧 水分充沛，下令排出多餘水' : '⚖️ 血液濃度適中，無口渴感'), 184, 49);
+
+      // 缺水時腦幹發出的紅色閃爍波紋與向腎臟下達的「省水指令虛線」
+      if (isDehydrated) {
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(175, 42); ctx.quadraticCurveTo(130, 120, 130, 176);
+        ctx.moveTo(345, 42); ctx.quadraticCurveTo(390, 120, 390, 176);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 醒目口渴警示牌
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.roundRect(356, 14, 152, 34, 9); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+        ctx.fillText('🥵 口渴感！快喝水！', 366, 35);
+      }
+
+      // 2. 左上【全身組織細胞（分解蛋白質產生劇毒氨）】(X: 14~136, Y: 78~148)
+      ctx.fillStyle = '#064e3b';
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(14, 78, 122, 68, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d1fae5';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('1. 全身細胞', 24, 98);
+      ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#e9d5ff';
+      ctx.fillText('代謝蛋白質吐出：', 24, 116);
+      ctx.fillStyle = '#d8b4fe';
+      ctx.fillText('☠️ 氨 (NH₃ 劇毒)', 24, 134);
+
+      // 3. 中上【肝臟（解毒轉換工廠：氨 → 尿素）】(X: 192~328, Y: 80~150)
+      ctx.fillStyle = '#3b0764';
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(192, 80, 136, 68, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f3e8ff';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('2. 肝臟（解毒工廠）', 204, 100);
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('✨ 氨 ➔ 轉成【尿素】', 204, 120);
+      ctx.font = '9.5px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#ddd6fe';
+      ctx.fillText('毒性降低，送入血液', 204, 137);
+
+      // 肝臟化學解毒閃光特效
+      for (let i = waterStage.liverSparkles.length - 1; i >= 0; i--) {
+        const sp = waterStage.liverSparkles[i];
+        sp.life -= 0.03;
+        if (sp.life <= 0) { waterStage.liverSparkles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, (1 - sp.life) * 20 + 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. 左右【輸尿管】管道（先畫管道，再畫腎臟與滑落粒子）
+      // 左輸尿管: (135, 240) -> (235, 315) | 右輸尿管: (385, 240) -> (285, 315)
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.moveTo(135, 238); ctx.quadraticCurveTo(155, 290, 232, 312);
+      ctx.moveTo(385, 238); ctx.quadraticCurveTo(365, 290, 288, 312);
+      ctx.stroke();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillText('輸尿管', 166, 274);
+      ctx.fillText('輸尿管', 318, 274);
+
+      // 5. 中央左右【腎臟（過濾尿素 ＆ 水分再吸收分流透視）】
+      const drawKidneyBox = (cx, cy, labelSide) => {
+        ctx.fillStyle = '#7c2d12';
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - 58, cy - 34, 116, 68, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffedd5';
+        ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+        ctx.fillText(`3. ${labelSide}腎臟(過濾)`, cx - 44, cy - 14);
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = isDehydrated ? '#4ade80' : (isOverhydrated ? '#7dd3fc' : '#fde047');
+        ctx.fillText(isDehydrated ? '♻️ 大量水再吸收！' : (isOverhydrated ? '🌊 多餘水排入尿！' : '⚖️ 濾出尿素與水'), cx - 46, cy + 5);
+        ctx.font = '9.5px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#fed7aa';
+        ctx.fillText('形成「尿液」↓', cx - 34, cy + 23);
+      };
+      drawKidneyBox(135, 210, '左');
+      drawKidneyBox(385, 210, '右');
+
+      // 繪製腎臟「♻️ 水分再吸收回血液」彎曲回流藍色水滴動畫
+      waterStage.reabsorbedDrops.forEach(rd => {
+        const t = rd.progress;
+        const sx = rd.side === -1 ? 95 : 425;
+        const cx = rd.side === -1 ? 38 : 482;
+        const tx = rd.side === -1 ? 42 : 478;
+        const inv = 1 - t;
+        const x = inv * inv * sx + 2 * inv * t * cx + t * t * tx;
+        const y = inv * inv * 210 + 2 * inv * t * 210 + t * t * 155;
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      if (isDehydrated) {
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText('♻️水回流血管', 8, 182);
+        ctx.fillText('♻️水回流血管', 438, 182);
+      }
+
+      // 繪製沿輸尿管往下滑落滴入膀胱的水滴
+      waterStage.ureterWaterDrops.forEach(ud => {
+        const t = ud.progress;
+        const inv = 1 - t;
+        const sx = ud.side === -1 ? 135 : 385;
+        const cx = ud.side === -1 ? 155 : 365;
+        const tx = ud.side === -1 ? 236 : 284;
+        const x = inv * inv * sx + 2 * inv * t * cx + t * t * tx;
+        const y = inv * inv * 242 + 2 * inv * t * 290 + t * t * 314;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 6. 下方【膀胱（隨儲尿量真實膨脹變色）＆ 尿道】
+      const bRatio = waterStage.bladderLevel / 100;
+      const bRx = 46 + bRatio * 15; // 膀胱隨尿量微微橫向與縱向脹大
+      const bRy = 28 + bRatio * 9;
+      const bCx = 260, bCy = 330;
+      const urineHex = getUrineColorHex(waterStage.bladderUreaConcentration);
+
+      // 尿道出口管
+      ctx.strokeStyle = waterStage.isUrinating ? urineHex : '#64748b';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(bCx, bCy + bRy - 2); ctx.lineTo(bCx, 392); ctx.stroke();
+
+      // 膀胱腔體與內部動態液位裁切繪製
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(bCx, bCy, bRx, bRy, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.clip();
+
+      // 膀胱內尿液填充高度與深淺顏色
+      const fillH = (bRy * 2) * bRatio;
+      const fillTopY = (bCy + bRy) - fillH;
+      ctx.fillStyle = urineHex;
+      ctx.globalAlpha = 0.88;
+      ctx.fillRect(bCx - bRx - 4, fillTopY, bRx * 2 + 8, fillH + 4);
+      ctx.restore();
+
+      // 膀胱外壁邊框
+      ctx.strokeStyle = waterStage.bladderLevel > 80 ? '#ef4444' : '#eab308';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(bCx, bCy, bRx, bRy, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+      ctx.fillText(`膀胱 (${Math.round(waterStage.bladderLevel)}%)`, bCx - 32, bCy + 4);
+      if (waterStage.bladderLevel >= 78 && !waterStage.isUrinating) {
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.fillText('🚨 膀胱脹滿產生尿意！請點排尿', 330, 342);
+      }
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+      ctx.fillText('尿道排出 ↓', bCx + 14, 386);
+
+      // 排尿時經尿道排出的液流粒子
+      for (let i = waterStage.urethraOutParticles.length - 1; i >= 0; i--) {
+        const up = waterStage.urethraOutParticles[i];
+        up.y += up.vy;
+        if (up.y > H + 8) { waterStage.urethraOutParticles.splice(i, 1); continue; }
+        ctx.fillStyle = up.isUrea ? '#f59e0b' : up.color;
+        ctx.beginPath(); ctx.arc(up.x, up.y, up.isUrea ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 7. 繪製主角：含氮廢物粒子（紫色劇毒【☠️氨】 -> 肝臟變色 -> 橘黃色【尿素】 -> 腎臟濾入輸尿管）
+      waterStage.wasteParticles.forEach(wp => {
+        let x = 0, y = 0;
+        if (wp.stage === 'ammonia_to_liver') {
+          x = 128 + wp.progress * 82;
+          y = 116;
+          // 紫色劇毒粒子【氨】
+          ctx.fillStyle = '#9333ea';
+          ctx.strokeStyle = '#f3e8ff';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.fillText('☠️氨', x - 9, y + 3);
+        } else if (wp.stage === 'detox_in_liver') {
+          x = 235 + wp.detoxTimer * 35;
+          y = 118;
+          // 肝臟內變色轉換動畫（紫 -> 橘黃）
+          const isHalf = wp.detoxTimer > 0.5;
+          ctx.fillStyle = isHalf ? '#f59e0b' : '#a855f7';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.fillText(isHalf ? '尿素' : '轉換', x - 9, y + 3);
+        } else if (wp.stage === 'urea_to_kidney') {
+          const t = wp.progress;
+          const tx = wp.side === -1 ? 142 : 378;
+          x = 260 + (tx - 260) * t;
+          y = 142 + (205 - 142) * t;
+          // 橘黃色低毒【尿素】
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 8px sans-serif';
+          ctx.fillText('尿素', x - 8, y + 3);
+        } else if (wp.stage === 'ureter_to_bladder') {
+          const t = wp.progress;
+          const inv = 1 - t;
+          const sx = wp.side === -1 ? 135 : 385;
+          const cx = wp.side === -1 ? 155 : 365;
+          const tx = wp.side === -1 ? 236 : 284;
+          x = inv * inv * sx + 2 * inv * t * cx + t * t * tx;
+          y = inv * inv * 242 + 2 * inv * t * 290 + t * t * 314;
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(x, y, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 7.5px sans-serif';
+          ctx.fillText('尿素', x - 8, y + 2.5);
+        }
+      });
+
+      // 8. 喝大杯水湧入血管特效 & 流汗失水飄散特效
+      for (let i = waterStage.drinkBurstEffects.length - 1; i >= 0; i--) {
+        const db = waterStage.drinkBurstEffects[i];
+        db.progress += db.speed;
+        if (db.progress >= 1) { waterStage.drinkBurstEffects.splice(i, 1); continue; }
+        const x = db.x + (db.tx - db.x) * db.progress;
+        const y = db.y + (db.ty - db.y) * db.progress;
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      if (waterStage.drinkBurstEffects.length > 0) {
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.fillText('🥤 大量水分子湧入血液！', 368, 62);
+      }
+
+      for (let i = waterStage.sweatLossEffects.length - 1; i >= 0; i--) {
+        const sw = waterStage.sweatLossEffects[i];
+        sw.y += sw.vy;
+        sw.life -= 0.02;
+        if (sw.life <= 0) { waterStage.sweatLossEffects.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = sw.life;
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('💦流汗失水', sw.x, sw.y);
+        ctx.restore();
+      }
+    }
+
+
+    /* =========================================================================
+       全域 requestAnimationFrame 主動畫驅動迴圈
+       ========================================================================= */
+    let globalFrame = 0;
+
+    function mainAnimationLoop() {
+      globalFrame++;
+
+      // 1. 體溫恆定：皮膚微血管紅血球流動
+      animateSkinRbc();
+
+      // 2. 血糖恆定：生理數值自然回歸與粒子舞台繪製
+      if (!isDiabetes) {
+        bloodSugar += (90 - bloodSugar) * 0.0065;
+        insulinLevel += (14 - insulinLevel) * 0.011;
+        glucagonLevel += (10 - glucagonLevel) * 0.011;
+        adrenalineLevel += (6 - adrenalineLevel) * 0.014;
+      } else {
+        if (bloodSugar > 165) bloodSugar += (190 - bloodSugar) * 0.003;
+        else bloodSugar += (115 - bloodSugar) * 0.004;
+        insulinLevel += (14 - insulinLevel) * 0.02;
+      }
+
+      updateAndDrawSugarStage();
+
+      if (globalFrame % 10 === 0) {
+        syncBloodGlucoseCount();
+        if (activeTab === 'sugar') updateSugarBadges();
+      }
+
+      if (globalFrame % 12 === 0) {
+        sugarHistory.push({
+          sugar: bloodSugar,
+          insulin: insulinLevel,
+          glucagon: glucagonLevel,
+          adrenaline: adrenalineLevel
+        });
+        if (sugarHistory.length > 72) sugarHistory.shift();
+        if (activeTab === 'sugar') drawSugarChart();
+      }
+
+      // 3. 呼吸與氣體恆定：自動胸腔節律與肌肉排放 CO2 氣泡上升
+      if (activeTab === 'breath') {
+        animateRisingCo2();
+        if (breathMode === 'auto') {
+          let speed = 0.032, amp = 34;
+          if (exerciseLevel === 'walk') { speed = 0.055; amp = 42; }
+          else if (exerciseLevel === 'sport') { speed = 0.108; amp = 49; }
+          breathClock += speed;
+          const val = 50 + Math.sin(breathClock) * amp;
+          const inhaling = Math.cos(breathClock) >= 0;
+          renderThoraxSVG(val, inhaling);
+        }
+      }
+
+      // 4. 水分與排泄恆定：全身循環與泌尿追蹤粒子舞台
+      updateAndDrawWaterStage();
+
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    window.onload = function () {
+      updateTemperatureLab();
+      syncBloodGlucoseCount();
+      updateSugarBadges();
+      drawSugarChart();
+      updateExerciseStats();
+      syncWaterUI();
+      requestAnimationFrame(mainAnimationLoop);
+    };
+  </script>
+</body>
+</html>
